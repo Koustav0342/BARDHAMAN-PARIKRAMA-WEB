@@ -187,6 +187,8 @@ export function InteractiveMap({
         center: [23.239, 87.864],
         zoom: 13.5,
         scrollWheelZoom: true,
+        zoomAnimation: false,
+        markerZoomAnimation: false,
       });
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
