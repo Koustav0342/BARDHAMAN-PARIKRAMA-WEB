@@ -71,6 +71,9 @@ export function Footer() {
               <Link href="/stories" className="block hover:text-[#E9C878] transition-colors">
                 {t("পুজোর গল্প", "Puja Stories")}
               </Link>
+              <Link href="/greeting-card" className="block hover:text-[#E9C878] transition-colors">
+                {t("শুভেচ্ছা কার্ড স্টুডিও", "Puja E-Card Studio")}
+              </Link>
               <Link href="/travel-guide" className="block hover:text-[#E9C878] transition-colors">
                 {t("যাতায়াত ও যোগাযোগ", "Travel Guide")}
               </Link>

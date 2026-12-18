@@ -24,6 +24,7 @@ import { RouteDetailModal } from "@/components/RouteModal";
 import { QuoteCarousel } from "@/components/QuoteCarousel";
 import { InteractiveMap } from "@/components/InteractiveMap";
 import { BengaliCalendar } from "@/components/BengaliCalendar";
+import { FestivalCountdown } from "@/components/FestivalCountdown";
 import type { CuratedRoute, PandalSummary, PujaDay, TouristPlace } from "@/types";
 
 interface StatsResponse {
@@ -146,6 +147,13 @@ export default function HomePage() {
                 <Calendar className="w-3.5 h-3.5 text-[#E9C878]" />
                 <span>{t("১৪৩৩ বাংলা পঞ্জিকা দেখুন", "1433 BS Bengali Calendar")}</span>
               </a>
+              <Link
+                href="/greeting-card"
+                className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#D7A441]/45 inline-flex items-center gap-1.5 transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#E9C878]" />
+                <span>{t("শারদীয়া শুভেচ্ছা কার্ড বানান", "Create Puja E-Card")}</span>
+              </Link>
             </div>
           </motion.div>
 
@@ -246,6 +254,11 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
+      </section>
+
+      {/* D2. SHARADIYA 2026 LIVE COUNTDOWN & PROGRESS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <FestivalCountdown />
       </section>
 
       {/* E. EDITORIAL INTRODUCTION */}

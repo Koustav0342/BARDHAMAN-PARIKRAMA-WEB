@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Search, Info, Filter, Sparkles } from "lucide-react";
+import { Search, Info, Filter, Sparkles, CheckCircle2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
 import { PandalCard } from "@/components/PandalCard";
@@ -9,13 +9,14 @@ import { AlponaMandalaWatermark } from "@/components/Motifs";
 import type { PandalSummary } from "@/types";
 
 export default function PandalsPage() {
-  const { t, favouritePandalIds } = useAppState();
+  const { t, favouritePandalIds, visitedPandalIds } = useAppState();
   const [pandals, setPandals] = useState<PandalSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [styleFilter, setStyleFilter] = useState<string>("all");
   const [onlyNearStation, setOnlyNearStation] = useState(false);
   const [onlyFavs, setOnlyFavs] = useState(false);
+  const [onlyUnvisited, setOnlyUnvisited] = useState(false);
 
   useEffect(() => {
     apiFetch<PandalSummary[]>("/api/v1/pandals")
@@ -31,6 +32,7 @@ export default function PandalsPage() {
         if (p.estimated_distance_km === null && !p.walking_available) return false;
       }
       if (onlyFavs && !favouritePandalIds.includes(p.id)) return false;
+      if (onlyUnvisited && visitedPandalIds.includes(p.id)) return false;
       if (query.trim()) {
         const ql = query.toLowerCase();
         const hay = [
@@ -49,7 +51,11 @@ export default function PandalsPage() {
       }
       return true;
     });
-  }, [pandals, styleFilter, onlyNearStation, onlyFavs, favouritePandalIds, query]);
+  }, [pandals, styleFilter, onlyNearStation, onlyFavs, onlyUnvisited, favouritePandalIds, visitedPandalIds, query]);
+
+  const visitedCount = visitedPandalIds.length;
+  const totalCount = pandals.length || 30;
+  const pct = Math.min(100, Math.round((visitedCount / totalCount) * 100));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
@@ -139,6 +145,37 @@ export default function PandalsPage() {
             >
               {t("পছন্দের প্যান্ডেল", "Favourites")} ({favouritePandalIds.length})
             </button>
+
+            <button
+              type="button"
+              onClick={() => setOnlyUnvisited((v) => !v)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                onlyUnvisited
+                  ? "bg-[#0F766E] text-white border-[#0F766E]"
+                  : "bg-white border-[#D7A441]/50 text-[#30201C]"
+              }`}
+            >
+              {t("এখনো দেখা হয়নি", "Not Visited Yet")}
+            </button>
+          </div>
+        </div>
+
+        {/* Live Parikrama Progress Tracker */}
+        <div className="pt-2 border-t border-[#D7A441]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#781525]">
+            <CheckCircle2 className="w-4 h-4 text-[#0F766E]" />
+            <span>
+              {t(
+                `আপনার পরিক্রমা অগ্রগতি: ${visitedCount} / ${totalCount} প্যান্ডেল দেখা হয়েছে (${pct}%)`,
+                `Parikrama Progress: ${visitedCount} / ${totalCount} Pandals Visited (${pct}%)`
+              )}
+            </span>
+          </div>
+          <div className="flex-1 max-w-sm h-2.5 rounded-full bg-[#F6E4C1] overflow-hidden border border-[#D7A441]/45">
+            <div
+              className="h-full bg-gradient-to-r from-[#0F766E] to-[#C8102E] transition-all duration-500"
+              style={{ width: `${pct}%` }}
+            />
           </div>
         </div>
       </div>

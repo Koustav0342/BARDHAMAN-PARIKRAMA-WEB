@@ -13,6 +13,8 @@ interface AppStateContextValue {
   favouritePandalIds: number[];
   favouriteRestaurantIds: number[];
   toggleFavourite: (type: "pandal" | "restaurant", id: number) => Promise<void>;
+  visitedPandalIds: number[];
+  toggleVisitedPandal: (id: number) => void;
   routeFoodSlugs: string[];
   addFoodToRoute: (slug: string) => void;
   removeFoodFromRoute: (slug: string) => void;
@@ -39,6 +41,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [sessionToken, setSessionToken] = useState<string>("");
   const [favouritePandalIds, setFavouritePandalIds] = useState<number[]>([]);
   const [favouriteRestaurantIds, setFavouriteRestaurantIds] = useState<number[]>([]);
+  const [visitedPandalIds, setVisitedPandalIds] = useState<number[]>([]);
   const [routeFoodSlugs, setRouteFoodSlugs] = useState<string[]>([]);
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [isFavDrawerOpen, setFavDrawerOpen] = useState(false);
@@ -60,6 +63,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
     const localPandals = localStorage.getItem("bdp_fav_pandals");
     const localRests = localStorage.getItem("bdp_fav_restaurants");
+    const localVisited = localStorage.getItem("bdp_visited_pandals");
     if (localPandals) {
       try {
         setFavouritePandalIds(JSON.parse(localPandals));
@@ -68,6 +72,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     if (localRests) {
       try {
         setFavouriteRestaurantIds(JSON.parse(localRests));
+      } catch {}
+    }
+    if (localVisited) {
+      try {
+        setVisitedPandalIds(JSON.parse(localVisited));
       } catch {}
     }
 
@@ -146,6 +155,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const toggleVisitedPandal = (id: number) => {
+    setVisitedPandalIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      localStorage.setItem("bdp_visited_pandals", JSON.stringify(next));
+      return next;
+    });
+  };
+
   return (
     <AppStateContext.Provider
       value={{
@@ -157,6 +174,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         favouritePandalIds,
         favouriteRestaurantIds,
         toggleFavourite,
+        visitedPandalIds,
+        toggleVisitedPandal,
         routeFoodSlugs,
         addFoodToRoute,
         removeFoodFromRoute,

@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/schedule",
     "/gallery",
     "/stories",
+    "/greeting-card",
     "/travel-guide",
   ];
   return routes.map((r) => ({

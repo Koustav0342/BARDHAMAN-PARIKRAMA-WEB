@@ -2,15 +2,16 @@
 
 import React from "react";
 import Link from "next/link";
-import { Heart, MapPin, Navigation, ArrowRight, ShieldCheck, Clock } from "lucide-react";
+import { Heart, MapPin, Navigation, ArrowRight, ShieldCheck, Clock, CheckCircle2 } from "lucide-react";
 import { MaaDurgaEmblem } from "@/components/Motifs";
 import { resolveMediaUrl } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
 import type { PandalSummary } from "@/types";
 
 export function PandalCard({ pandal, index }: { pandal: PandalSummary; index?: number }) {
-  const { t, favouritePandalIds, toggleFavourite } = useAppState();
+  const { t, favouritePandalIds, toggleFavourite, visitedPandalIds, toggleVisitedPandal } = useAppState();
   const isFav = favouritePandalIds.includes(pandal.id);
+  const isVisited = visitedPandalIds.includes(pandal.id);
   const hasVerifiedImg = Boolean(pandal.primary_image?.verified && pandal.primary_image?.image_url);
 
   const statusLabel =
@@ -76,12 +77,26 @@ export function PandalCard({ pandal, index }: { pandal: PandalSummary; index?: n
           </button>
         </div>
 
-        {/* Bottom locality strip */}
-        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-[#420A15]/85 text-[#FFF7E8] border border-[#D7A441]/40">
-            <MapPin className="w-3 h-3 text-[#E9C878]" />
-            {t(pandal.locality_bn, pandal.locality_en)}
+        {/* Bottom locality strip + Visited toggle */}
+        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-[#420A15]/85 text-[#FFF7E8] border border-[#D7A441]/40 truncate">
+            <MapPin className="w-3 h-3 text-[#E9C878] shrink-0" />
+            <span className="truncate">{t(pandal.locality_bn, pandal.locality_en)}</span>
           </span>
+
+          <button
+            type="button"
+            onClick={() => toggleVisitedPandal(pandal.id)}
+            aria-label={t("দেখা হয়েছে চিহ্নিত করুন", "Mark pandal visited")}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border backdrop-blur-sm transition-colors shrink-0 ${
+              isVisited
+                ? "bg-[#0F766E] border-[#E9C878] text-white"
+                : "bg-black/55 border-white/35 text-[#FFF7E8] hover:bg-[#0F766E]"
+            }`}
+          >
+            <CheckCircle2 className="w-3 h-3" />
+            <span>{isVisited ? t("দেখা হয়েছে ✓", "Visited ✓") : t("দেখলাম", "Visited")}</span>
+          </button>
         </div>
       </div>
 
