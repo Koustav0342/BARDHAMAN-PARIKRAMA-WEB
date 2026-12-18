@@ -2,8 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { X, Route, Clock, MapPin, ArrowRight } from "lucide-react";
-import { MaaDurgaEmblem, AlpanaDivider } from "@/components/Motifs";
+import { X, Route, Clock, MapPin, ArrowRight, Navigation, ExternalLink } from "lucide-react";
+import { MaaDurgaEmblem, AlpanaDivider, AlponaMandalaWatermark } from "@/components/Motifs";
 import { useAppState } from "@/lib/i18n";
 import type { CuratedRoute } from "@/types";
 
@@ -17,21 +17,34 @@ export function RouteDetailModal({
   const { t } = useAppState();
   if (!route) return null;
 
+  const lastStop = route.stops[route.stops.length - 1]?.pandal;
+  const waypointsParam = route.stops
+    .slice(0, -1)
+    .slice(0, 9)
+    .map((s) => `${s.pandal.latitude},${s.pandal.longitude}`)
+    .join("|");
+  const googleDirUrl = lastStop
+    ? `https://www.google.com/maps/dir/?api=1&origin=23.2499126,87.8698352&destination=${lastStop.latitude},${lastStop.longitude}${
+        waypointsParam ? `&waypoints=${encodeURIComponent(waypointsParam)}` : ""
+      }`
+    : "https://maps.google.com/?q=Bardhaman";
+
   return (
-    <div className="fixed inset-0 z-50 bg-[#30201C]/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-2xl burgundy-modal-surface rounded-3xl shadow-2xl text-[#FFF7E8] overflow-hidden relative max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-[#24040B]/80 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="w-full max-w-2xl burgundy-modal-surface rounded-[30px] shadow-[0_32px_80px_rgba(0,0,0,0.75)] text-[#FFF7E8] overflow-hidden relative max-h-[90vh] flex flex-col">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close route modal"
-          className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/30 hover:bg-black/50 text-[#E9C878] border border-[#D7A441]/50"
+          className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/35 hover:bg-black/60 text-[#E9C878] border border-[#D7A441]/55 transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Illustrated Bengali Poster Header */}
         <div className="shrink-0 p-6 sm:p-8 pb-5 border-b border-[#D7A441]/30 relative overflow-hidden">
-          <div className="flex items-center gap-3 mb-3">
+          <AlponaMandalaWatermark className="w-52 h-52 absolute -top-12 -right-10 pointer-events-none opacity-80" />
+          <div className="relative flex items-center gap-3.5 mb-3">
             <MaaDurgaEmblem className="w-12 h-12 shrink-0" />
             <div>
               <span className="text-[11px] uppercase tracking-widest text-[#E9C878] font-bold">
@@ -118,8 +131,18 @@ export function RouteDetailModal({
             onClick={onClose}
             className="py-3 px-5 rounded-2xl border border-[#D7A441] text-[#E9C878] hover:bg-[#D7A441]/15 font-semibold text-sm text-center transition-colors"
           >
-            {t("প্ল্যানারে কাস্টমাইজ করুন", "Customize in Planner")}
+            {t("কাস্টম প্ল্যানারে খুলুন", "Open in Planner")}
           </Link>
+          <a
+            href={googleDirUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-[#FFF7E8] font-semibold text-xs inline-flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <Navigation className="w-3.5 h-3.5 text-[#E9C878]" />
+            <span>Google Maps</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
         </div>
       </div>
     </div>

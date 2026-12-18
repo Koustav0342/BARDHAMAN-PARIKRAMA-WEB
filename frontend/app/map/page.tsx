@@ -21,7 +21,7 @@ import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
 import { InteractiveMap } from "@/components/InteractiveMap";
 import { OriginPickerBar } from "@/components/OriginPickerBar";
-import { ORIGIN_PRESETS, haversineKm, type OriginLocation } from "@/lib/geo";
+import { ORIGIN_PRESETS, buildGoogleMapsRouteUrl, haversineKm, type OriginLocation } from "@/lib/geo";
 import type { CuratedRoute, OptimizedRouteResult, PandalSummary, Restaurant, TouristPlace } from "@/types";
 
 function MapPageContent() {
@@ -582,7 +582,7 @@ function MapPageContent() {
 
           {/* Calculated Shortest Route Summary Card */}
           {shortRoute && (
-            <div className="rounded-3xl bg-[#420A15] text-[#FFF7E8] p-4 border border-[#D7A441]/50 space-y-3">
+            <div className="rounded-3xl burgundy-modal-surface text-[#FFF7E8] p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-bold text-[#E9C878]">{t("সবচেয়ে সংক্ষিপ্ত পথের ক্রম", "Shortest Optimized Sequence")}</p>
                 <span className="text-xs font-bold">
@@ -616,6 +616,15 @@ function MapPageContent() {
                   </div>
                 ))}
               </div>
+              <a
+                href={buildGoogleMapsRouteUrl(shortRoute.stops, travelMode)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2 px-3 rounded-xl bg-[#C8102E] hover:bg-[#e11435] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                <span>{t("Google Maps-এ শর্ট রুট খুলুন", "Open Full Route in Google Maps")}</span>
+              </a>
             </div>
           )}
         </div>

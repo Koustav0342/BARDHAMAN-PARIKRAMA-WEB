@@ -68,3 +68,22 @@ export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: numb
   const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
   return Math.round(r * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 100) / 100;
 }
+
+/** Build a multi-stop turn-by-turn Google Maps directions link from any ordered stop list. */
+export function buildGoogleMapsRouteUrl(
+  stops: { latitude: number; longitude: number }[],
+  travelMode: string = "driving"
+): string {
+  if (stops.length < 2) return "https://maps.google.com/?q=Bardhaman";
+  const origin = `${stops[0].latitude},${stops[0].longitude}`;
+  const destination = `${stops[stops.length - 1].latitude},${stops[stops.length - 1].longitude}`;
+  const mids = stops
+    .slice(1, -1)
+    .slice(0, 9)
+    .map((s) => `${s.latitude},${s.longitude}`)
+    .join("|");
+  const mode = travelMode === "walking" ? "walking" : travelMode === "two_wheeler" ? "two-wheeler" : "driving";
+  return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(
+    destination
+  )}&travelmode=${mode}${mids ? `&waypoints=${encodeURIComponent(mids)}` : ""}`;
+}

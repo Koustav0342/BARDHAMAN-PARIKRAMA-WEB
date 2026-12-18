@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
-import { AlpanaDivider, CornerAlpona, KashphoolAccent, MaaDurgaEmblem } from "@/components/Motifs";
+import { AlpanaDivider, AlponaMandalaWatermark, CornerAlpona, KashphoolAccent, MaaDurgaEmblem, SectionOrnament } from "@/components/Motifs";
 import { PandalCard } from "@/components/PandalCard";
 import { RouteDetailModal } from "@/components/RouteModal";
 import { QuoteCarousel } from "@/components/QuoteCarousel";
@@ -156,6 +156,7 @@ export default function HomePage() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="lg:col-span-5 relative"
           >
+            <AlponaMandalaWatermark className="hidden sm:block w-[420px] h-[420px] absolute -top-14 -right-14 pointer-events-none animate-mandala-slow opacity-70" />
             <CornerAlpona className="hidden sm:block w-14 h-14 absolute -top-3 -left-3 z-20 pointer-events-none" />
             <CornerAlpona className="hidden sm:block w-14 h-14 absolute -bottom-3 -right-3 rotate-180 z-20 pointer-events-none" />
             <div className="rounded-[28px] p-2.5 bg-gradient-to-br from-[#E9C878] via-[#D7A441]/70 to-[#781525] shadow-[0_28px_60px_-18px_rgba(0,0,0,0.65)]">
@@ -249,11 +250,14 @@ export default function HomePage() {
 
       {/* E. EDITORIAL INTRODUCTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="alpana-card rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="royal-plaque rounded-[32px] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative overflow-hidden">
           <div className="lg:col-span-7 space-y-4">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
-              {t("সম্পাদকীয় নিবেদন", "Editorial Note")}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
+                {t("সম্পাদকীয় নিবেদন", "Editorial Note")}
+              </span>
+              <SectionOrnament className="w-28 h-3" />
+            </div>
             <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#781525]">
               {t("আমাদের বর্ধমান, আমাদের দুর্গাপুজো", "Our Bardhaman, Our Durga Puja")}
             </h2>

@@ -83,3 +83,42 @@ export function CornerAlpona({ className = "w-14 h-14" }: { className?: string }
     </svg>
   );
 }
+
+export function AlponaMandalaWatermark({ className = "w-72 h-72" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 240" fill="none" className={className} aria-hidden="true">
+      <circle cx="120" cy="120" r="110" stroke="#E9C878" strokeOpacity="0.22" strokeWidth="1" strokeDasharray="4 5" />
+      <circle cx="120" cy="120" r="92" stroke="#D7A441" strokeOpacity="0.28" strokeWidth="1.2" />
+      <circle cx="120" cy="120" r="68" stroke="#E9C878" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="2 4" />
+      <circle cx="120" cy="120" r="42" stroke="#D7A441" strokeOpacity="0.3" strokeWidth="1.1" />
+      {Array.from({ length: 12 }).map((_, i) => {
+        const deg = i * 30;
+        return (
+          <g key={deg} transform={`rotate(${deg} 120 120)`}>
+            <path
+              d="M120 28 C128 46 128 62 120 76 C112 62 112 46 120 28 Z"
+              stroke="#E9C878"
+              strokeOpacity="0.26"
+              strokeWidth="1"
+              fill="#D7A441"
+              fillOpacity="0.06"
+            />
+            <circle cx="120" cy="19" r="2.2" fill="#E9C878" fillOpacity="0.4" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+export function SectionOrnament({ className = "w-48 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 220 16" fill="none" className={className} aria-hidden="true">
+      <line x1="0" y1="8" x2="86" y2="8" stroke="#D7A441" strokeOpacity="0.7" strokeWidth="1.1" />
+      <line x1="134" y1="8" x2="220" y2="8" stroke="#D7A441" strokeOpacity="0.7" strokeWidth="1.1" />
+      <path d="M110 2L116 8L110 14L104 8L110 2Z" fill="#C8102E" stroke="#D7A441" strokeWidth="1" />
+      <circle cx="95" cy="8" r="2" fill="#D7A441" />
+      <circle cx="125" cy="8" r="2" fill="#D7A441" />
+    </svg>
+  );
+}

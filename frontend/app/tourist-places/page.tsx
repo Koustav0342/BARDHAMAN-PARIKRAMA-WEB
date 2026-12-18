@@ -5,7 +5,7 @@ import Link from "next/link";
 import { MapPin, Navigation, Landmark, ExternalLink, Clock, Compass } from "lucide-react";
 import { apiFetch, resolveMediaUrl } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
-import { MaaDurgaEmblem } from "@/components/Motifs";
+import { AlponaMandalaWatermark, MaaDurgaEmblem } from "@/components/Motifs";
 import type { TouristPlace } from "@/types";
 
 type GroupFilter = "all" | "temple_thakurbari" | "travel_place";
@@ -95,28 +95,31 @@ export default function TouristPlacesPage() {
   const travelPlaces = places.filter((p) => p.place_group !== "temple_thakurbari");
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
-            {t("পবিত্র দেবালয় ও ঐতিহ্য ভ্রমণ", "Sacred Temples, Thakur Baris & Travel Places")}
-          </span>
-          <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#781525]">
-            {t("বর্ধমানের মন্দির, ঠাকুরবাড়ি ও ভ্রমণের স্থান", "Temples, Thakur Baris & Sightseeing in Bardhaman")}
-          </h1>
-          <p className="text-base text-[#30201C]/85 max-w-3xl">
-            {t(
-              "সর্বমঙ্গলা মাতা বাড়ি, ১০৮ শিব মন্দির, রাজবাড়ি লক্ষ্মীনারায়ণ জিউ, কঙ্কালেশ্বরী ও কমলাকান্ত কালীবাড়ি—এবং কার্জন গেট, কৃষ্ণসায়র ও রমনা বাগানের পূর্ণাঙ্গ নির্দেশিকা।",
-              "All verified Bardhaman sacred temples & Thakur Baris alongside historical landmarks and family travel spots in one curated guide."
-            )}
-          </p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-10">
+      <div className="hero-velvet rounded-[30px] p-6 sm:p-10 text-[#FFF7E8] border border-[#D7A441]/60 shadow-2xl relative overflow-hidden">
+        <AlponaMandalaWatermark className="w-64 h-64 absolute -top-12 -right-10 pointer-events-none opacity-75 animate-mandala-slow" />
+        <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+          <div className="space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-[#D7A441]/55 text-[11px] font-bold uppercase tracking-widest text-[#E9C878]">
+              {t("পবিত্র দেবালয় ও ঐতিহ্য ভ্রমণ", "Sacred Temples, Thakur Baris & Travel Places")}
+            </span>
+            <h1 className="font-editorial text-3xl sm:text-5xl font-bold leading-tight">
+              {t("বর্ধমানের মন্দির, ঠাকুরবাড়ি ও ভ্রমণের স্থান", "Temples, Thakur Baris & Sightseeing in Bardhaman")}
+            </h1>
+            <p className="text-sm sm:text-base text-[#FFF1D9]/88 max-w-3xl">
+              {t(
+                "সর্বমঙ্গলা মাতা বাড়ি, ১০৮ শিব মন্দির, রাজবাড়ি লক্ষ্মীনারায়ণ জিউ, কঙ্কালেশ্বরী ও কমলাকান্ত কালীবাড়ি—এবং কার্জন গেট, কৃষ্ণসায়র ও রমনা বাগানের পূর্ণাঙ্গ নির্দেশিকা।",
+                "All verified Bardhaman sacred temples & Thakur Baris alongside historical landmarks and family travel spots in one curated guide."
+              )}
+            </p>
+          </div>
+          <Link
+            href="/map?showPlaces=1"
+            className="px-5 py-3 rounded-2xl bg-[#C8102E] hover:bg-[#e11435] text-white text-xs sm:text-sm font-bold shrink-0 shadow-lg transition-colors"
+          >
+            {t("ম্যাপে সব মন্দির ও ভ্রমণ স্থান দেখুন →", "View All on Full Map →")}
+          </Link>
         </div>
-        <Link
-          href="/map?showPlaces=1"
-          className="px-5 py-3 rounded-2xl bg-[#C8102E] hover:bg-[#781525] text-white text-xs sm:text-sm font-bold shrink-0 transition-colors"
-        >
-          {t("ম্যাপে সব মন্দির ও ভ্রমণ স্থান দেখুন →", "View All on Full Map →")}
-        </Link>
       </div>
 
       {/* Group Tabs */}

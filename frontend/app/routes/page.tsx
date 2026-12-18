@@ -15,13 +15,16 @@ import {
   Landmark,
   Zap,
   Compass,
+  Navigation,
+  ExternalLink,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
 import { InteractiveMap } from "@/components/InteractiveMap";
 import { OriginPickerBar } from "@/components/OriginPickerBar";
 import { RouteDetailModal } from "@/components/RouteModal";
-import { ORIGIN_PRESETS, haversineKm, type OriginLocation } from "@/lib/geo";
+import { AlponaMandalaWatermark } from "@/components/Motifs";
+import { ORIGIN_PRESETS, buildGoogleMapsRouteUrl, haversineKm, type OriginLocation } from "@/lib/geo";
 import type {
   CuratedRoute,
   OptimizedRouteResult,
@@ -280,21 +283,51 @@ function RoutesPlannerContent() {
   const totalSelectedStops = selectedSlugs.length + selectedPlaceSlugs.length + routeFoodSlugs.length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-      <div className="space-y-2">
-        <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
-          {t("GPS / ম্যাপ শর্ট রুট প্ল্যানার", "GPS / Map Short-Route Planner & Itinerary Builder")}
-        </span>
-        <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#781525]">
-          {t("চলো, পুজো ও ভ্রমণে বেরিয়ে পড়ি!", "Shortest Route from Wherever You Start")}
-        </h1>
-        <p className="text-base text-[#30201C]/85 max-w-3xl">
-          {t(
-            "GPS বা ম্যাপে যেকোনো শুরুর জায়গা বেছে নিন—কাছের পুজো প্যান্ডেল ও ভ্রমণ স্থান/মন্দির আলাদা তালিকায় দেখে সবচেয়ে কম সময়ের রুট তৈরি করুন।",
-            "Start from GPS or click anywhere on the map—browse nearby Pujo Pandals and Tour Places separately sorted by distance and build your shortest-time route."
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+      {/* Regal Editorial Masthead */}
+      <section className="hero-velvet rounded-[32px] p-6 sm:p-10 text-[#FFF7E8] border border-[#D7A441]/60 shadow-2xl relative overflow-hidden">
+        <AlponaMandalaWatermark className="w-72 h-72 absolute -top-14 -right-12 pointer-events-none opacity-75 animate-mandala-slow" />
+        <div className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-2.5 max-w-3xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-[#D7A441]/55 text-[11px] font-bold uppercase tracking-widest text-[#E9C878]">
+              <Sparkles className="w-3.5 h-3.5" />
+              {t("স্মার্ট GPS ও ম্যাপ শর্ট-রুট স্টুডিও", "Smart GPS & Map Short-Route Studio")}
+            </span>
+            <h1 className="font-editorial text-3xl sm:text-5xl font-bold leading-tight">
+              {t("চলো, পুজো ও ভ্রমণে বেরিয়ে পড়ি!", "Shortest Route from Wherever You Start")}
+            </h1>
+            <p className="text-sm sm:text-base text-[#FFF1D9]/88 leading-relaxed">
+              {t(
+                "GPS বা ম্যাপে যেকোনো শুরুর জায়গা বেছে নিন—কাছের পুজো প্যান্ডেল ও ভ্রমণ স্থান/মন্দির আলাদা তালিকায় দেখে সবচেয়ে কম সময়ের রুট তৈরি করুন।",
+                "Start from GPS or click anywhere on the map—browse nearby Pujo Pandals and Tour Places separately sorted by distance and build your shortest-time route."
+              )}
+            </p>
+          </div>
+
+          {result && (
+            <div className="shrink-0 bg-black/30 backdrop-blur-md border border-[#D7A441]/55 rounded-2xl px-5 py-4 flex items-center gap-5">
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-[#E9C878]">{t("বিরতি", "Stops")}</p>
+                <p className="font-editorial text-2xl font-bold">{result.stops.length}</p>
+              </div>
+              <div className="h-8 w-px bg-[#D7A441]/40" />
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-[#E9C878]">{t("সড়ক পথ", "Road")}</p>
+                <p className="font-editorial text-2xl font-bold">
+                  {result.total_distance_km !== null ? `${result.total_distance_km} km` : "—"}
+                </p>
+              </div>
+              <div className="h-8 w-px bg-[#D7A441]/40" />
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-[#E9C878]">{t("যাত্রা", "Travel")}</p>
+                <p className="font-editorial text-2xl font-bold text-[#E9C878]">
+                  {result.total_travel_min !== null ? `~${result.total_travel_min}m` : "—"}
+                </p>
+              </div>
+            </div>
           )}
-        </p>
-      </div>
+        </div>
+      </section>
 
       {/* GPS / Map Origin Selector Bar */}
       <div className="no-print">
@@ -680,36 +713,48 @@ function RoutesPlannerContent() {
               />
             </div>
 
-            {/* Ordered Itinerary Steps — Separately Badged */}
+            {/* Ordered Itinerary Steps — Connected Vertical Timeline */}
             {result && result.stops.length > 0 && (
-              <div className="space-y-2.5 pt-2">
-                <div className="flex items-center justify-between">
+              <div className="space-y-4 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-editorial font-bold text-lg text-[#781525] flex items-center gap-2">
                     <RouteIcon className="w-4 h-4 text-[#C8102E]" />
-                    <span>{t("ধাপে ধাপে শর্ট রুট ক্রম", "Step-by-Step Shortest Sequence")}</span>
+                    <span>{t("ধাপে ধাপে শর্ট রুট টাইমলাইন", "Step-by-Step Shortest Timeline")}</span>
                   </h3>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await navigator.clipboard?.writeText(window.location.href);
-                      setSharedNotice(t("রুট লিঙ্ক কপি হয়েছে!", "Link copied!"));
-                      setTimeout(() => setSharedNotice(""), 2000);
-                    }}
-                    className="no-print text-xs font-semibold text-[#781525] inline-flex items-center gap-1 hover:underline"
-                  >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span>{t("শেয়ার", "Share")}</span>
-                  </button>
+                  <div className="flex items-center gap-2 no-print">
+                    <a
+                      href={buildGoogleMapsRouteUrl(result.stops, travelMode)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#C8102E] hover:bg-[#781525] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
+                    >
+                      <Navigation className="w-3.5 h-3.5" />
+                      <span>{t("Google Maps-এ খুলুন", "Launch Google Maps")}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await navigator.clipboard?.writeText(window.location.href);
+                        setSharedNotice(t("রুট লিঙ্ক কপি হয়েছে!", "Link copied!"));
+                        setTimeout(() => setSharedNotice(""), 2000);
+                      }}
+                      className="px-3 py-1.5 rounded-xl border border-[#D7A441]/60 text-xs font-semibold text-[#781525] inline-flex items-center gap-1 hover:bg-[#FFF1D9]"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>{t("শেয়ার", "Share")}</span>
+                    </button>
+                  </div>
                 </div>
 
-                {result.stops.map((st, idx) => (
-                  <div
-                    key={`${st.slug}-${idx}`}
-                    className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-[#D7A441]/45"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
+                <div className="relative pl-6 ml-3 border-l-2 border-dashed border-[#D7A441] space-y-3">
+                  {result.stops.map((st, idx) => (
+                    <div
+                      key={`${st.slug}-${idx}`}
+                      className="relative flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-[#D7A441]/55 shadow-sm hover:border-[#C8102E]/60 transition-colors"
+                    >
                       <span
-                        className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                        className={`-left-[37px] absolute w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ring-4 ring-[#FFFDF8] ${
                           st.item_type === "origin"
                             ? "bg-[#1D4ED8] text-white"
                             : st.item_type === "place"
@@ -719,50 +764,66 @@ function RoutesPlannerContent() {
                             : "bg-[#781525] text-[#FFF7E8]"
                         }`}
                       >
-                        {idx === 0 ? "📍" : st.item_type === "food" ? "🍽" : st.item_type === "place" ? <Landmark className="w-4 h-4" /> : idx}
+                        {idx === 0 ? "★" : idx}
                       </span>
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              st.item_type === "origin"
-                                ? "bg-[#DBEAFE] text-[#1E40AF]"
-                                : st.item_type === "place"
-                                ? "bg-[#CCFBF1] text-[#0F766E]"
-                                : st.item_type === "food"
-                                ? "bg-[#FEF3C7] text-[#92400E]"
-                                : "bg-[#FEE2E2] text-[#781525]"
-                            }`}
-                          >
-                            {st.item_type === "origin"
-                              ? t("শুরু", "START")
-                              : st.item_type === "place"
-                              ? t("ভ্রমণ / মন্দির", "TOUR / TEMPLE")
-                              : st.item_type === "food"
-                              ? t("ভোজন", "FOOD")
-                              : t("পুজো প্যান্ডেল", "PUJO PANDAL")}
-                          </span>
-                          <p className="text-sm font-bold text-[#30201C] truncate">{t(st.name_bn, st.name_en)}</p>
-                        </div>
-                        <p className="text-xs text-[#30201C]/65 truncate mt-0.5">
-                          {st.item_type === "origin"
-                            ? t("GPS / ম্যাপ প্রারম্ভিক স্থান", "Selected GPS / Map Start")
-                            : `${t(st.locality_bn, st.locality_en)} • ${t(
-                                `দর্শনের আনুমানিক সময় ${st.visit_minutes} মি.`,
-                                `~${st.visit_minutes} min stop`
-                              )}`}
-                        </p>
-                      </div>
-                    </div>
 
-                    {idx > 0 && st.leg_distance_km > 0 && (
-                      <div className="text-right shrink-0 text-xs">
-                        <p className="font-bold text-[#C8102E]">+{st.leg_distance_km} km</p>
-                        <p className="text-[#30201C]/65">~{st.leg_duration_min} min</p>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                            st.item_type === "origin"
+                              ? "bg-[#1D4ED8] text-white"
+                              : st.item_type === "place"
+                              ? "bg-[#0F766E] text-white"
+                              : st.item_type === "food"
+                              ? "bg-[#D7A441] text-[#420A15]"
+                              : "bg-[#781525] text-[#FFF7E8]"
+                          }`}
+                        >
+                          {idx === 0 ? "📍" : st.item_type === "food" ? "🍽" : st.item_type === "place" ? <Landmark className="w-4 h-4" /> : idx}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                st.item_type === "origin"
+                                  ? "bg-[#DBEAFE] text-[#1E40AF]"
+                                  : st.item_type === "place"
+                                  ? "bg-[#CCFBF1] text-[#0F766E]"
+                                  : st.item_type === "food"
+                                  ? "bg-[#FEF3C7] text-[#92400E]"
+                                  : "bg-[#FEE2E2] text-[#781525]"
+                              }`}
+                            >
+                              {st.item_type === "origin"
+                                ? t("শুরু", "START")
+                                : st.item_type === "place"
+                                ? t("ভ্রমণ / মন্দির", "TOUR / TEMPLE")
+                                : st.item_type === "food"
+                                ? t("ভোজন", "FOOD")
+                                : t("পুজো প্যান্ডেল", "PUJO PANDAL")}
+                            </span>
+                            <p className="text-sm font-bold text-[#30201C] truncate">{t(st.name_bn, st.name_en)}</p>
+                          </div>
+                          <p className="text-xs text-[#30201C]/65 truncate mt-0.5">
+                            {st.item_type === "origin"
+                              ? t("GPS / ম্যাপ প্রারম্ভিক স্থান", "Selected GPS / Map Start")
+                              : `${t(st.locality_bn, st.locality_en)} • ${t(
+                                  `দর্শনের আনুমানিক সময় ${st.visit_minutes} মি.`,
+                                  `~${st.visit_minutes} min stop`
+                                )}`}
+                          </p>
+                        </div>
                       </div>
-                    )}
-                  </div>
-                ))}
+
+                      {idx > 0 && st.leg_distance_km > 0 && (
+                        <div className="text-right shrink-0 text-xs bg-[#FFF7E8] px-2.5 py-1 rounded-xl border border-[#D7A441]/40">
+                          <p className="font-bold text-[#C8102E]">+{st.leg_distance_km} km</p>
+                          <p className="text-[#30201C]/65 text-[11px]">~{st.leg_duration_min} min</p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>

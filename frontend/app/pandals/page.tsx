@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Search, Info, Filter } from "lucide-react";
+import { Search, Info, Filter, Sparkles } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
 import { PandalCard } from "@/components/PandalCard";
+import { AlponaMandalaWatermark } from "@/components/Motifs";
 import type { PandalSummary } from "@/types";
 
 export default function PandalsPage() {
@@ -51,17 +52,21 @@ export default function PandalsPage() {
   }, [pandals, styleFilter, onlyNearStation, onlyFavs, favouritePandalIds, query]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-      <div className="space-y-3">
-        <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
-          {t("শারদীয়া ২০২৬ • ৩০টি ঠিকানা", "Sharadiya 2026 • 30 Curated Pandals")}
-        </span>
-        <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#781525]">
-          {t("বর্ধমানের সেরা ৩০ দুর্গাপুজো", "Top 30 Durga Pujas of Bardhaman")}
-        </h1>
-        <p className="text-base text-[#30201C]/85">
-          {t("এক শহরের ত্রিশটি ঠিকানা, ত্রিশ রকমের আনন্দ।", "Thirty addresses in one town, thirty unique celebrations.")}
-        </p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+      <div className="hero-velvet rounded-[30px] p-6 sm:p-10 text-[#FFF7E8] border border-[#D7A441]/60 shadow-2xl relative overflow-hidden">
+        <AlponaMandalaWatermark className="w-64 h-64 absolute -top-12 -right-10 pointer-events-none opacity-75 animate-mandala-slow" />
+        <div className="relative space-y-3 max-w-3xl">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-[#D7A441]/55 text-[11px] font-bold uppercase tracking-widest text-[#E9C878]">
+            <Sparkles className="w-3.5 h-3.5" />
+            {t("শারদীয়া ২০২৬ • ৩০টি ঠিকানা", "Sharadiya 2026 • 30 Curated Pandals")}
+          </span>
+          <h1 className="font-editorial text-3xl sm:text-5xl font-bold leading-tight">
+            {t("বর্ধমানের সেরা ৩০ দুর্গাপুজো", "Top 30 Durga Pujas of Bardhaman")}
+          </h1>
+          <p className="text-base text-[#FFF1D9]/88">
+            {t("এক শহরের ত্রিশটি ঠিকানা, ত্রিশ রকমের আনন্দ।", "Thirty addresses in one town, thirty unique celebrations.")}
+          </p>
+        </div>
       </div>
 
       {/* Methodology Transparency Note */}

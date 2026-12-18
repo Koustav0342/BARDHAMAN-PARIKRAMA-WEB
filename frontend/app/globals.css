@@ -98,6 +98,28 @@
     radial-gradient(circle at 75% 25%, #6B1123 0%, #440814 52%, #220309 100%);
 }
 
+.royal-plaque {
+  background: linear-gradient(155deg, #FFFDF8 0%, #FBF0D6 60%, #F6E4BE 100%);
+  border: 1.5px solid rgba(215, 164, 65, 0.7);
+  box-shadow:
+    0 24px 56px -22px rgba(42, 6, 13, 0.34),
+    0 0 0 4px rgba(255, 247, 232, 0.7) inset,
+    0 0 0 5px rgba(215, 164, 65, 0.25) inset;
+}
+
+@keyframes slow-mandala-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-mandala-slow {
+  animation: slow-mandala-spin 70s linear infinite;
+}
+
 .gold-shimmer-text {
   background: linear-gradient(120deg, #F4D88C 0%, #D7A441 45%, #FFF2C6 75%, #D7A441 100%);
   -webkit-background-clip: text;

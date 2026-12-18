@@ -55,11 +55,14 @@ export function OriginPickerBar({
   };
 
   return (
-    <div className="rounded-3xl bg-[#420A15] text-[#FFF7E8] p-4 sm:p-5 border border-[#D7A441]/55 shadow-md space-y-3">
+    <div className="rounded-[28px] burgundy-modal-surface text-[#FFF7E8] p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-9 h-9 rounded-2xl bg-[#D7A441] text-[#420A15] flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-[#F3D786] to-[#D7A441] text-[#3A0711] flex items-center justify-center shrink-0 shadow-md">
             <MapPin className="w-5 h-5" />
+            {origin.source === "gps" && (
+              <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-green-400 border-2 border-[#420A15]" />
+            )}
           </span>
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#E9C878]">
