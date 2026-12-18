@@ -140,10 +140,11 @@ export function Navbar({ onToggleAudioDrawer }: { onToggleAudioDrawer?: () => vo
 
           <Link
             href="/admin"
-            title={t("অ্যাডমিন প্যানেল", "Admin")}
-            className="hidden sm:inline-flex p-2 rounded-full border border-[#D7A441]/40 text-[#781525]/80 hover:text-[#781525] hover:bg-[#FFF1D9] transition-colors"
+            title={t("অ্যাডমিন / আপডেট প্যানেল", "Owner Admin Portal")}
+            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#781525]/35 bg-[#781525]/8 text-[#781525] hover:bg-[#781525] hover:text-[#FFF7E8] text-[11px] font-bold transition-colors shrink-0"
           >
-            <ShieldCheck className="w-4 h-4" />
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">{t("আপডেট", "Admin")}</span>
           </Link>
 
           <button

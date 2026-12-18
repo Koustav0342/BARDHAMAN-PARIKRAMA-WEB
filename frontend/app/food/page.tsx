@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Heart, MapPin, Navigation, Plus, Check, ExternalLink, Clock, Utensils } from "lucide-react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, resolveMediaUrl } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
 import type { Restaurant } from "@/types";
 
@@ -132,7 +132,7 @@ export default function FoodPage() {
               <div>
                 <div className="relative h-44 bg-[#420A15] flex items-center justify-center overflow-hidden">
                   {r.image_url ? (
-                    <img src={r.image_url} alt={t(r.name_bn, r.name_en)} className="w-full h-full object-cover" />
+                    <img src={resolveMediaUrl(r.image_url) || ""} alt={t(r.name_bn, r.name_en)} className="w-full h-full object-cover" />
                   ) : (
                     <div className="text-center px-4">
                       <Utensils className="w-10 h-10 text-[#E9C878] mx-auto mb-2" />

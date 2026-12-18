@@ -202,6 +202,65 @@ class AdminLoginIn(BaseModel):
     password: str
 
 
+class AdminChangeCredentialsIn(BaseModel):
+    current_password: str
+    new_username: str
+    new_password: str
+
+
+class RestaurantUpdateIn(BaseModel):
+    name_bn: str | None = None
+    name_en: str | None = None
+    address_bn: str | None = None
+    address_en: str | None = None
+    cuisine_bn: str | None = None
+    cuisine_en: str | None = None
+    price_range: str | None = None
+    opening_hours_bn: str | None = None
+    opening_hours_en: str | None = None
+    description_bn: str | None = None
+    description_en: str | None = None
+    verification_status: str | None = None
+    image_url: str | None = None
+
+
+class TouristPlaceCreateIn(BaseModel):
+    slug: str
+    place_group: str = "travel_place"  # temple_thakurbari | travel_place
+    name_bn: str
+    name_en: str
+    category_bn: str
+    category_en: str
+    established_bn: str = "ঐতিহাসিক স্থান"
+    established_en: str = "Historic Site"
+    locality_bn: str
+    locality_en: str
+    latitude: float
+    longitude: float
+    description_bn: str
+    description_en: str
+    image_url: str | None = None
+    image_attribution: str | None = None
+
+
+class TouristPlaceUpdateIn(BaseModel):
+    place_group: str | None = None
+    name_bn: str | None = None
+    name_en: str | None = None
+    category_bn: str | None = None
+    category_en: str | None = None
+    established_bn: str | None = None
+    established_en: str | None = None
+    locality_bn: str | None = None
+    locality_en: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    description_bn: str | None = None
+    description_en: str | None = None
+    image_url: str | None = None
+    image_attribution: str | None = None
+
+
 class QuoteCreateIn(BaseModel):
     text_bn: str
     text_en: str

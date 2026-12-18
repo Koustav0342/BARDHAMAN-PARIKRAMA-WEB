@@ -74,6 +74,9 @@ export function Footer() {
               <Link href="/travel-guide" className="block hover:text-[#E9C878] transition-colors">
                 {t("যাতায়াত ও যোগাযোগ", "Travel Guide")}
               </Link>
+              <Link href="/admin" className="block text-[#E9C878] font-semibold hover:underline transition-colors">
+                {t("অ্যাডমিন লগইন (সাইট আপডেট)", "Owner Admin Studio")}
+              </Link>
             </div>
           </div>
 

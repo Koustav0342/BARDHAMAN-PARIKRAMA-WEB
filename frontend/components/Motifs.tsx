@@ -72,3 +72,14 @@ export function ShankhaIcon({ className = "w-6 h-6" }: { className?: string }) {
     </svg>
   );
 }
+
+export function CornerAlpona({ className = "w-14 h-14" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+      <path d="M4 60V12C4 7.5 7.5 4 12 4H60" stroke="#D7A441" strokeOpacity="0.65" strokeWidth="1.4" />
+      <path d="M10 42V14C10 11.8 11.8 10 14 10H42" stroke="#E9C878" strokeOpacity="0.45" strokeWidth="1" strokeDasharray="3 3" />
+      <circle cx="10" cy="10" r="2.6" fill="#C8102E" stroke="#E9C878" strokeWidth="0.9" />
+      <path d="M16 16C20 12 24 12 28 16C24 20 20 20 16 16Z" fill="#D7A441" fillOpacity="0.35" />
+    </svg>
+  );
+}

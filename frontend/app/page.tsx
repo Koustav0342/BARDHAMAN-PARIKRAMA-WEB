@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
-import { AlpanaDivider, KashphoolAccent, MaaDurgaEmblem } from "@/components/Motifs";
+import { AlpanaDivider, CornerAlpona, KashphoolAccent, MaaDurgaEmblem } from "@/components/Motifs";
 import { PandalCard } from "@/components/PandalCard";
 import { RouteDetailModal } from "@/components/RouteModal";
 import { QuoteCarousel } from "@/components/QuoteCarousel";
@@ -130,6 +130,23 @@ export default function HomePage() {
                 <span>{t("ঢাকের বাদ্য চালু করুন", "Play Dhak Ambience")}</span>
               </button>
             </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[#E9C878]/90">
+              <Link
+                href="/map"
+                className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#D7A441]/45 inline-flex items-center gap-1.5 transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#E9C878]" />
+                <span>{t("আপনার GPS থেকে কাছের প্যান্ডেল ও শর্ট রুট", "GPS Nearby Pandals & Short Route")}</span>
+              </Link>
+              <a
+                href="#bengali-calendar"
+                className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#D7A441]/45 inline-flex items-center gap-1.5 transition-colors"
+              >
+                <Calendar className="w-3.5 h-3.5 text-[#E9C878]" />
+                <span>{t("১৪৩৩ বাংলা পঞ্জিকা দেখুন", "1433 BS Bengali Calendar")}</span>
+              </a>
+            </div>
           </motion.div>
 
           {/* Editorial Right Frame */}
@@ -137,9 +154,11 @@ export default function HomePage() {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.1 }}
-            className="lg:col-span-5"
+            className="lg:col-span-5 relative"
           >
-            <div className="rounded-[28px] p-2.5 bg-gradient-to-br from-[#E9C878] via-[#D7A441]/60 to-[#781525] shadow-[0_28px_60px_-18px_rgba(0,0,0,0.65)]">
+            <CornerAlpona className="hidden sm:block w-14 h-14 absolute -top-3 -left-3 z-20 pointer-events-none" />
+            <CornerAlpona className="hidden sm:block w-14 h-14 absolute -bottom-3 -right-3 rotate-180 z-20 pointer-events-none" />
+            <div className="rounded-[28px] p-2.5 bg-gradient-to-br from-[#E9C878] via-[#D7A441]/70 to-[#781525] shadow-[0_28px_60px_-18px_rgba(0,0,0,0.65)]">
               <div className="rounded-[22px] overflow-hidden bg-[#24040B] relative border border-[#FFF7E8]/15">
                 <img
                   src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg/1280px-%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg"
@@ -214,12 +233,12 @@ export default function HomePage() {
             <Link
               key={item.label_en}
               href={item.href}
-              className="alpana-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center hover:-translate-y-0.5 transition-transform"
+              className="kpi-tile rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center hover:-translate-y-1 transition-all group"
             >
-              <div className="w-10 h-10 rounded-full bg-[#781525]/10 text-[#781525] flex items-center justify-center mb-2">
+              <div className="w-11 h-11 rounded-full bg-[#781525]/10 group-hover:bg-[#781525] text-[#781525] group-hover:text-[#E9C878] flex items-center justify-center mb-2 transition-colors">
                 <item.icon className="w-5 h-5" />
               </div>
-              <span className="font-editorial text-2xl font-bold text-[#781525]">{item.val}</span>
+              <span className="font-editorial text-2xl sm:text-3xl font-bold text-[#781525]">{item.val}</span>
               <span className="text-xs font-semibold text-[#30201C]/80 mt-0.5">
                 {t(item.label_bn, item.label_en)}
               </span>

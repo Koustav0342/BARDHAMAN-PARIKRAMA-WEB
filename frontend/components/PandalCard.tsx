@@ -25,12 +25,15 @@ export function PandalCard({ pandal, index }: { pandal: PandalSummary; index?: n
       {/* Photo or Honest Placeholder */}
       <div className="relative h-52 overflow-hidden bg-gradient-to-br from-[#24040B] via-[#590E1D] to-[#3A0711] ring-1 ring-inset ring-[#D7A441]/25">
         {hasVerifiedImg ? (
-          <img
-            src={resolveMediaUrl(pandal.primary_image!.image_url!) || ""}
-            alt={t(pandal.name_bn, pandal.name_en)}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+          <>
+            <img
+              src={resolveMediaUrl(pandal.primary_image!.image_url!) || ""}
+              alt={t(pandal.name_bn, pandal.name_en)}
+              loading="lazy"
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#24040B]/70 via-transparent to-[#24040B]/25 pointer-events-none" />
+          </>
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center relative">
             <div

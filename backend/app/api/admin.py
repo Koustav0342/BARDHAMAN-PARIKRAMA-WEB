@@ -1,3 +1,4 @@
+import json
 import re
 import secrets
 from datetime import datetime, timezone
@@ -8,11 +9,13 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import require_admin
 from app.api.public import serialize_pandal_summary, serialize_restaurant
+from app.config import DATA_DIR
 from app.database.session import get_db
 from app.models import (
     AdminUser,
     Committee,
     FoodCategory,
+    GalleryImage,
     GeographicalCoordinate,
     Locality,
     Pandal,
@@ -20,20 +23,55 @@ from app.models import (
     PandalTheme,
     Quote,
     Restaurant,
+    RestaurantImage,
     VerificationRecord,
 )
 from app.schemas.api import (
+    AdminChangeCredentialsIn,
     AdminLoginIn,
     PandalCreateIn,
     PandalUpdateIn,
     QuoteCreateIn,
     RestaurantCreateIn,
+    RestaurantUpdateIn,
+    TouristPlaceCreateIn,
+    TouristPlaceUpdateIn,
 )
-from app.services.security import create_session_token, verify_password
+from app.services.security import create_session_token, hash_password, verify_password
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
-UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads" / "pandals"
+UPLOADS_ROOT = Path(__file__).resolve().parents[2] / "uploads"
+UPLOAD_DIR = UPLOADS_ROOT / "pandals"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+PLACES_JSON = DATA_DIR / "tourist_places" / "places.json"
+
+
+async def _save_uploaded_image(file: UploadFile, subdir: str, prefix_slug: str) -> str:
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="Only image files are allowed")
+    ext = Path(file.filename or "photo.jpg").suffix.lower()
+    if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+        ext = ".jpg"
+    target_dir = UPLOADS_ROOT / subdir
+    target_dir.mkdir(parents=True, exist_ok=True)
+    fname = f"{slugify(prefix_slug)}-{secrets.token_hex(4)}{ext}"
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Image size must be under 10 MB")
+    (target_dir / fname).write_bytes(content)
+    return f"/uploads/{subdir}/{fname}"
+
+
+def _read_places() -> list[dict]:
+    if not PLACES_JSON.exists():
+        return []
+    raw = json.loads(PLACES_JSON.read_text(encoding="utf-8"))
+    return raw if isinstance(raw, list) else raw.get("items", [])
+
+
+def _write_places(items: list[dict]) -> None:
+    PLACES_JSON.parent.mkdir(parents=True, exist_ok=True)
+    PLACES_JSON.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def slugify(text: str) -> str:
@@ -65,6 +103,47 @@ def admin_logout(response: Response):
 @router.get("/me")
 def admin_me(admin: dict = Depends(require_admin)):
     return {"username": admin["sub"], "role": admin["role"]}
+
+
+@router.post("/change-credentials")
+def change_admin_credentials(
+    payload: AdminChangeCredentialsIn,
+    response: Response,
+    admin: dict = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    user = db.scalar(select(AdminUser).where(AdminUser.username == admin["sub"], AdminUser.is_active == True))  # noqa: E712
+    if not user or not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Current password is incorrect")
+    new_u = payload.new_username.strip()
+    if len(new_u) < 3:
+        raise HTTPException(status_code=400, detail="New username must be at least 3 characters")
+    if len(payload.new_password) < 8:
+        raise HTTPException(status_code=400, detail="New password must be at least 8 characters")
+    if new_u != user.username and db.scalar(select(AdminUser).where(AdminUser.username == new_u)):
+        raise HTTPException(status_code=409, detail="Username already exists")
+
+    user.username = new_u
+    user.password_hash = hash_password(payload.new_password)
+    db.add(
+        VerificationRecord(
+            entity_type="admin_user",
+            entity_id=user.id,
+            status="verified",
+            notes=f"Owner credentials updated to username '{new_u}'",
+            verified_by=new_u,
+        )
+    )
+    db.commit()
+    token = create_session_token(user.username, user.role)
+    response.set_cookie(
+        key="admin_session",
+        value=token,
+        httponly=True,
+        samesite="lax",
+        max_age=86400 * 7,
+    )
+    return {"token": token, "username": user.username, "role": user.role}
 
 
 @router.post("/pandals", status_code=201)
@@ -248,20 +327,7 @@ async def upload_pandal_image(
     p = db.scalar(select(Pandal).where(Pandal.id == pandal_id).options(joinedload(Pandal.images)))
     if not p:
         raise HTTPException(status_code=404, detail="Pandal not found")
-    if not file.content_type or not file.content_type.startswith("image/"):
-        raise HTTPException(status_code=400, detail="Only image files are allowed")
-
-    ext = Path(file.filename or "photo.jpg").suffix.lower()
-    if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
-        ext = ".jpg"
-    fname = f"{p.slug}-{secrets.token_hex(4)}{ext}"
-    dest = UPLOAD_DIR / fname
-    content = await file.read()
-    if len(content) > 10 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Image size must be under 10 MB")
-    dest.write_bytes(content)
-
-    image_url = f"/uploads/pandals/{fname}"
+    image_url = await _save_uploaded_image(file, "pandals", p.slug)
     primary = next((i for i in p.images if i.is_primary), None)
     if primary:
         primary.image_url = image_url
@@ -286,7 +352,7 @@ async def upload_pandal_image(
             entity_type="pandal_image",
             entity_id=p.id,
             status="verified",
-            notes=f"Uploaded image {fname}",
+            notes=f"Uploaded image {image_url}",
             verified_by=admin["sub"],
         )
     )
@@ -369,6 +435,176 @@ def delete_restaurant(rest_id: int, admin: dict = Depends(require_admin), db: Se
     db.delete(r)
     db.commit()
     return {"status": "deleted", "id": rest_id}
+
+
+@router.patch("/restaurants/{rest_id}")
+def update_restaurant(
+    rest_id: int,
+    payload: RestaurantUpdateIn,
+    admin: dict = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    r = db.scalar(
+        select(Restaurant)
+        .where(Restaurant.id == rest_id)
+        .options(
+            joinedload(Restaurant.category),
+            joinedload(Restaurant.locality),
+            joinedload(Restaurant.coordinate),
+            joinedload(Restaurant.images),
+        )
+    )
+    if not r:
+        raise HTTPException(status_code=404, detail="Restaurant not found")
+
+    for field in (
+        "name_bn",
+        "name_en",
+        "address_bn",
+        "address_en",
+        "cuisine_bn",
+        "cuisine_en",
+        "price_range",
+        "opening_hours_bn",
+        "opening_hours_en",
+        "description_bn",
+        "description_en",
+        "verification_status",
+    ):
+        val = getattr(payload, field)
+        if val is not None:
+            setattr(r, field, val)
+
+    if payload.image_url is not None:
+        img = next((i for i in r.images if i.is_primary), None)
+        if img:
+            img.image_url = payload.image_url or None
+            img.verified = bool(payload.image_url)
+        else:
+            db.add(RestaurantImage(restaurant_id=r.id, image_url=payload.image_url, verified=True, is_primary=True))
+
+    db.commit()
+    db.refresh(r)
+    return serialize_restaurant(r)
+
+
+@router.post("/restaurants/{rest_id}/upload-image")
+async def upload_restaurant_image(
+    rest_id: int,
+    file: UploadFile = File(...),
+    attribution: str = Form(default="Owner / Admin Upload"),
+    admin: dict = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    r = db.scalar(select(Restaurant).where(Restaurant.id == rest_id).options(joinedload(Restaurant.images)))
+    if not r:
+        raise HTTPException(status_code=404, detail="Restaurant not found")
+    image_url = await _save_uploaded_image(file, "restaurants", r.slug)
+    primary = next((i for i in r.images if i.is_primary), None)
+    if primary:
+        primary.image_url = image_url
+        primary.attribution = attribution
+        primary.verified = True
+    else:
+        db.add(RestaurantImage(restaurant_id=r.id, image_url=image_url, attribution=attribution, verified=True, is_primary=True))
+    db.commit()
+    return {"image_url": image_url, "verified": True}
+
+
+@router.post("/places", status_code=201)
+def create_tourist_place(payload: TouristPlaceCreateIn, admin: dict = Depends(require_admin)):
+    items = _read_places()
+    if any(p.get("slug") == payload.slug for p in items):
+        raise HTTPException(status_code=409, detail="Place slug already exists")
+    entry = payload.model_dump()
+    entry["source_id"] = "src-bardhaman-official"
+    items.append(entry)
+    _write_places(items)
+    return entry
+
+
+@router.patch("/places/{slug}")
+def update_tourist_place(slug: str, payload: TouristPlaceUpdateIn, admin: dict = Depends(require_admin)):
+    items = _read_places()
+    found = next((p for p in items if p.get("slug") == slug), None)
+    if not found:
+        raise HTTPException(status_code=404, detail="Tourist place not found")
+    for k, v in payload.model_dump(exclude_none=True).items():
+        found[k] = v
+    _write_places(items)
+    return found
+
+
+@router.post("/places/{slug}/upload-image")
+async def upload_place_image(
+    slug: str,
+    file: UploadFile = File(...),
+    attribution: str = Form(default="Owner / Admin Upload"),
+    admin: dict = Depends(require_admin),
+):
+    items = _read_places()
+    found = next((p for p in items if p.get("slug") == slug), None)
+    if not found:
+        raise HTTPException(status_code=404, detail="Tourist place not found")
+    image_url = await _save_uploaded_image(file, "places", slug)
+    found["image_url"] = image_url
+    found["image_attribution"] = attribution
+    _write_places(items)
+    return {"image_url": image_url, "slug": slug}
+
+
+@router.delete("/places/{slug}")
+def delete_tourist_place(slug: str, admin: dict = Depends(require_admin)):
+    items = _read_places()
+    filtered = [p for p in items if p.get("slug") != slug]
+    if len(filtered) == len(items):
+        raise HTTPException(status_code=404, detail="Tourist place not found")
+    _write_places(filtered)
+    return {"status": "deleted", "slug": slug}
+
+
+@router.post("/gallery/upload-image", status_code=201)
+async def upload_gallery_image(
+    file: UploadFile = File(...),
+    title_bn: str = Form(...),
+    title_en: str = Form(...),
+    category: str = Form(default="প্যান্ডেল ও উৎসব"),
+    category_en: str = Form(default="Pandals & Festival"),
+    photographer: str = Form(default="Owner / Admin"),
+    license_name: str = Form(default="Authorized Festival Photo"),
+    year: int = Form(default=2026),
+    admin: dict = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    image_url = await _save_uploaded_image(file, "gallery", title_en or "gallery")
+    g = GalleryImage(
+        title_bn=title_bn,
+        title_en=title_en,
+        category=category,
+        category_en=category_en,
+        image_url=image_url,
+        source_url="https://bardhaman-puja-parikrama.local/admin",
+        photographer=photographer,
+        license=license_name,
+        attribution_required=True,
+        download_allowed=False,
+        year=year,
+        verified=True,
+    )
+    db.add(g)
+    db.commit()
+    db.refresh(g)
+    return {"id": g.id, "image_url": g.image_url, "title_bn": g.title_bn}
+
+
+@router.delete("/gallery/{img_id}")
+def delete_gallery_image(img_id: int, admin: dict = Depends(require_admin), db: Session = Depends(get_db)):
+    g = db.get(GalleryImage, img_id)
+    if not g:
+        raise HTTPException(status_code=404, detail="Gallery image not found")
+    db.delete(g)
+    db.commit()
+    return {"status": "deleted", "id": img_id}
 
 
 @router.post("/quotes", status_code=201)

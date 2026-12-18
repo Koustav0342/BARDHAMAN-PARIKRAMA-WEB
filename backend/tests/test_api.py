@@ -117,6 +117,32 @@ def test_admin_auth_and_crud():
     with TestClient(app) as client:
         unauth = client.post("/api/v1/admin/quotes", json={"text_bn": "x", "text_en": "x"})
         assert unauth.status_code == 401
+        assert (
+            client.post(
+                "/api/v1/admin/places",
+                json={
+                    "slug": "unauth-test",
+                    "name_bn": "x",
+                    "name_en": "x",
+                    "category_bn": "x",
+                    "category_en": "x",
+                    "locality_bn": "x",
+                    "locality_en": "x",
+                    "latitude": 23.24,
+                    "longitude": 87.86,
+                    "description_bn": "x",
+                    "description_en": "x",
+                },
+            ).status_code
+            == 401
+        )
+        assert (
+            client.post(
+                "/api/v1/admin/change-credentials",
+                json={"current_password": "x", "new_username": "x", "new_password": "x"},
+            ).status_code
+            == 401
+        )
 
         login = client.post(
             "/api/v1/admin/login",
@@ -154,3 +180,73 @@ def test_admin_auth_and_crud():
             headers=headers,
             json={"image_url": "", "image_verified": False},
         )
+
+        # Clean up any leftover unauth-test entry if previously created during cookie test
+        client.delete("/api/v1/admin/places/unauth-test", headers=headers)
+
+        # Tour Place CRUD via Admin API
+        p_create = client.post(
+            "/api/v1/admin/places",
+            headers=headers,
+            json={
+                "slug": "pytest-demo-temple",
+                "place_group": "temple_thakurbari",
+                "name_bn": "টেস্ট মন্দির",
+                "name_en": "Test Temple",
+                "category_bn": "মন্দির",
+                "category_en": "Temple",
+                "locality_bn": "বর্ধমান",
+                "locality_en": "Bardhaman",
+                "latitude": 23.241,
+                "longitude": 87.861,
+                "description_bn": "টেস্ট বিবরণ",
+                "description_en": "Test description",
+            },
+        )
+        assert p_create.status_code == 201
+        p_patch = client.patch(
+            "/api/v1/admin/places/pytest-demo-temple",
+            headers=headers,
+            json={"name_bn": "আপডেটেড টেস্ট মন্দির"},
+        )
+        assert p_patch.status_code == 200
+        assert p_patch.json()["name_bn"] == "আপডেটেড টেস্ট মন্দির"
+        assert client.delete("/api/v1/admin/places/pytest-demo-temple", headers=headers).status_code == 200
+
+        # Owner credential change + revert cleanly
+        ch = client.post(
+            "/api/v1/admin/change-credentials",
+            headers=headers,
+            json={
+                "current_password": settings.admin_default_password,
+                "new_username": "owner_test",
+                "new_password": "NewStrongPass@2026",
+            },
+        )
+        assert ch.status_code == 200
+        new_tok = ch.json()["token"]
+        assert (
+            client.post(
+                "/api/v1/admin/login",
+                json={"username": settings.admin_default_username, "password": settings.admin_default_password},
+            ).status_code
+            == 401
+        )
+        assert (
+            client.post(
+                "/api/v1/admin/login",
+                json={"username": "owner_test", "password": "NewStrongPass@2026"},
+            ).status_code
+            == 200
+        )
+        # Revert back cleanly
+        revert = client.post(
+            "/api/v1/admin/change-credentials",
+            headers={"Authorization": f"Bearer {new_tok}"},
+            json={
+                "current_password": "NewStrongPass@2026",
+                "new_username": settings.admin_default_username,
+                "new_password": settings.admin_default_password,
+            },
+        )
+        assert revert.status_code == 200

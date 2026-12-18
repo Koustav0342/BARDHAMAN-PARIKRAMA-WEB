@@ -630,25 +630,25 @@ function RoutesPlannerContent() {
             {/* Route Summary KPIs */}
             {result && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3 rounded-2xl bg-white border border-[#D7A441]/50">
-                  <p className="text-[11px] text-[#30201C]/70">{t("মোট বিরতি", "Total Stops")}</p>
-                  <p className="font-editorial text-xl font-bold text-[#781525]">{result.stops.length}</p>
+                <div className="p-3.5 rounded-2xl kpi-tile">
+                  <p className="text-[11px] font-semibold text-[#30201C]/70">{t("মোট বিরতি", "Total Stops")}</p>
+                  <p className="font-editorial text-2xl font-bold text-[#781525]">{result.stops.length}</p>
                 </div>
-                <div className="p-3 rounded-2xl bg-white border border-[#D7A441]/50">
-                  <p className="text-[11px] text-[#30201C]/70">{t("বাস্তব সড়ক দূরত্ব", "Road Distance")}</p>
-                  <p className="font-editorial text-xl font-bold text-[#781525]">
+                <div className="p-3.5 rounded-2xl kpi-tile">
+                  <p className="text-[11px] font-semibold text-[#30201C]/70">{t("বাস্তব সড়ক দূরত্ব", "Road Distance")}</p>
+                  <p className="font-editorial text-2xl font-bold text-[#781525]">
                     {result.total_distance_km !== null ? `${result.total_distance_km} km` : "—"}
                   </p>
                 </div>
-                <div className="p-3 rounded-2xl bg-white border border-[#D7A441]/50">
-                  <p className="text-[11px] text-[#30201C]/70">{t("যাত্রা সময়", "Travel Time")}</p>
-                  <p className="font-editorial text-xl font-bold text-[#781525]">
+                <div className="p-3.5 rounded-2xl kpi-tile">
+                  <p className="text-[11px] font-semibold text-[#30201C]/70">{t("যাত্রা সময়", "Travel Time")}</p>
+                  <p className="font-editorial text-2xl font-bold text-[#781525]">
                     {result.total_travel_min !== null ? `~${result.total_travel_min} min` : "—"}
                   </p>
                 </div>
-                <div className="p-3 rounded-2xl bg-white border border-[#D7A441]/50">
-                  <p className="text-[11px] text-[#30201C]/70">{t("মোট সময় (দর্শনসহ)", "Total w/ Visits")}</p>
-                  <p className="font-editorial text-xl font-bold text-[#C8102E]">
+                <div className="p-3.5 rounded-2xl kpi-tile">
+                  <p className="text-[11px] font-semibold text-[#30201C]/70">{t("মোট সময় (দর্শনসহ)", "Total w/ Visits")}</p>
+                  <p className="font-editorial text-2xl font-bold text-[#C8102E]">
                     {result.total_duration_min !== null
                       ? `${Math.floor(result.total_duration_min / 60)}h ${result.total_duration_min % 60}m`
                       : "—"}

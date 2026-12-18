@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { X, ChevronLeft, ChevronRight, Download, ExternalLink } from "lucide-react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, resolveMediaUrl } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
 import type { GalleryItem } from "@/types";
 
@@ -90,7 +90,7 @@ export default function GalleryPage() {
           >
             <div className="overflow-hidden">
               <img
-                src={img.image_url}
+                src={resolveMediaUrl(img.image_url) || ""}
                 alt={t(img.title_bn, img.title_en)}
                 loading="lazy"
                 className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
@@ -160,7 +160,7 @@ export default function GalleryPage() {
               <ChevronLeft className="w-6 h-6" />
             </button>
             <img
-              src={activeImg.image_url}
+              src={resolveMediaUrl(activeImg.image_url) || ""}
               alt={t(activeImg.title_bn, activeImg.title_en)}
               className="max-h-[75vh] max-w-full rounded-2xl object-contain"
             />

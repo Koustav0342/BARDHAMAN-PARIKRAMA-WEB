@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { MapPin, Navigation, Landmark, ExternalLink, Clock, Compass } from "lucide-react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, resolveMediaUrl } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
 import { MaaDurgaEmblem } from "@/components/Motifs";
 import type { TouristPlace } from "@/types";
@@ -17,7 +17,7 @@ function PlaceCard({ pl, t }: { pl: TouristPlace; t: (bn: string, en: string) =>
         <div className="relative h-52 bg-[#420A15] flex items-center justify-center overflow-hidden">
           {pl.image_url ? (
             <img
-              src={pl.image_url}
+              src={resolveMediaUrl(pl.image_url) || ""}
               alt={t(pl.name_bn, pl.name_en)}
               loading="lazy"
               className="w-full h-full object-cover"
