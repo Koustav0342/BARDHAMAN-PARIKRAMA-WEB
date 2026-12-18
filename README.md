@@ -17,12 +17,12 @@
 
 | Module | Route | Highlights |
 | :--- | :--- | :--- |
-| **Editorial Homepage** | `/` | Warm Sharodotsav parchment & crimson-gold Alpana theme, live DB metrics, curated circuit modals, tourist place highlights, Sitabhog/Mihidana spotlight, quote carousel, and continuous Dhak soundscape. |
+| **Editorial Homepage** | `/` | Luxury Sharodotsav collector-edition parchment & royal velvet theme, rotating Alpona mandala, live DB metrics, interactive **1433 BS Bengali Calendar**, curated circuit modals, unified temples/travel spotlight, Sitabhog/Mihidana showcase, 16-quote Sharadiya carousel, and continuous Dhak audio player. |
 | **Top 30 Bardhaman Pandals** | `/pandals`, `/pandals/[slug]` | 30 distinct Bardhaman-town committees with OpenStreetMap Nominatim locality coordinates, road distances from Burdwan Railway Station (`BWN`), verification badges, and honest fallbacks for unverified 2026 themes/photos. |
-| **Smart Route & Itinerary Builder** | `/routes` | Starts from Burdwan Railway Station (`23.2499, 87.8698`), presets (Top 5 / 10 / 15 / All 30 / Favourites), 5 travel modes (Walking, Toto, Two-Wheeler, Car, Public Transit), manual reordering, food break insertion, round-trip return, and printable/saveable plans via Google Directions API or OSRM. |
-| **Full Bardhaman GIS Map** | `/map` | Defaults to the complete 30-pandal parikrama circuit (`36.44 km`) with red road polyline, toggleable layers for **24 Food/Cafe/Sweet spots (`🍽`)** and **9 Tourist Places (`🏛`)**, geolocation, and Google Maps JS + Leaflet OpenStreetMap fallback. |
+| **Smart GPS Short-Route Studio** | `/routes` | Choose starting point via **GPS**, **Click Anywhere on Map**, or Bardhaman presets; browse **Pujo Pandals** and **Tour Places/Temples** separately sorted by distance; optimize shortest road sequences across 5 modes, insert food breaks, print timelines, or launch multi-stop **Google Maps** navigation. |
+| **Full Bardhaman GIS Map** | `/map` | GPS & map-click origin picker, separated nearby Pandals & Tour Places checklists with one-click shortest-route calculation, complete 30-pandal parikrama overlay, toggleable layers for **24 Food/Cafe/Sweet spots (`🍽`)** and **13 Temples & Travel Places (`🏛`)**, with Google Maps JS & Leaflet OpenStreetMap parity. |
 | **Food, Cafes & Sweets** | `/food` | Verified Bardhaman sweet shops (GI-tagged **Sitabhog & Mihidana** since 1904 — Ganesh, Bhairab, Deshbandhu, Soudamini, Radhaballav), famous cafes (Gol Table, Cafellery, 7th Heaven, Just Baked, Dui Prithibi, Bakechapters), biryani, and street food with one-click `"Add Food Stop"` route integration. |
-| **Bardhaman Tourist Places** | `/tourist-places` | Curzon Gate (Bijoy Toran), 108 Shiva Temples (Nababhat), Sarbamangala Temple (1702 CE), Bardhaman Rajbari, Krishnasayar Eco Park, Bardhaman Science Centre & Meghnad Saha Planetarium, Ramnabagan Wildlife Sanctuary, Sher Afghan Tomb, and Sadarghat Damodar Riverfront. |
+| **Temples, Thakur Baris & Travel** | `/tourist-places` | Unified directory with filter tabs grouping **7 Historic Temples & Thakur Baris** (Sarbamangala Mata Bari, 108 Shiva Temples, Rajbari Lakshminarayan Jiu, Radhaballav & Shyam Sundar, Kankaleshwari, Kamalakanta Kalibari, Bardhamaneshwar) and **6 Sightseeing Places** (Curzon Gate, Krishnasayar Eco Park, Ramnabagan, Golapbag, Science Centre, Sher Afghan Tomb). |
 | **2026 Puja Schedule** | `/schedule` | Verified Bisuddha Siddhanta Panjika 2026 (1433 BS) dates & tithi timings from Mahalaya (Oct 10) through Vijaya Dashami (Oct 21), including Sandhi Puja (`10:28 AM – 11:16 AM IST`). |
 | **Gallery & Cultural Stories** | `/gallery`, `/stories` | CC-licensed Wikimedia Commons photography with attribution & lightbox, plus cited essays on Bardhaman's royal and barowari Puja heritage. |
 | **Travel Guide & Search** | `/travel-guide`, Global Search | Burdwan Junction arrival/toto/walking guidance and instant Bengali + English autocomplete search across pandals, localities, themes, and food. |
@@ -84,11 +84,20 @@ Open `http://localhost:3000`.
 
 ---
 
-## Render Deployment (`render.yaml`)
+## Render Deployment (`render.yaml`) & Git Upload
 
-1. Push this repository to GitHub (`main` branch).
-2. In Render Dashboard, select **New → Blueprint** and connect the repository.
-3. Render provisions `bardhaman-puja-db`, `bardhaman-puja-api`, and `bardhaman-puja-web` on the Free Tier with `NEXT_PUBLIC_API_URL` auto-wired.
+1. Initialize or link your GitHub repository and push the `main` branch:
+   ```bash
+   git remote add origin https://github.com/<your-username>/<your-repo>.git
+   git push -u origin main
+   ```
+2. In the [Render Dashboard](https://dashboard.render.com/), click **New → Blueprint** and select your GitHub repository.
+3. Render automatically creates and connects:
+   - `bardhaman-puja-db` (PostgreSQL Free Tier)
+   - `bardhaman-puja-api` (FastAPI Python service — runs `pip install -r requirements.txt && alembic upgrade head && python -m app.database.seed`)
+   - `bardhaman-puja-web` (Next.js frontend — `NEXT_PUBLIC_API_URL` is auto-wired to `bardhaman-puja-api`)
+4. *(Optional)* In Render Environment Variables, add `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (on `bardhaman-puja-web`) and `GOOGLE_MAPS_API_KEY` / `GOOGLE_DIRECTIONS_API_KEY` (on `bardhaman-puja-api`) to switch on Google Maps JS API & Directions API.
+5. Sign in at `/admin` and open **Account Security** to set your personal owner username & password.
 
 ---
 

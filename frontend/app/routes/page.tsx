@@ -23,6 +23,7 @@ import { useAppState } from "@/lib/i18n";
 import { InteractiveMap } from "@/components/InteractiveMap";
 import { OriginPickerBar } from "@/components/OriginPickerBar";
 import { RouteDetailModal } from "@/components/RouteModal";
+import { QuoteCarousel } from "@/components/QuoteCarousel";
 import { AlponaMandalaWatermark } from "@/components/Motifs";
 import { ORIGIN_PRESETS, buildGoogleMapsRouteUrl, haversineKm, type OriginLocation } from "@/lib/geo";
 import type {
@@ -828,6 +829,10 @@ function RoutesPlannerContent() {
             )}
           </div>
         </div>
+      </div>
+
+      <div className="pt-4 no-print">
+        <QuoteCarousel />
       </div>
 
       <RouteDetailModal route={modalRoute} onClose={() => setModalRoute(null)} />
