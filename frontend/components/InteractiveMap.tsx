@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, Crosshair, ExternalLink, MapPin, Navigation } from "lucide-react";
+import { Crosshair, ExternalLink, MapPin, Navigation } from "lucide-react";
 import { useAppState } from "@/lib/i18n";
 import type { PandalSummary, Restaurant, TouristPlace } from "@/types";
 
@@ -12,6 +12,7 @@ declare global {
       maps: {
         Map: new (el: HTMLElement, opts: Record<string, unknown>) => {
           addListener: (ev: string, cb: (e: { latLng?: { lat: () => number; lng: () => number } }) => void) => void;
+          fitBounds: (b: unknown) => void;
         };
         Marker: new (opts: Record<string, unknown>) => {
           addListener: (ev: string, cb: () => void) => void;
@@ -19,7 +20,7 @@ declare global {
         };
         Polyline: new (opts: Record<string, unknown>) => { setMap: (m: unknown) => void };
         LatLngBounds: new () => { extend: (p: { lat: number; lng: number }) => void };
-        SymbolPath: { CIRCLE: unknown };
+        SymbolPath: { CIRCLE: number };
       };
     };
   }
@@ -115,15 +116,27 @@ export function InteractiveMap({
           });
         }
 
+        const bounds = new gmaps.LatLngBounds();
+
         if (originPoint) {
+          bounds.extend({ lat: originPoint.lat, lng: originPoint.lng });
           new gmaps.Marker({
             position: { lat: originPoint.lat, lng: originPoint.lng },
             map,
             title: originPoint.name_bn || "Start",
+            icon: {
+              path: gmaps.SymbolPath.CIRCLE,
+              scale: 9,
+              fillColor: "#1D4ED8",
+              fillOpacity: 1,
+              strokeColor: "#FFF7E8",
+              strokeWeight: 2,
+            },
           });
         }
 
         // Station origin marker
+        bounds.extend(STATION_COORDS);
         new gmaps.Marker({
           position: STATION_COORDS,
           map,
@@ -132,10 +145,20 @@ export function InteractiveMap({
         });
 
         pandals.forEach((p, idx) => {
+          bounds.extend({ lat: p.latitude, lng: p.longitude });
+          const isSelected = selectedSlug === p.slug;
           const marker = new gmaps.Marker({
             position: { lat: p.latitude, lng: p.longitude },
             map,
             title: t(p.name_bn, p.name_en),
+            icon: {
+              path: gmaps.SymbolPath.CIRCLE,
+              scale: isSelected ? 13 : 11,
+              fillColor: isSelected ? "#C8102E" : "#781525",
+              fillOpacity: 1,
+              strokeColor: "#E9C878",
+              strokeWeight: 2,
+            },
             label: {
               text: String(idx + 1),
               color: "#FFF7E8",
@@ -148,7 +171,44 @@ export function InteractiveMap({
           });
         });
 
+        touristPlaces.forEach((tp) => {
+          bounds.extend({ lat: tp.latitude, lng: tp.longitude });
+          const m = new gmaps.Marker({
+            position: { lat: tp.latitude, lng: tp.longitude },
+            map,
+            title: `${t(tp.name_bn, tp.name_en)} (${t(tp.category_bn, tp.category_en)})`,
+            icon: {
+              path: gmaps.SymbolPath.CIRCLE,
+              scale: 9,
+              fillColor: "#0F766E",
+              fillOpacity: 1,
+              strokeColor: "#FFF7E8",
+              strokeWeight: 2,
+            },
+          });
+          m.addListener("click", () => {
+            onSelectPlace?.(tp);
+          });
+        });
+
+        restaurants.forEach((r) => {
+          new gmaps.Marker({
+            position: { lat: r.latitude, lng: r.longitude },
+            map,
+            title: `${t(r.name_bn, r.name_en)} (${t(r.category_bn, r.category_en)})`,
+            icon: {
+              path: gmaps.SymbolPath.CIRCLE,
+              scale: 7,
+              fillColor: "#D7A441",
+              fillOpacity: 1,
+              strokeColor: "#420A15",
+              strokeWeight: 1.5,
+            },
+          });
+        });
+
         if (userPos) {
+          bounds.extend(userPos);
           new gmaps.Marker({
             position: userPos,
             map,
@@ -165,6 +225,10 @@ export function InteractiveMap({
             strokeWeight: 4,
             map,
           });
+        }
+
+        if (pandals.length > 0 || touristPlaces.length > 0) {
+          map.fitBounds(bounds);
         }
       } catch {
         setMapError(
@@ -203,7 +267,7 @@ export function InteractiveMap({
     return () => {
       cancelled = true;
     };
-  }, [googleKey, engineMode, pandals, polyline, userPos, originPoint, pickOriginMode, onPickOrigin, onSelectPandal, t]);
+  }, [googleKey, engineMode, pandals, restaurants, touristPlaces, polyline, selectedSlug, userPos, originPoint, pickOriginMode, onPickOrigin, onSelectPandal, onSelectPlace, t]);
 
   // OpenStreetMap + Leaflet Interactive GIS engine
   useEffect(() => {
@@ -388,12 +452,12 @@ export function InteractiveMap({
             </>
           ) : (
             <>
-              <AlertTriangle className="w-3.5 h-3.5 text-[#C8102E] shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-[#781525] shrink-0" />
               <span>
                 {mapError ||
                   t(
-                    "Google Maps API Key কনফিগার করা নেই — বর্তমানে OpenStreetMap ইন্টার‍্যাক্টিভ GIS মানচিত্র সক্রিয়। (.env-এ NEXT_PUBLIC_GOOGLE_MAPS_API_KEY যোগ করলে Google Maps চালু হবে)",
-                    "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY not configured — displaying interactive OpenStreetMap GIS fallback."
+                    "OpenStreetMap ও OSRM ইন্টার‍্যাক্টিভ GIS মানচিত্র সক্রিয়। Google Maps JavaScript API চালু করতে frontend/.env.local-এ আপনার NEXT_PUBLIC_GOOGLE_MAPS_API_KEY দিন।",
+                    "Interactive OpenStreetMap & OSRM GIS active. Add your NEXT_PUBLIC_GOOGLE_MAPS_API_KEY in frontend/.env.local to enable Google Maps JS API."
                   )}
               </span>
             </>
