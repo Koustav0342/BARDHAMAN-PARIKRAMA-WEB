@@ -23,6 +23,7 @@ import { PandalCard } from "@/components/PandalCard";
 import { RouteDetailModal } from "@/components/RouteModal";
 import { QuoteCarousel } from "@/components/QuoteCarousel";
 import { InteractiveMap } from "@/components/InteractiveMap";
+import { BengaliCalendar } from "@/components/BengaliCalendar";
 import type { CuratedRoute, PandalSummary, PujaDay, TouristPlace } from "@/types";
 
 interface StatsResponse {
@@ -284,6 +285,11 @@ export default function HomePage() {
 
       <AlpanaDivider />
 
+      {/* বাংলা পঞ্জিকা ও শারদীয়া ক্যালেন্ডার — FRONT PAGE BENGALI CALENDAR (১৪৩৩ বঙ্গাব্দ) */}
+      <section id="bengali-calendar" className="max-w-7xl mx-auto px-4 sm:px-6">
+        <BengaliCalendar days={scheduleDays} />
+      </section>
+
       {/* CURATED CIRCUITS + DARK BURGUNDY ROUTE MODAL (Reference 2) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -447,62 +453,136 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* বর্ধমানের দর্শনীয় স্থান — TOURIST PLACES SECTION */}
+      {/* বর্ধমানের মন্দির, ঠাকুরবাড়ি ও ভ্রমণের স্থান — TEMPLES, THAKUR BARIS & TRAVEL PLACES */}
       {touristPlaces.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
-                {t("পুজোর পাশাপাশি শহর দর্শন", "Explore Bardhaman Heritage")}
+                {t("পবিত্র দেবালয় ও ঐতিহ্য ভ্রমণ", "Sacred Temples, Thakur Baris & Sightseeing")}
               </span>
               <h2 className="font-editorial text-3xl font-bold text-[#781525] mt-1">
-                {t("বর্ধমানের বিখ্যাত দর্শনীয় স্থান", "Famous Tourist Places in Bardhaman")}
+                {t("বর্ধমানের মন্দির, ঠাকুরবাড়ি ও দর্শনীয় স্থান", "Temples, Thakur Baris & Travel Places")}
               </h2>
+              <p className="text-sm text-[#30201C]/80 mt-1 max-w-2xl">
+                {t(
+                  "সর্বমঙ্গলা মাতা বাড়ি, ১০৮ শিব মন্দির, রাজবাড়ি লক্ষ্মীনারায়ণ জিউ, কঙ্কালেশ্বরী ও কমলাকান্ত কালীবাড়ির সঙ্গে কার্জন গেট ও কৃষ্ণসায়র—সব এক জায়গায়।",
+                  "Sarbamangala Mata Bari, 108 Shiva Temples, Rajbari Thakur Bari, Kankaleshwari & Kamalakanta Kalibari alongside Curzon Gate and Krishnasayar."
+                )}
+              </p>
             </div>
             <Link
               href="/tourist-places"
-              className="px-5 py-2.5 rounded-xl bg-[#781525] text-[#FFF7E8] text-sm font-semibold hover:bg-[#420A15] transition-colors self-start"
+              className="px-5 py-2.5 rounded-xl bg-[#781525] text-[#FFF7E8] text-sm font-semibold hover:bg-[#420A15] transition-colors self-start shrink-0"
             >
-              {t(`সব ${touristPlaces.length}টি দর্শনীয় স্থান দেখুন →`, `View All ${touristPlaces.length} Places →`)}
+              {t(`সব ${touristPlaces.length}টি মন্দির ও দর্শনীয় স্থান দেখুন →`, `View All ${touristPlaces.length} Sacred & Travel Places →`)}
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {touristPlaces.slice(0, 4).map((pl) => (
-              <Link
-                key={pl.slug}
-                href="/tourist-places"
-                className="alpana-card rounded-3xl overflow-hidden group hover:-translate-y-1 transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="h-44 bg-[#420A15] overflow-hidden relative">
-                    {pl.image_url ? (
-                      <img
-                        src={pl.image_url}
-                        alt={t(pl.name_bn, pl.name_en)}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[#E9C878]">
-                        <Landmark className="w-10 h-10" />
-                      </div>
-                    )}
-                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FFF7E8]/92 text-[#781525]">
-                      {t(pl.category_bn, pl.category_en)}
-                    </span>
-                  </div>
-                  <div className="p-4 space-y-1.5">
-                    <h3 className="font-editorial text-lg font-bold text-[#781525]">{t(pl.name_bn, pl.name_en)}</h3>
-                    <p className="text-xs text-[#30201C]/75 line-clamp-2">{t(pl.description_bn, pl.description_en)}</p>
-                  </div>
-                </div>
-                <div className="px-4 pb-4 text-xs font-bold text-[#C8102E]">
-                  {pl.road_distance_km !== null && pl.road_distance_km !== undefined
-                    ? t(`স্টেশন থেকে ${pl.road_distance_km} কিমি`, `${pl.road_distance_km} km from Station`)
-                    : t("বিস্তারিত দেখুন →", "Explore →")}
-                </div>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-editorial text-xl font-bold text-[#781525] flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#C8102E]" />
+                {t("বর্ধমানের সেরা মন্দির ও ঠাকুরবাড়ি", "Best Temples & Thakur Baris in Bardhaman")}
+              </h3>
+              <Link href="/tourist-places?group=temple_thakurbari" className="text-xs font-bold text-[#C8102E] hover:underline">
+                {t("সব মন্দির ও ঠাকুরবাড়ি →", "All Temples →")}
               </Link>
-            ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {touristPlaces
+                .filter((pl) => pl.place_group === "temple_thakurbari")
+                .slice(0, 4)
+                .map((pl) => (
+                  <Link
+                    key={pl.slug}
+                    href="/tourist-places"
+                    className="alpana-card rounded-3xl overflow-hidden group hover:-translate-y-1 transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="h-44 bg-[#420A15] overflow-hidden relative">
+                        {pl.image_url ? (
+                          <img
+                            src={pl.image_url}
+                            alt={t(pl.name_bn, pl.name_en)}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center text-[#E9C878] p-3 text-center">
+                            <Landmark className="w-8 h-8 mb-1 opacity-85" />
+                            <span className="text-[11px] font-medium">{t(pl.category_bn, pl.category_en)}</span>
+                          </div>
+                        )}
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FFF7E8]/92 text-[#781525]">
+                          {t(pl.category_bn, pl.category_en)}
+                        </span>
+                      </div>
+                      <div className="p-4 space-y-1.5">
+                        <h4 className="font-editorial text-lg font-bold text-[#781525]">{t(pl.name_bn, pl.name_en)}</h4>
+                        <p className="text-xs text-[#30201C]/75 line-clamp-2">{t(pl.description_bn, pl.description_en)}</p>
+                      </div>
+                    </div>
+                    <div className="px-4 pb-4 text-xs font-bold text-[#C8102E]">
+                      {pl.road_distance_km !== null && pl.road_distance_km !== undefined
+                        ? t(`স্টেশন থেকে ${pl.road_distance_km} কিমি`, `${pl.road_distance_km} km from Station`)
+                        : t("বিস্তারিত দেখুন →", "Explore →")}
+                    </div>
+                  </Link>
+                ))}
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-editorial text-xl font-bold text-[#781525] flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#D7A441]" />
+                {t("জনপ্রিয় ভ্রমণ ও ঐতিহাসিক স্থান", "Top Travel & Heritage Places")}
+              </h3>
+              <Link href="/tourist-places?group=travel_place" className="text-xs font-bold text-[#C8102E] hover:underline">
+                {t("সব ভ্রমণ স্থান →", "All Travel Places →")}
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {touristPlaces
+                .filter((pl) => pl.place_group !== "temple_thakurbari")
+                .slice(0, 4)
+                .map((pl) => (
+                  <Link
+                    key={pl.slug}
+                    href="/tourist-places"
+                    className="alpana-card rounded-3xl overflow-hidden group hover:-translate-y-1 transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="h-44 bg-[#420A15] overflow-hidden relative">
+                        {pl.image_url ? (
+                          <img
+                            src={pl.image_url}
+                            alt={t(pl.name_bn, pl.name_en)}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center text-[#E9C878] p-3 text-center">
+                            <Compass className="w-8 h-8 mb-1 opacity-85" />
+                            <span className="text-[11px] font-medium">{t(pl.category_bn, pl.category_en)}</span>
+                          </div>
+                        )}
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FFF7E8]/92 text-[#781525]">
+                          {t(pl.category_bn, pl.category_en)}
+                        </span>
+                      </div>
+                      <div className="p-4 space-y-1.5">
+                        <h4 className="font-editorial text-lg font-bold text-[#781525]">{t(pl.name_bn, pl.name_en)}</h4>
+                        <p className="text-xs text-[#30201C]/75 line-clamp-2">{t(pl.description_bn, pl.description_en)}</p>
+                      </div>
+                    </div>
+                    <div className="px-4 pb-4 text-xs font-bold text-[#C8102E]">
+                      {pl.road_distance_km !== null && pl.road_distance_km !== undefined
+                        ? t(`স্টেশন থেকে ${pl.road_distance_km} কিমি`, `${pl.road_distance_km} km from Station`)
+                        : t("বিস্তারিত দেখুন →", "Explore →")}
+                    </div>
+                  </Link>
+                ))}
+            </div>
           </div>
         </section>
       )}

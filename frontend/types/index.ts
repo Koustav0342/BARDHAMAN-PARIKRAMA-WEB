@@ -232,6 +232,7 @@ export interface StoryItem {
 
 export interface TouristPlace {
   slug: string;
+  place_group: "temple_thakurbari" | "travel_place" | string;
   name_bn: string;
   name_en: string;
   category_bn: string;

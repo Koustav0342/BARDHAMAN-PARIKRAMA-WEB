@@ -21,7 +21,7 @@ const NAV_ITEMS = [
   { href: "/routes", bn: "পুজোর রুট", en: "Routes" },
   { href: "/map", bn: "লাইভ ম্যাপ", en: "Full Map" },
   { href: "/food", bn: "ভোজন ও ক্যাফে", en: "Food & Cafes" },
-  { href: "/tourist-places", bn: "দর্শন", en: "Sightseeing" },
+  { href: "/tourist-places", bn: "মন্দির ও ভ্রমণ", en: "Temples & Travel" },
   { href: "/schedule", bn: "সময়সূচি", en: "Schedule" },
   { href: "/gallery", bn: "গ্যালারি", en: "Gallery" },
   { href: "/stories", bn: "গল্প", en: "Stories" },

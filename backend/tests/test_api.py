@@ -15,7 +15,7 @@ def test_health_and_stats():
         assert stats["pandals_count"] == 30
         assert stats["routes_count"] == 5
         assert stats["restaurants_count"] >= 24
-        assert stats["tourist_places_count"] >= 9
+        assert stats["tourist_places_count"] >= 13
         assert stats["schedule_days_count"] == 6
 
 
@@ -54,8 +54,10 @@ def test_search_and_schedule_and_food():
         assert len(cafes) >= 6
 
         places = client.get("/api/v1/tourist-places").json()
-        assert len(places) >= 9
+        assert len(places) >= 13
         assert any(p["slug"] == "curzon-gate-bijoy-toran" for p in places)
+        assert any(p["slug"] == "kankaleshwari-kali-temple" for p in places)
+        assert any(p["slug"] == "kamalakanta-kalibari-borhat" for p in places)
 
 
 def test_route_optimize_and_favourites_and_itinerary():
