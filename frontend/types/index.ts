@@ -117,7 +117,7 @@ export interface CuratedRoute {
 export interface OptimizedStop {
   order: number;
   id: string;
-  item_type: "origin" | "pandal" | "food";
+  item_type: "origin" | "pandal" | "food" | "place";
   slug: string;
   name_bn: string;
   name_en: string;
@@ -250,4 +250,18 @@ export interface TouristPlace {
   source_title?: string | null;
   source_url?: string | null;
   road_distance_km?: number | null;
+  approx_distance_km?: number | null;
+}
+
+export interface NearbyPandal extends PandalSummary {
+  approx_distance_km: number;
+}
+
+export interface NearbyDiscoveryResponse {
+  origin: { latitude: number; longitude: number };
+  distance_basis_note_bn: string;
+  distance_basis_note_en: string;
+  nearby_pandals: NearbyPandal[];
+  nearby_places: TouristPlace[];
+  nearby_foods: (Restaurant & { approx_distance_km: number })[];
 }

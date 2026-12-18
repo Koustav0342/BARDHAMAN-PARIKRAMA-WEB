@@ -59,6 +59,11 @@ def test_search_and_schedule_and_food():
         assert any(p["slug"] == "kankaleshwari-kali-temple" for p in places)
         assert any(p["slug"] == "kamalakanta-kalibari-borhat" for p in places)
 
+        nearby = client.get("/api/v1/nearby?lat=23.2414&lon=87.8655&pandal_limit=5&place_limit=4").json()
+        assert len(nearby["nearby_pandals"]) == 5
+        assert len(nearby["nearby_places"]) == 4
+        assert nearby["nearby_places"][0]["slug"] == "curzon-gate-bijoy-toran"
+
 
 def test_route_optimize_and_favourites_and_itinerary():
     with TestClient(app) as client:
@@ -77,6 +82,27 @@ def test_route_optimize_and_favourites_and_itinerary():
         assert data["stops"][0]["slug"] == "burdwan-railway-station"
         assert data["stops"][-1]["slug"] == "burdwan-railway-station"
         assert len(data["stops"]) == 6
+
+        # Custom GPS origin + separated tour places + pandals
+        custom_opt = client.post(
+            "/api/v1/routes/optimize",
+            json={
+                "pandal_slugs": ["khosbagan-sarbojanin"],
+                "place_slugs": ["curzon-gate-bijoy-toran", "108-shiva-temples-nababhat"],
+                "origin_lat": 23.2414,
+                "origin_lon": 87.8655,
+                "origin_name_bn": "কার্জন গেট GPS",
+                "origin_name_en": "Curzon Gate GPS",
+                "travel_mode": "toto",
+                "optimize_order": True,
+                "round_trip": False,
+            },
+        )
+        assert custom_opt.status_code == 200
+        cdata = custom_opt.json()
+        assert cdata["stops"][0]["name_en"] == "Curzon Gate GPS"
+        assert any(s["item_type"] == "place" for s in cdata["stops"])
+        assert any(s["item_type"] == "pandal" for s in cdata["stops"])
 
         sess = "pytest-session-001"
         fav = client.post("/api/v1/favourites", json={"session_token": sess, "item_type": "pandal", "item_id": 1})

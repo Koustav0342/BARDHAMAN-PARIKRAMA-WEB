@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowUp,
@@ -12,17 +12,22 @@ import {
   RotateCcw,
   Check,
   Sparkles,
-  Train,
+  Landmark,
+  Zap,
+  Compass,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
 import { InteractiveMap } from "@/components/InteractiveMap";
+import { OriginPickerBar } from "@/components/OriginPickerBar";
 import { RouteDetailModal } from "@/components/RouteModal";
+import { ORIGIN_PRESETS, haversineKm, type OriginLocation } from "@/lib/geo";
 import type {
   CuratedRoute,
   OptimizedRouteResult,
   PandalSummary,
   Restaurant,
+  TouristPlace,
 } from "@/types";
 
 function RoutesPlannerContent() {
@@ -31,16 +36,23 @@ function RoutesPlannerContent() {
     useAppState();
 
   const [pandals, setPandals] = useState<PandalSummary[]>([]);
+  const [touristPlaces, setTouristPlaces] = useState<TouristPlace[]>([]);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [circuits, setCircuits] = useState<CuratedRoute[]>([]);
 
+  const [origin, setOrigin] = useState<OriginLocation>(ORIGIN_PRESETS[0]);
+  const [pickOriginMode, setPickOriginMode] = useState(false);
+
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>([]);
+  const [selectedPlaceSlugs, setSelectedPlaceSlugs] = useState<string[]>([]);
+  const [selectorTab, setSelectorTab] = useState<"pandals" | "places">("pandals");
+
   const [travelMode, setTravelMode] = useState<"walking" | "driving" | "two_wheeler" | "toto" | "public_transport">(
-    "walking"
+    "toto"
   );
   const [optimizeOrder, setOptimizeOrder] = useState(true);
-  const [roundTrip, setRoundTrip] = useState(true);
-  const [itineraryTitle, setItineraryTitle] = useState("আমার বর্ধমান পুজো পরিক্রমা ২০২৬");
+  const [roundTrip, setRoundTrip] = useState(false);
+  const [itineraryTitle, setItineraryTitle] = useState("আমার বর্ধমান পুজো ও ভ্রমণ শর্ট রুট ২০২৬");
 
   const [result, setResult] = useState<OptimizedRouteResult | null>(null);
   const [calculating, setCalculating] = useState(false);
@@ -50,11 +62,13 @@ function RoutesPlannerContent() {
   useEffect(() => {
     Promise.all([
       apiFetch<PandalSummary[]>("/api/v1/pandals"),
+      apiFetch<TouristPlace[]>("/api/v1/tourist-places"),
       apiFetch<Restaurant[]>("/api/v1/restaurants"),
       apiFetch<CuratedRoute[]>("/api/v1/routes"),
     ])
-      .then(([pList, rList, cList]) => {
+      .then(([pList, tpList, rList, cList]) => {
         setPandals(pList);
+        setTouristPlaces(tpList);
         setRestaurants(rList);
         setCircuits(cList);
 
@@ -72,24 +86,73 @@ function RoutesPlannerContent() {
         } else if (paramPreset === "favourites" && favouritePandalIds.length > 0) {
           setSelectedSlugs(pList.filter((p) => favouritePandalIds.includes(p.id)).map((p) => p.slug));
         } else {
-          // Default Top 5 starter selection
-          setSelectedSlugs(pList.slice(0, 5).map((p) => p.slug));
+          // Default nearest 4 pandals from initial origin
+          const nearest = pList
+            .slice()
+            .sort(
+              (a, b) =>
+                haversineKm(ORIGIN_PRESETS[0].lat, ORIGIN_PRESETS[0].lng, a.latitude, a.longitude) -
+                haversineKm(ORIGIN_PRESETS[0].lat, ORIGIN_PRESETS[0].lng, b.latitude, b.longitude)
+            )
+            .slice(0, 4)
+            .map((p) => p.slug);
+          setSelectedSlugs(nearest);
         }
       })
       .catch(() => {});
   }, [searchParams, favouritePandalIds]);
 
-  const applyPreset = (kind: "top5" | "top10" | "top15" | "all30" | "favs" | "clear") => {
-    if (kind === "top5") setSelectedSlugs(pandals.slice(0, 5).map((p) => p.slug));
-    else if (kind === "top10") setSelectedSlugs(pandals.slice(0, 10).map((p) => p.slug));
-    else if (kind === "top15") setSelectedSlugs(pandals.slice(0, 15).map((p) => p.slug));
-    else if (kind === "all30") setSelectedSlugs(pandals.map((p) => p.slug));
-    else if (kind === "favs") setSelectedSlugs(pandals.filter((p) => favouritePandalIds.includes(p.id)).map((p) => p.slug));
+  const sortedPandals = useMemo(
+    () =>
+      pandals
+        .map((p) => ({
+          ...p,
+          approxKm: haversineKm(origin.lat, origin.lng, p.latitude, p.longitude),
+        }))
+        .sort((a, b) => a.approxKm - b.approxKm),
+    [pandals, origin]
+  );
+
+  const sortedPlaces = useMemo(
+    () =>
+      touristPlaces
+        .map((tp) => ({
+          ...tp,
+          approxKm: haversineKm(origin.lat, origin.lng, tp.latitude, tp.longitude),
+        }))
+        .sort((a, b) => a.approxKm - b.approxKm),
+    [touristPlaces, origin]
+  );
+
+  const applyPandalPreset = (kind: "nearest5" | "nearest10" | "all30" | "favs" | "clear") => {
+    if (kind === "nearest5") setSelectedSlugs(sortedPandals.slice(0, 5).map((p) => p.slug));
+    else if (kind === "nearest10") setSelectedSlugs(sortedPandals.slice(0, 10).map((p) => p.slug));
+    else if (kind === "all30") setSelectedSlugs(sortedPandals.map((p) => p.slug));
+    else if (kind === "favs") setSelectedSlugs(sortedPandals.filter((p) => favouritePandalIds.includes(p.id)).map((p) => p.slug));
     else setSelectedSlugs([]);
+  };
+
+  const applyPlacePreset = (kind: "nearest3" | "temples" | "travels" | "clear") => {
+    if (kind === "nearest3") setSelectedPlaceSlugs(sortedPlaces.slice(0, 3).map((tp) => tp.slug));
+    else if (kind === "temples")
+      setSelectedPlaceSlugs(sortedPlaces.filter((tp) => tp.place_group === "temple_thakurbari").map((tp) => tp.slug));
+    else if (kind === "travels")
+      setSelectedPlaceSlugs(sortedPlaces.filter((tp) => tp.place_group !== "temple_thakurbari").map((tp) => tp.slug));
+    else setSelectedPlaceSlugs([]);
+  };
+
+  const applyNearbyShortCombo = () => {
+    setOptimizeOrder(true);
+    setSelectedSlugs(sortedPandals.slice(0, 4).map((p) => p.slug));
+    setSelectedPlaceSlugs(sortedPlaces.slice(0, 2).map((tp) => tp.slug));
   };
 
   const togglePandal = (slug: string) => {
     setSelectedSlugs((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]));
+  };
+
+  const togglePlace = (slug: string) => {
+    setSelectedPlaceSlugs((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]));
   };
 
   const moveStop = (idx: number, dir: -1 | 1) => {
@@ -103,59 +166,144 @@ function RoutesPlannerContent() {
     });
   };
 
-  const calculateRoute = async (save = false) => {
-    if (selectedSlugs.length === 0) return;
-    setCalculating(true);
-    try {
-      const res = await apiFetch<OptimizedRouteResult>("/api/v1/itineraries/build", {
-        method: "POST",
-        body: JSON.stringify({
-          title: itineraryTitle,
-          pandal_slugs: selectedSlugs,
-          food_slugs: routeFoodSlugs,
-          travel_mode: travelMode,
-          optimize_order: optimizeOrder,
-          round_trip: roundTrip,
-          save,
-          session_token: sessionToken,
-        }),
-      });
-      setResult(res);
-      if (save) {
-        setSharedNotice(t("ভ্রমণসূচি সংরক্ষিত হয়েছে!", "Itinerary saved to backend!"));
-        setTimeout(() => setSharedNotice(""), 3000);
+  const calculateRoute = useCallback(
+    async (save = false) => {
+      if (selectedSlugs.length === 0 && selectedPlaceSlugs.length === 0 && routeFoodSlugs.length === 0) {
+        setResult(null);
+        return;
       }
-    } catch {
-      // handled in UI
-    } finally {
-      setCalculating(false);
+      setCalculating(true);
+      try {
+        const res = await apiFetch<OptimizedRouteResult>("/api/v1/itineraries/build", {
+          method: "POST",
+          body: JSON.stringify({
+            title: itineraryTitle,
+            pandal_slugs: selectedSlugs,
+            place_slugs: selectedPlaceSlugs,
+            food_slugs: routeFoodSlugs,
+            travel_mode: travelMode,
+            optimize_order: optimizeOrder,
+            round_trip: roundTrip,
+            origin_lat: origin.lat,
+            origin_lon: origin.lng,
+            origin_name_bn: origin.name_bn,
+            origin_name_en: origin.name_en,
+            save,
+            session_token: sessionToken,
+          }),
+        });
+        setResult(res);
+        if (save) {
+          setSharedNotice(t("ভ্রমণসূচি সংরক্ষিত হয়েছে!", "Itinerary saved to backend!"));
+          setTimeout(() => setSharedNotice(""), 3000);
+        }
+      } catch {
+        // handled in UI
+      } finally {
+        setCalculating(false);
+      }
+    },
+    [
+      selectedSlugs,
+      selectedPlaceSlugs,
+      routeFoodSlugs,
+      travelMode,
+      optimizeOrder,
+      roundTrip,
+      origin,
+      itineraryTitle,
+      sessionToken,
+      t,
+    ]
+  );
+
+  useEffect(() => {
+    if (
+      (selectedSlugs.length > 0 || selectedPlaceSlugs.length > 0 || routeFoodSlugs.length > 0) &&
+      (pandals.length > 0 || touristPlaces.length > 0)
+    ) {
+      calculateRoute(false);
+    } else {
+      setResult(null);
+    }
+  }, [
+    selectedSlugs.length,
+    selectedPlaceSlugs.length,
+    routeFoodSlugs.length,
+    travelMode,
+    optimizeOrder,
+    roundTrip,
+    origin.lat,
+    origin.lng,
+    pandals.length,
+    touristPlaces.length,
+    calculateRoute,
+  ]);
+
+  const handleOriginChange = (next: OriginLocation) => {
+    setOrigin(next);
+    setPickOriginMode(false);
+    setOptimizeOrder(true);
+    // Re-pick nearest 4 pandals if user hasn't explicitly chosen many stops
+    if (pandals.length > 0 && selectedSlugs.length <= 4 && selectedPlaceSlugs.length === 0) {
+      const nearest4 = pandals
+        .slice()
+        .sort(
+          (a, b) =>
+            haversineKm(next.lat, next.lng, a.latitude, a.longitude) -
+            haversineKm(next.lat, next.lng, b.latitude, b.longitude)
+        )
+        .slice(0, 4)
+        .map((p) => p.slug);
+      setSelectedSlugs(nearest4);
     }
   };
 
-  useEffect(() => {
-    if (selectedSlugs.length > 0 && pandals.length > 0) {
-      calculateRoute(false);
-    }
+  const handleMapPickOrigin = useCallback(
+    (lat: number, lng: number) => {
+      const rLat = Math.round(lat * 100000) / 100000;
+      const rLng = Math.round(lng * 100000) / 100000;
+      handleOriginChange({
+        lat: rLat,
+        lng: rLng,
+        name_bn: `ম্যাপে নির্বাচিত স্থান (${rLat.toFixed(4)}, ${rLng.toFixed(4)})`,
+        name_en: `Map Selected Start (${rLat.toFixed(4)}, ${rLng.toFixed(4)})`,
+        source: "map",
+      });
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSlugs.length, routeFoodSlugs.length, travelMode, optimizeOrder, roundTrip]);
+    [pandals, selectedSlugs.length, selectedPlaceSlugs.length]
+  );
 
   const mapPandals = pandals.filter((p) => selectedSlugs.includes(p.slug));
+  const mapPlaces = touristPlaces.filter((tp) => selectedPlaceSlugs.includes(tp.slug));
+  const totalSelectedStops = selectedSlugs.length + selectedPlaceSlugs.length + routeFoodSlugs.length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <div className="space-y-2">
         <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
-          {t("স্মার্ট রুট প্ল্যানার ও ভ্রমণসূচি নির্মাতা", "Smart Route Planner & Itinerary Builder")}
+          {t("GPS / ম্যাপ শর্ট রুট প্ল্যানার", "GPS / Map Short-Route Planner & Itinerary Builder")}
         </span>
         <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#781525]">
-          {t("চলো, পুজো দেখতে বেরিয়ে পড়ি!", "Let’s Head Out for Pandal Hopping!")}
+          {t("চলো, পুজো ও ভ্রমণে বেরিয়ে পড়ি!", "Shortest Route from Wherever You Start")}
         </h1>
-        <p className="text-base text-[#30201C]/85">
+        <p className="text-base text-[#30201C]/85 max-w-3xl">
           {t(
-            "শুরু হোক বর্ধমান স্টেশন থেকে, পৌঁছে যাই মায়ের প্রতিটি মণ্ডপে।",
-            "Starting from Burdwan Railway Station to every chosen pandal across Bardhaman."
+            "GPS বা ম্যাপে যেকোনো শুরুর জায়গা বেছে নিন—কাছের পুজো প্যান্ডেল ও ভ্রমণ স্থান/মন্দির আলাদা তালিকায় দেখে সবচেয়ে কম সময়ের রুট তৈরি করুন।",
+            "Start from GPS or click anywhere on the map—browse nearby Pujo Pandals and Tour Places separately sorted by distance and build your shortest-time route."
           )}
         </p>
+      </div>
+
+      {/* GPS / Map Origin Selector Bar */}
+      <div className="no-print">
+        <OriginPickerBar
+          origin={origin}
+          onChangeOrigin={handleOriginChange}
+          pickOriginMode={pickOriginMode}
+          onTogglePickOrigin={() => setPickOriginMode((v) => !v)}
+        />
       </div>
 
       {/* Curated Circuits Quick Cards */}
@@ -172,7 +320,9 @@ function RoutesPlannerContent() {
               className="text-left p-4 rounded-2xl burgundy-modal-surface text-[#FFF7E8] hover:scale-[1.01] transition-transform flex flex-col justify-between gap-2"
             >
               <div>
-                <p className="text-xs font-bold text-[#E9C878]">{c.stops_count} {t("মণ্ডপ", "Stops")}</p>
+                <p className="text-xs font-bold text-[#E9C878]">
+                  {c.stops_count} {t("মণ্ডপ", "Stops")}
+                </p>
                 <p className="font-editorial font-bold text-sm mt-0.5 line-clamp-2">{t(c.name_bn, c.name_en)}</p>
               </div>
               <span className="text-[11px] text-[#E9C878] underline">{t("বিস্তারিত / রুট →", "Details →")}</span>
@@ -184,40 +334,17 @@ function RoutesPlannerContent() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Configuration Column */}
         <div className="lg:col-span-5 space-y-5 no-print">
-          {/* Origin + Presets */}
+          {/* Travel Mode & Quick Combo */}
           <div className="alpana-card rounded-3xl p-5 space-y-4">
-            <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#420A15] text-[#FFF7E8]">
-              <Train className="w-5 h-5 text-[#E9C878] shrink-0" />
-              <div>
-                <p className="text-[11px] text-[#E9C878] font-semibold uppercase">{t("প্রারম্ভিক স্থান", "Origin")}</p>
-                <p className="text-sm font-bold">{t("বর্ধমান রেলওয়ে স্টেশন (BWN)", "Burdwan Railway Station (BWN)")}</p>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={applyNearbyShortCombo}
+              className="w-full py-2.5 px-4 rounded-2xl bg-[#C8102E] hover:bg-[#781525] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors shadow-sm"
+            >
+              <Zap className="w-4 h-4 text-[#E9C878]" />
+              <span>{t("কাছের ৪টি পুজো + ২টি ভ্রমণ স্থান (শর্ট রুট কম্বো)", "Nearest 4 Pandals + 2 Tour Places Combo")}</span>
+            </button>
 
-            <div>
-              <p className="text-xs font-bold text-[#781525] mb-2">{t("দ্রুত নির্বাচন", "Quick Presets")}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  { id: "top5" as const, bn: "শীর্ষ ৫", en: "Top 5" },
-                  { id: "top10" as const, bn: "শীর্ষ ১০", en: "Top 10" },
-                  { id: "top15" as const, bn: "শীর্ষ ১৫", en: "Top 15" },
-                  { id: "all30" as const, bn: "সব ৩০টি", en: "All 30" },
-                  { id: "favs" as const, bn: `পছন্দের (${favouritePandalIds.length})`, en: `Favs (${favouritePandalIds.length})` },
-                  { id: "clear" as const, bn: "সব মুছুন", en: "Clear" },
-                ].map((pr) => (
-                  <button
-                    key={pr.id}
-                    type="button"
-                    onClick={() => applyPreset(pr.id)}
-                    className="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#D7A441]/60 text-[#781525] hover:bg-[#781525] hover:text-[#FFF7E8] transition-colors"
-                  >
-                    {t(pr.bn, pr.en)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Travel Mode */}
             <div>
               <p className="text-xs font-bold text-[#781525] mb-2">{t("যাতায়াতের মাধ্যম", "Travel Mode")}</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -252,7 +379,7 @@ function RoutesPlannerContent() {
                   onChange={(e) => setOptimizeOrder(e.target.checked)}
                   className="accent-[#C8102E]"
                 />
-                <span>{t("স্বয়ংক্রিয় রুট অপ্টিমাইজেশন", "Auto-optimize stop order")}</span>
+                <span>{t("কম সময়ে শর্ট রুট সাজান", "Auto-optimize shortest route")}</span>
               </label>
 
               <label className="inline-flex items-center gap-2 cursor-pointer font-semibold text-[#781525]">
@@ -262,65 +389,163 @@ function RoutesPlannerContent() {
                   onChange={(e) => setRoundTrip(e.target.checked)}
                   className="accent-[#C8102E]"
                 />
-                <span>{t("স্টেশনে ফেরা যুক্ত করুন", "Include return to Station")}</span>
+                <span>{t("শুরুর স্থানে ফিরে আসুন", "Round trip to start")}</span>
               </label>
             </div>
           </div>
 
-          {/* Pandal Multi-select + Manual Reorder */}
-          <div className="alpana-card rounded-3xl p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-editorial font-bold text-base text-[#781525]">
-                {t(`প্যান্ডেল বাছুন (${selectedSlugs.length}/30)`, `Select Pandals (${selectedSlugs.length}/30)`)}
-              </h3>
+          {/* STRICTLY SEPARATED Tabs: Pujo Pandals vs Tour Places & Temples */}
+          <div className="alpana-card rounded-3xl p-5 space-y-4">
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#FFF1D9] border border-[#D7A441]/45">
+              <button
+                type="button"
+                onClick={() => setSelectorTab("pandals")}
+                className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-colors ${
+                  selectorTab === "pandals" ? "bg-[#781525] text-[#FFF7E8]" : "text-[#781525]"
+                }`}
+              >
+                {t(`পুজো প্যান্ডেল (${selectedSlugs.length}/30)`, `Pujo Pandals (${selectedSlugs.length}/30)`)}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectorTab("places")}
+                className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 ${
+                  selectorTab === "places" ? "bg-[#0F766E] text-white" : "text-[#0F766E]"
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5" />
+                <span>{t(`ভ্রমণ ও মন্দির (${selectedPlaceSlugs.length}/13)`, `Tour Places (${selectedPlaceSlugs.length}/13)`)}</span>
+              </button>
             </div>
-            <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
-              {pandals.map((p) => {
-                const checked = selectedSlugs.includes(p.slug);
-                const orderIdx = selectedSlugs.indexOf(p.slug);
-                return (
-                  <div
-                    key={p.slug}
-                    className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs ${
-                      checked ? "bg-[#781525]/8 border-[#781525]/40" : "bg-white/75 border-[#D7A441]/30"
-                    }`}
-                  >
-                    <label className="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => togglePandal(p.slug)}
-                        className="accent-[#C8102E]"
-                      />
-                      <div className="min-w-0">
-                        <p className="font-semibold text-[#30201C] truncate">{t(p.name_bn, p.name_en)}</p>
-                        <p className="text-[11px] text-[#30201C]/65 truncate">{t(p.locality_bn, p.locality_en)}</p>
+
+            {selectorTab === "pandals" ? (
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { id: "nearest5" as const, bn: "কাছের ৫টি", en: "Nearest 5" },
+                    { id: "nearest10" as const, bn: "কাছের ১০টি", en: "Nearest 10" },
+                    { id: "all30" as const, bn: "সব ৩০টি", en: "All 30" },
+                    { id: "favs" as const, bn: `পছন্দের (${favouritePandalIds.length})`, en: `Favs (${favouritePandalIds.length})` },
+                    { id: "clear" as const, bn: "মুছুন", en: "Clear" },
+                  ].map((pr) => (
+                    <button
+                      key={pr.id}
+                      type="button"
+                      onClick={() => applyPandalPreset(pr.id)}
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-[#D7A441]/60 text-[#781525] hover:bg-[#781525] hover:text-[#FFF7E8] transition-colors"
+                    >
+                      {t(pr.bn, pr.en)}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
+                  {sortedPandals.map((p) => {
+                    const checked = selectedSlugs.includes(p.slug);
+                    const orderIdx = selectedSlugs.indexOf(p.slug);
+                    return (
+                      <div
+                        key={p.slug}
+                        className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs ${
+                          checked ? "bg-[#781525]/8 border-[#781525]/40" : "bg-white/75 border-[#D7A441]/30"
+                        }`}
+                      >
+                        <label className="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => togglePandal(p.slug)}
+                            className="accent-[#C8102E]"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="font-semibold text-[#30201C] truncate">{t(p.name_bn, p.name_en)}</p>
+                              <span className="text-[10px] font-bold text-[#C8102E] shrink-0">~{p.approxKm} km</span>
+                            </div>
+                            <p className="text-[11px] text-[#30201C]/65 truncate">{t(p.locality_bn, p.locality_en)}</p>
+                          </div>
+                        </label>
+                        {checked && !optimizeOrder && (
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => moveStop(orderIdx, -1)}
+                              aria-label="Move up"
+                              className="p-1 rounded bg-white border border-[#D7A441]/40 text-[#781525]"
+                            >
+                              <ArrowUp className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveStop(orderIdx, 1)}
+                              aria-label="Move down"
+                              className="p-1 rounded bg-white border border-[#D7A441]/40 text-[#781525]"
+                            >
+                              <ArrowDown className="w-3 h-3" />
+                            </button>
+                          </div>
+                        )}
                       </div>
-                    </label>
-                    {checked && (
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => moveStop(orderIdx, -1)}
-                          aria-label="Move up"
-                          className="p-1 rounded bg-white border border-[#D7A441]/40 text-[#781525]"
-                        >
-                          <ArrowUp className="w-3 h-3" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => moveStop(orderIdx, 1)}
-                          aria-label="Move down"
-                          className="p-1 rounded bg-white border border-[#D7A441]/40 text-[#781525]"
-                        >
-                          <ArrowDown className="w-3 h-3" />
-                        </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { id: "nearest3" as const, bn: "কাছের ৩টি", en: "Nearest 3" },
+                    { id: "temples" as const, bn: "সব মন্দির ও ঠাকুরবাড়ি", en: "All Temples (7)" },
+                    { id: "travels" as const, bn: "সব ভ্রমণ স্থান", en: "All Travel Places (6)" },
+                    { id: "clear" as const, bn: "মুছুন", en: "Clear" },
+                  ].map((pr) => (
+                    <button
+                      key={pr.id}
+                      type="button"
+                      onClick={() => applyPlacePreset(pr.id)}
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-[#0F766E]/45 text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors"
+                    >
+                      {t(pr.bn, pr.en)}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
+                  {sortedPlaces.map((tp) => {
+                    const checked = selectedPlaceSlugs.includes(tp.slug);
+                    return (
+                      <div
+                        key={tp.slug}
+                        className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs ${
+                          checked ? "bg-[#CCFBF1]/60 border-[#0F766E]/60" : "bg-white/75 border-[#D7A441]/30"
+                        }`}
+                      >
+                        <label className="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => togglePlace(tp.slug)}
+                            className="accent-[#0F766E]"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="font-semibold text-[#30201C] truncate">{t(tp.name_bn, tp.name_en)}</p>
+                              <span className="text-[10px] font-bold text-[#0F766E] shrink-0">~{tp.approxKm} km</span>
+                            </div>
+                            <p className="text-[11px] text-[#30201C]/70 truncate">
+                              {tp.place_group === "temple_thakurbari"
+                                ? t("মন্দির ও ঠাকুরবাড়ি", "Temple & Thakur Bari")
+                                : t("ভ্রমণ ও দর্শনীয় স্থান", "Travel Place")}{" "}
+                              • {t(tp.locality_bn, tp.locality_en)}
+                            </p>
+                          </div>
+                        </label>
                       </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Food Stop Adder */}
@@ -329,7 +554,7 @@ function RoutesPlannerContent() {
               <Utensils className="w-4 h-4 text-[#C8102E]" />
               <span>{t("পথে খাওয়ার বিরতি যোগ করুন", "Insert Food / Sweet Break")}</span>
             </h3>
-            <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+            <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1">
               {restaurants.map((r) => {
                 const added = routeFoodSlugs.includes(r.slug);
                 return (
@@ -369,7 +594,7 @@ function RoutesPlannerContent() {
                 <button
                   type="button"
                   onClick={() => calculateRoute(false)}
-                  disabled={calculating || selectedSlugs.length === 0}
+                  disabled={calculating || totalSelectedStops === 0}
                   className="px-4 py-2 rounded-xl bg-[#781525] text-[#FFF7E8] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <RotateCcw className={`w-3.5 h-3.5 ${calculating ? "animate-spin" : ""}`} />
@@ -378,7 +603,7 @@ function RoutesPlannerContent() {
                 <button
                   type="button"
                   onClick={() => calculateRoute(true)}
-                  disabled={calculating || selectedSlugs.length === 0}
+                  disabled={calculating || totalSelectedStops === 0}
                   className="px-4 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -441,18 +666,27 @@ function RoutesPlannerContent() {
             <div className="no-print">
               <InteractiveMap
                 pandals={mapPandals}
+                touristPlaces={mapPlaces}
                 polyline={result?.polyline || []}
-                heightClass="h-[340px]"
+                originPoint={{
+                  lat: origin.lat,
+                  lng: origin.lng,
+                  name_bn: origin.name_bn,
+                  name_en: origin.name_en,
+                }}
+                pickOriginMode={pickOriginMode}
+                onPickOrigin={handleMapPickOrigin}
+                heightClass="h-[360px]"
               />
             </div>
 
-            {/* Ordered Itinerary Steps */}
+            {/* Ordered Itinerary Steps — Separately Badged */}
             {result && result.stops.length > 0 && (
               <div className="space-y-2.5 pt-2">
                 <div className="flex items-center justify-between">
                   <h3 className="font-editorial font-bold text-lg text-[#781525] flex items-center gap-2">
                     <RouteIcon className="w-4 h-4 text-[#C8102E]" />
-                    <span>{t("ধাপে ধাপে ভ্রমণসূচি", "Step-by-Step Parikrama Sequence")}</span>
+                    <span>{t("ধাপে ধাপে শর্ট রুট ক্রম", "Step-by-Step Shortest Sequence")}</span>
                   </h3>
                   <button
                     type="button"
@@ -475,21 +709,44 @@ function RoutesPlannerContent() {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
-                        className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                        className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
                           st.item_type === "origin"
-                            ? "bg-[#420A15] text-[#E9C878]"
+                            ? "bg-[#1D4ED8] text-white"
+                            : st.item_type === "place"
+                            ? "bg-[#0F766E] text-white"
                             : st.item_type === "food"
                             ? "bg-[#D7A441] text-[#420A15]"
                             : "bg-[#781525] text-[#FFF7E8]"
                         }`}
                       >
-                        {idx === 0 ? "BWN" : st.item_type === "food" ? "🍽" : idx}
+                        {idx === 0 ? "📍" : st.item_type === "food" ? "🍽" : st.item_type === "place" ? <Landmark className="w-4 h-4" /> : idx}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#30201C] truncate">{t(st.name_bn, st.name_en)}</p>
-                        <p className="text-xs text-[#30201C]/65 truncate">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              st.item_type === "origin"
+                                ? "bg-[#DBEAFE] text-[#1E40AF]"
+                                : st.item_type === "place"
+                                ? "bg-[#CCFBF1] text-[#0F766E]"
+                                : st.item_type === "food"
+                                ? "bg-[#FEF3C7] text-[#92400E]"
+                                : "bg-[#FEE2E2] text-[#781525]"
+                            }`}
+                          >
+                            {st.item_type === "origin"
+                              ? t("শুরু", "START")
+                              : st.item_type === "place"
+                              ? t("ভ্রমণ / মন্দির", "TOUR / TEMPLE")
+                              : st.item_type === "food"
+                              ? t("ভোজন", "FOOD")
+                              : t("পুজো প্যান্ডেল", "PUJO PANDAL")}
+                          </span>
+                          <p className="text-sm font-bold text-[#30201C] truncate">{t(st.name_bn, st.name_en)}</p>
+                        </div>
+                        <p className="text-xs text-[#30201C]/65 truncate mt-0.5">
                           {st.item_type === "origin"
-                            ? t("শুরু / সমাপ্তি বিন্দু", "Origin / Return Point")
+                            ? t("GPS / ম্যাপ প্রারম্ভিক স্থান", "Selected GPS / Map Start")
                             : `${t(st.locality_bn, st.locality_en)} • ${t(
                                 `দর্শনের আনুমানিক সময় ${st.visit_minutes} মি.`,
                                 `~${st.visit_minutes} min stop`

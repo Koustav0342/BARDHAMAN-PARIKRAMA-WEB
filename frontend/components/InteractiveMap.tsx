@@ -10,7 +10,9 @@ declare global {
   interface Window {
     google?: {
       maps: {
-        Map: new (el: HTMLElement, opts: Record<string, unknown>) => unknown;
+        Map: new (el: HTMLElement, opts: Record<string, unknown>) => {
+          addListener: (ev: string, cb: (e: { latLng?: { lat: () => number; lng: () => number } }) => void) => void;
+        };
         Marker: new (opts: Record<string, unknown>) => {
           addListener: (ev: string, cb: () => void) => void;
           setMap: (m: unknown) => void;
@@ -32,6 +34,10 @@ export function InteractiveMap({
   polyline = [],
   selectedSlug,
   onSelectPandal,
+  onSelectPlace,
+  originPoint,
+  pickOriginMode = false,
+  onPickOrigin,
   heightClass = "h-[520px]",
   showUserLocationBtn = true,
 }: {
@@ -41,6 +47,10 @@ export function InteractiveMap({
   polyline?: [number, number][];
   selectedSlug?: string | null;
   onSelectPandal?: (p: PandalSummary) => void;
+  onSelectPlace?: (tp: TouristPlace) => void;
+  originPoint?: { lat: number; lng: number; name_bn?: string; name_en?: string } | null;
+  pickOriginMode?: boolean;
+  onPickOrigin?: (lat: number, lng: number) => void;
   heightClass?: string;
   showUserLocationBtn?: boolean;
 }) {
@@ -58,15 +68,25 @@ export function InteractiveMap({
       setGeoStatus(t("আপনার ব্রাউজারে জিপিএস সমর্থিত নয়।", "Geolocation is not supported in this browser."));
       return;
     }
-    setGeoStatus(t("অবস্থান নেওয়া হচ্ছে...", "Requesting location..."));
+    setGeoStatus(t("GPS অবস্থান নেওয়া হচ্ছে...", "Requesting GPS location..."));
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setGeoStatus(t("আপনার বর্তমান অবস্থান চিহ্নিত হয়েছে।", "Current location marked."));
+        const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setUserPos(coords);
+        onPickOrigin?.(coords.lat, coords.lng);
+        setGeoStatus(
+          t(
+            `আপনার GPS অবস্থান (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}) থেকে কাছের প্যান্ডেল ও ভ্রমণ স্থান খোঁজা হয়েছে।`,
+            `GPS origin set (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}).`
+          )
+        );
       },
       () => {
         setGeoStatus(
-          t("অবস্থানের অনুমতি পাওয়া যায়নি। ম্যাপ ম্যানুয়ালি ব্যবহার করুন।", "Location permission denied.")
+          t(
+            "অবস্থানের অনুমতি পাওয়া যায়নি। ম্যাপে ক্লিক করে শুরুর জায়গা নির্বাচন করুন।",
+            "Location permission denied. Click on the map to pick a starting location."
+          )
         );
       },
       { enableHighAccuracy: true, timeout: 8000 }
@@ -83,11 +103,25 @@ export function InteractiveMap({
       try {
         const gmaps = window.google.maps;
         const map = new gmaps.Map(mapContainerRef.current, {
-          center: STATION_COORDS,
+          center: originPoint ? { lat: originPoint.lat, lng: originPoint.lng } : STATION_COORDS,
           zoom: 14,
           mapTypeControl: false,
           streetViewControl: false,
         });
+
+        if (pickOriginMode && onPickOrigin) {
+          map.addListener("click", (e) => {
+            if (e.latLng) onPickOrigin(e.latLng.lat(), e.latLng.lng());
+          });
+        }
+
+        if (originPoint) {
+          new gmaps.Marker({
+            position: { lat: originPoint.lat, lng: originPoint.lng },
+            map,
+            title: originPoint.name_bn || "Start",
+          });
+        }
 
         // Station origin marker
         new gmaps.Marker({
@@ -169,7 +203,7 @@ export function InteractiveMap({
     return () => {
       cancelled = true;
     };
-  }, [googleKey, engineMode, pandals, polyline, userPos, onSelectPandal, t]);
+  }, [googleKey, engineMode, pandals, polyline, userPos, originPoint, pickOriginMode, onPickOrigin, onSelectPandal, t]);
 
   // OpenStreetMap + Leaflet Interactive GIS engine
   useEffect(() => {
@@ -184,8 +218,8 @@ export function InteractiveMap({
       // Clear container safely
       mapContainerRef.current.innerHTML = "";
       mapInstance = L.map(mapContainerRef.current, {
-        center: [23.239, 87.864],
-        zoom: 13.5,
+        center: originPoint ? [originPoint.lat, originPoint.lng] : [23.239, 87.864],
+        zoom: originPoint ? 14 : 13.5,
         scrollWheelZoom: true,
         zoomAnimation: false,
         markerZoomAnimation: false,
@@ -196,6 +230,12 @@ export function InteractiveMap({
         maxZoom: 19,
       }).addTo(mapInstance);
 
+      if (pickOriginMode && onPickOrigin) {
+        mapInstance.on("click", (ev: { latlng: { lat: number; lng: number } }) => {
+          onPickOrigin(ev.latlng.lat, ev.latlng.lng);
+        });
+      }
+
       // Station marker
       const stationIcon = L.divIcon({
         className: "",
@@ -205,9 +245,24 @@ export function InteractiveMap({
       });
       L.marker([STATION_COORDS.lat, STATION_COORDS.lng], { icon: stationIcon })
         .addTo(mapInstance)
-        .bindPopup(`<b>বর্ধমান জংশন স্টেশন</b><br/>Burdwan Railway Station (Origin)`);
+        .bindPopup(`<b>বর্ধমান জংশন স্টেশন</b><br/>Burdwan Railway Station`);
 
       const bounds: [number, number][] = [[STATION_COORDS.lat, STATION_COORDS.lng]];
+
+      if (originPoint) {
+        const originIcon = L.divIcon({
+          className: "",
+          html: `<div style="background:#1D4ED8;color:#FFFFFF;border:2.5px solid #FFF7E8;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px rgba(29,78,216,0.5);">📍 ${t("শুরুর স্থান", "START")}</div>`,
+          iconSize: [94, 28],
+          iconAnchor: [47, 14],
+        });
+        L.marker([originPoint.lat, originPoint.lng], { icon: originIcon })
+          .addTo(mapInstance)
+          .bindPopup(
+            `<b>${originPoint.name_bn || t("আপনার বাছাই করা শুরুর স্থান", "Selected Start Point")}</b><br/><span style="font-size:11px;">${originPoint.lat.toFixed(5)}, ${originPoint.lng.toFixed(5)}</span>`
+          );
+        bounds.push([originPoint.lat, originPoint.lng]);
+      }
 
       pandals.forEach((p, idx) => {
         const isSelected = selectedSlug === p.slug;
@@ -272,21 +327,29 @@ export function InteractiveMap({
       });
 
       touristPlaces.forEach((tp) => {
+        const isTPSelected = selectedSlug === tp.slug;
         const placeIcon = L.divIcon({
           className: "",
-          html: `<div style="width:24px;height:24px;border-radius:999px;background:#0F766E;color:#FFF7E8;border:2px solid #E9C878;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 3px 8px rgba(0,0,0,0.3);">🏛</div>`,
-          iconSize: [24, 24],
-          iconAnchor: [12, 12],
+          html: `<div style="width:${isTPSelected ? 30 : 25}px;height:${
+            isTPSelected ? 30 : 25
+          }px;border-radius:999px;background:#0F766E;color:#FFF7E8;border:2px solid ${
+            isTPSelected ? "#FFFFFF" : "#E9C878"
+          };display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 3px 8px rgba(0,0,0,0.3);cursor:pointer;">🏛</div>`,
+          iconSize: [isTPSelected ? 30 : 25, isTPSelected ? 30 : 25],
+          iconAnchor: [isTPSelected ? 15 : 12, isTPSelected ? 15 : 12],
         });
-        L.marker([tp.latitude, tp.longitude], { icon: placeIcon })
-          .addTo(mapInstance!)
-          .bindPopup(
-            `<div style="min-width:170px;font-family:sans-serif;">
-              <strong style="color:#0F766E;font-size:13px;">${tp.name_bn}</strong><br/>
-              <span style="font-size:11px;color:#555;">${tp.category_bn} • ${tp.locality_bn}</span><br/>
-              <span style="font-size:11px;color:#30201C;">${tp.established_bn}</span>
-            </div>`
-          );
+        const placeMarker = L.marker([tp.latitude, tp.longitude], { icon: placeIcon }).addTo(mapInstance!);
+        placeMarker.bindPopup(
+          `<div style="min-width:170px;font-family:sans-serif;">
+            <strong style="color:#0F766E;font-size:13px;">${tp.name_bn}</strong><br/>
+            <span style="font-size:11px;color:#555;">${tp.category_bn} • ${tp.locality_bn}</span><br/>
+            <span style="font-size:11px;color:#30201C;">${tp.established_bn}</span>
+          </div>`
+        );
+        placeMarker.on("click", () => {
+          onSelectPlace?.(tp);
+        });
+        bounds.push([tp.latitude, tp.longitude]);
       });
 
       if (polyline.length > 1) {
@@ -298,7 +361,7 @@ export function InteractiveMap({
       }
 
       if (selectedSlug) {
-        const sel = pandals.find((p) => p.slug === selectedSlug);
+        const sel = pandals.find((p) => p.slug === selectedSlug) || touristPlaces.find((tp) => tp.slug === selectedSlug);
         if (sel) mapInstance.setView([sel.latitude, sel.longitude], 15);
       } else if (bounds.length > 1) {
         mapInstance.fitBounds(bounds, { padding: [36, 36] });
@@ -311,7 +374,7 @@ export function InteractiveMap({
         mapInstance.remove();
       }
     };
-  }, [engineMode, pandals, restaurants, touristPlaces, polyline, selectedSlug, userPos, onSelectPandal, t]);
+  }, [engineMode, pandals, restaurants, touristPlaces, polyline, selectedSlug, userPos, originPoint, pickOriginMode, onPickOrigin, onSelectPandal, onSelectPlace, t]);
 
   return (
     <div className="space-y-2.5">
@@ -365,7 +428,9 @@ export function InteractiveMap({
 
       <div
         ref={mapContainerRef}
-        className={`w-full ${heightClass} rounded-3xl overflow-hidden border-2 border-[#D7A441]/60 shadow-lg bg-[#FFF1D9] z-10 relative`}
+        className={`w-full ${heightClass} rounded-3xl overflow-hidden border-2 ${
+          pickOriginMode ? "border-[#1D4ED8] cursor-crosshair ring-4 ring-[#1D4ED8]/20" : "border-[#D7A441]/60"
+        } shadow-lg bg-[#FFF1D9] z-10 relative`}
       />
 
       {pandals.length === 0 && (

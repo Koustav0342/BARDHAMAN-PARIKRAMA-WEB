@@ -346,15 +346,17 @@ def list_curated_routes(db: Session = Depends(get_db)):
 
 @router.post("/routes/optimize")
 async def optimize_route(payload: RouteOptimizeIn, db: Session = Depends(get_db)):
-    pandals = (
-        db.scalars(
-            select(Pandal)
-            .where(Pandal.slug.in_(payload.pandal_slugs))
-            .options(joinedload(Pandal.coordinate), joinedload(Pandal.locality))
+    pandals = []
+    if payload.pandal_slugs:
+        pandals = (
+            db.scalars(
+                select(Pandal)
+                .where(Pandal.slug.in_(payload.pandal_slugs))
+                .options(joinedload(Pandal.coordinate), joinedload(Pandal.locality))
+            )
+            .unique()
+            .all()
         )
-        .unique()
-        .all()
-    )
     pandal_by_slug = {p.slug: p for p in pandals}
 
     foods = []
@@ -369,6 +371,14 @@ async def optimize_route(payload: RouteOptimizeIn, db: Session = Depends(get_db)
             .all()
         )
     food_by_slug = {f.slug: f for f in foods}
+
+    places_by_slug = {}
+    if payload.place_slugs:
+        tp_path = DATA_DIR / "tourist_places" / "places.json"
+        if tp_path.exists():
+            raw_tp = json.loads(tp_path.read_text(encoding="utf-8"))
+            tp_items = raw_tp if isinstance(raw_tp, list) else raw_tp.get("items", [])
+            places_by_slug = {item["slug"]: item for item in tp_items}
 
     origin = Waypoint(
         id=STATION_ORIGIN["id"],
@@ -401,6 +411,24 @@ async def optimize_route(payload: RouteOptimizeIn, db: Session = Depends(get_db)
                     visit_minutes=20,
                 )
             )
+    for ps in payload.place_slugs:
+        if ps in places_by_slug and f"tp:{ps}" not in seen:
+            seen.add(f"tp:{ps}")
+            tp = places_by_slug[ps]
+            waypoints.append(
+                Waypoint(
+                    id=f"place-{tp['slug']}",
+                    item_type="place",
+                    slug=tp["slug"],
+                    name_bn=tp["name_bn"],
+                    name_en=tp["name_en"],
+                    latitude=float(tp["latitude"]),
+                    longitude=float(tp["longitude"]),
+                    locality_bn=tp.get("locality_bn", ""),
+                    locality_en=tp.get("locality_en", ""),
+                    visit_minutes=25,
+                )
+            )
     for fs in payload.food_slugs:
         if fs in food_by_slug and f"f:{fs}" not in seen:
             seen.add(f"f:{fs}")
@@ -426,6 +454,90 @@ async def optimize_route(payload: RouteOptimizeIn, db: Session = Depends(get_db)
         optimize_order=payload.optimize_order,
         round_trip=payload.round_trip,
     )
+
+
+@router.get("/nearby")
+def discover_nearby_from_point(
+    lat: float = Query(...),
+    lon: float = Query(...),
+    pandal_limit: int = Query(default=10, ge=1, le=30),
+    place_limit: int = Query(default=13, ge=1, le=20),
+    food_limit: int = Query(default=6, ge=1, le=24),
+    db: Session = Depends(get_db),
+):
+    """Discover nearest Pujo Pandals and Tour Places/Temples separately around any GPS or Map-selected coordinate."""
+    pandals = (
+        db.scalars(
+            select(Pandal).options(
+                joinedload(Pandal.locality),
+                joinedload(Pandal.committee),
+                joinedload(Pandal.coordinate),
+                joinedload(Pandal.themes),
+                joinedload(Pandal.images),
+            )
+        )
+        .unique()
+        .all()
+    )
+    ranked_pandals = sorted(
+        (
+            {
+                **serialize_pandal_summary(p).model_dump(),
+                "approx_distance_km": round(haversine_km(lat, lon, p.coordinate.latitude, p.coordinate.longitude), 2),
+            }
+            for p in pandals
+        ),
+        key=lambda x: x["approx_distance_km"],
+    )[:pandal_limit]
+
+    tp_path = DATA_DIR / "tourist_places" / "places.json"
+    if tp_path.exists():
+        raw_tp = json.loads(tp_path.read_text(encoding="utf-8"))
+        tp_items = raw_tp if isinstance(raw_tp, list) else raw_tp.get("items", [])
+    else:
+        tp_items = []
+    ranked_places = sorted(
+        (
+            {
+                **item,
+                "approx_distance_km": round(haversine_km(lat, lon, float(item["latitude"]), float(item["longitude"])), 2),
+            }
+            for item in tp_items
+        ),
+        key=lambda x: x["approx_distance_km"],
+    )[:place_limit]
+
+    rests = (
+        db.scalars(
+            select(Restaurant).options(
+                joinedload(Restaurant.category),
+                joinedload(Restaurant.locality),
+                joinedload(Restaurant.coordinate),
+                joinedload(Restaurant.images),
+            )
+        )
+        .unique()
+        .all()
+    )
+    ranked_foods = sorted(
+        (
+            {
+                **serialize_restaurant(r).model_dump(),
+                "approx_distance_km": round(haversine_km(lat, lon, r.coordinate.latitude, r.coordinate.longitude), 2),
+            }
+            for r in rests
+        ),
+        key=lambda x: x["approx_distance_km"],
+    )[:food_limit]
+
+    return {
+        "origin": {"latitude": lat, "longitude": lon},
+        "distance_basis_note_bn": "দূরত্ব অনুযায়ী নিকটবর্তী তালিকা (সরলরৈখিক নৈকট্য); রুট তৈরি করলে বাস্তব সড়ক দূরত্ব দেখাবে।",
+        "distance_basis_note_en": "Ranked by proximity from selected GPS/Map point; generating a route computes real road distance.",
+        "nearby_pandals": ranked_pandals,
+        "nearby_places": ranked_places,
+        "nearby_foods": ranked_foods,
+    }
 
 
 @router.post("/itineraries/build")

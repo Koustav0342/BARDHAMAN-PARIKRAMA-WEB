@@ -173,7 +173,8 @@ class RestaurantCreateIn(BaseModel):
 
 
 class RouteOptimizeIn(BaseModel):
-    pandal_slugs: list[str]
+    pandal_slugs: list[str] = []
+    place_slugs: list[str] = []
     food_slugs: list[str] = []
     travel_mode: str = "walking"  # walking | driving | two_wheeler | toto | public_transport
     optimize_order: bool = True
