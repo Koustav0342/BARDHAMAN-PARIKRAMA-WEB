@@ -2,6 +2,7 @@ services:
   - type: web
     name: bardhaman-puja-api
     runtime: python
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt && alembic upgrade head && python -m app.database.seed
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
@@ -16,36 +17,34 @@ services:
       - key: ADMIN_DEFAULT_USERNAME
         value: admin
       - key: ADMIN_DEFAULT_PASSWORD
-        sync: false
+        generateValue: true
       - key: GOOGLE_MAPS_API_KEY
-        sync: false
+        value: ""
       - key: GOOGLE_PLACES_API_KEY
-        sync: false
+        value: ""
       - key: GOOGLE_DIRECTIONS_API_KEY
-        sync: false
-      - key: CLOUDINARY_CLOUD_NAME
-        sync: false
-      - key: CLOUDINARY_API_KEY
-        sync: false
-      - key: CLOUDINARY_API_SECRET
-        sync: false
+        value: ""
       - key: CORS_ORIGINS
-        value: https://bardhaman-puja-web.onrender.com
+        value: "*"
       - key: ENVIRONMENT
         value: production
 
   - type: web
     name: bardhaman-puja-web
     runtime: node
+    plan: free
     rootDir: frontend
     buildCommand: npm ci && npm run build
     startCommand: npm run start
     healthCheckPath: /
     envVars:
       - key: NEXT_PUBLIC_API_URL
-        value: https://bardhaman-puja-api.onrender.com
+        fromService:
+          type: web
+          name: bardhaman-puja-api
+          property: host
       - key: NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
-        sync: false
+        value: ""
       - key: NODE_ENV
         value: production
 

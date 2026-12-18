@@ -1,4 +1,5 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const RAW_API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE = RAW_API_BASE.startsWith("http") ? RAW_API_BASE : `https://${RAW_API_BASE}`;
 
 export function getApiBase(): string {
   return API_BASE.replace(/\/$/, "");
