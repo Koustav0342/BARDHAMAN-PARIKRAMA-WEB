@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ivory: #FAF0DA;
+  --bg-cream: #F6E4C1;
+  --maroon: #781525;
+  --festival-red: #C8102E;
+  --burgundy: #420A15;
+  --gold: #D7A441;
+  --soft-gold: #E9C878;
+  --ink: #2C1A16;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-ivory);
+    color: var(--ink);
+    font-family: var(--font-hind-siliguri), var(--font-noto-bengali), var(--font-dm-sans), sans-serif;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, rgba(200, 16, 46, 0.11) 0%, transparent 48%),
+      radial-gradient(ellipse at 92% 12%, rgba(215, 164, 65, 0.22) 0%, transparent 45%),
+      radial-gradient(ellipse at 50% 95%, rgba(120, 21, 37, 0.09) 0%, transparent 55%),
+      url("data:image/svg+xml,%3Csvg width='84' height='84' viewBox='0 0 84 84' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%239B5B20' stroke-opacity='0.11' stroke-width='0.9'%3E%3Ccircle cx='42' cy='42' r='20'/%3E%3Ccircle cx='42' cy='42' r='5'/%3E%3Cpath d='M42 10 L46 22 L42 34 L38 22 Z'/%3E%3Cpath d='M42 50 L46 62 L42 74 L38 62 Z'/%3E%3Cpath d='M10 42 L22 38 L34 42 L22 46 Z'/%3E%3Cpath d='M50 42 L62 38 L74 42 L62 46 Z'/%3E%3Cpath d='M20 20 L29 25 L25 34 L16 29 Z'/%3E%3Cpath d='M64 20 L68 29 L59 34 L55 25 Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-attachment: fixed;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-noto-serif-bengali), var(--font-playfair), serif;
+}
+
+/* Traditional Bengali Tant Saree Par (Red & Gold border trim) */
+.bengali-par-border {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #C8102E 0px,
+    #C8102E 10px,
+    #FAF0DA 10px,
+    #FAF0DA 14px,
+    #D7A441 14px,
+    #D7A441 20px,
+    #FAF0DA 20px,
+    #FAF0DA 24px
+  );
+}
+
+.alpana-card {
+  background: linear-gradient(165deg, rgba(255, 252, 245, 0.9) 0%, rgba(249, 232, 198, 0.88) 100%);
+  border: 1px solid rgba(196, 138, 43, 0.45);
+  box-shadow: 0 14px 36px -18px rgba(66, 10, 21, 0.28);
+}
+
+.burgundy-modal-surface {
+  background: radial-gradient(circle at top right, #681324 0%, #420A15 58%, #28050c 100%);
+  border: 1.5px solid #D7A441;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header, footer, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

@@ -1,0 +1,34 @@
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+export function getApiBase(): string {
+  return API_BASE.replace(/\/$/, "");
+}
+
+export function resolveMediaUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (url.startsWith("/uploads/")) return `${getApiBase()}${url}`;
+  return url;
+}
+
+export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const url = `${getApiBase()}${path}`;
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers || {}),
+    },
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    let msg = `API Error ${res.status}`;
+    try {
+      const err = await res.json();
+      if (err?.detail) msg = String(err.detail);
+    } catch {
+      // ignore parse failure
+    }
+    throw new Error(msg);
+  }
+  return res.json() as Promise<T>;
+}

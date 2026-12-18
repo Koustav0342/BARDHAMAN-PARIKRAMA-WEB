@@ -1,0 +1,401 @@
+{
+  "origin": {
+    "name_bn": "বর্ধমান রেলওয়ে স্টেশন (বর্ধমান জংশন)",
+    "name_en": "Burdwan Railway Station (Barddhaman Junction)",
+    "latitude": 23.2499126,
+    "longitude": 87.8698352,
+    "address_bn": "বর্ধমান জংশন, পূর্ব বর্ধমান, পশ্চিমবঙ্গ - ৭১৩১০৩",
+    "address_en": "Barddhaman Junction, Purba Bardhaman, West Bengal - 713103"
+  },
+  "circuits": [
+    {
+      "slug": "station-central-bardhaman",
+      "name_bn": "সার্কিট ১: স্টেশন ও মধ্য বর্ধমান",
+      "name_en": "Circuit 1: Station & Central Bardhaman",
+      "subtitle_bn": "বর্ধমান জংশন থেকে নেমেই সহজ হাঁটাপথ ও সংক্ষিপ্ত যাত্রায় শহরের প্রাণকেন্দ্রের পুজো",
+      "subtitle_en": "Walkable and short-hop pandals starting directly from Burdwan Railway Station",
+      "description_bn": "ট্রেন থেকে নেমেই যাঁরা অল্প সময়ে বর্ধমানের স্টেশন সংলগ্ন ও মধ্য শহরের সেরা মণ্ডপ এবং কার্জন গেট দর্শন করতে চান, তাঁদের জন্য আদর্শ পরিক্রমা।",
+      "description_en": "Ideal starter circuit right outside Burdwan Junction covering Railway Colony, Tinkonia, Curzon Gate, and central clubs.",
+      "recommended_mode": "walking",
+      "pandal_slugs": [
+        "bajepratappur-traffic-colony",
+        "loco-colony-durga-puja",
+        "tinkonia-sarbojanin",
+        "jora-mandir-puja-committee",
+        "badamtala-sarbojanin",
+        "parapukur-sarbojanin"
+      ],
+      "verification_status": "verified",
+      "source_id": "src-yt-route-2026"
+    },
+    {
+      "slug": "khosbagan-burir-bagan",
+      "name_bn": "সার্কিট ২: খোসবাগান ও বুড়ির বাগান",
+      "name_en": "Circuit 2: Khosbagan & Burir Bagan",
+      "subtitle_bn": "বর্ধমানের সবচেয়ে জমজমাট বাণিজ্যিক ও সাংস্কৃতিক মণ্ডপগুচ্ছ",
+      "subtitle_en": "Bardhaman's bustling central entertainment, food & mega-crowd hub",
+      "description_bn": "ময়ূর মহল, খোসবাগান, বুড়ির বাগান, রানীসায়র এবং ঘোরদৌড় চটি জুড়ে গড়ে ওঠা জমজমাট পরিক্রমা—সাথে খোসবাগানের স্ট্রিট ফুড ও ক্যাফে।",
+      "description_en": "Vibrant central-south loop linking Mayurmahal, Khosbagan, Burir Bagan, Ranisayar, and Sarba Milan Sangha.",
+      "recommended_mode": "walking",
+      "pandal_slugs": [
+        "mayurmahal-matri-sangha",
+        "khosbagan-sarbojanin",
+        "burir-bagan-sarbojanin",
+        "ranisayar-sarbojanin",
+        "sarba-milan-sangha-ghordour-chati",
+        "boro-fulldanga-sarbojanin"
+      ],
+      "verification_status": "verified",
+      "source_id": "src-yt-route-2026"
+    },
+    {
+      "slug": "alamganj-heritage-trail",
+      "name_bn": "সার্কিট ৩: আলমগঞ্জ ও ঐতিহ্যের পথ",
+      "name_en": "Circuit 3: Alamganj & Heritage Trail",
+      "subtitle_bn": "রাজবাড়ির পটেশ্বরী, ১৭০২-এর সর্বমঙ্গলা মন্দির থেকে আলমগঞ্জ ও দামোদর তীর",
+      "subtitle_en": "From 350-year Royal Pateshwari & 1702 Sarbamangala Temple to Alamganj & Sadarghat",
+      "description_bn": "ইতিহাস, ভক্তি আর পরিবেশবান্ধব শিল্পকলার মেলবন্ধন। বর্ধমান রাজবাড়ি, সর্বমঙ্গলা মাতা বাড়ি, শ্যামলাল, আলমগঞ্জ বারোয়ারি, তেজগঞ্জ এবং সদরঘাট।",
+      "description_en": "A soulful blend of 18th-century royal heritage and acclaimed Barowari artistry across western and riverfront Bardhaman.",
+      "recommended_mode": "toto",
+      "pandal_slugs": [
+        "bardhaman-rajbari-pateshwari",
+        "shyamlal-sarbojanin",
+        "sarbamangala-mata-bari",
+        "alamganj-barowari",
+        "tejganj-sarbojanin",
+        "sadarghat-sarbojanin"
+      ],
+      "verification_status": "verified",
+      "source_id": "src-sarbamangala-2026"
+    },
+    {
+      "slug": "ichlabad-gt-road-corridor",
+      "name_bn": "সার্কিট ৪: ইছলাবাদ ও জি.টি. রোড",
+      "name_en": "Circuit 4: Ichlabad & G.T. Road",
+      "subtitle_bn": "বড় বাজেটের থিম পুজোর স্বর্গ—সবুজ সংঘ, পদ্মশ্রী, কিরণ সংঘ ও নীলপুর",
+      "subtitle_en": "Big-budget theme powerhouses along South G.T. Road, Ichlabad & Nilpur",
+      "description_bn": "দুবাই স্বামীনারায়ণ মন্দির থিমের সবুজ সংঘ, ‘জল-ই জীবন’ কিরণ সংঘ, পদ্মশ্রী সংঘ, বিবেকানন্দ সেবক সংঘ এবং নীলপুর-তেলিপুকুরের মণ্ডপসমূহ।",
+      "description_en": "Features Sabuj Sangha, Padmashree Sangha, Ichlabad Kiran Sangha, Vivekananda Sebak Sangha, Laltu Smriti, and Sukanta Smriti.",
+      "recommended_mode": "toto",
+      "pandal_slugs": [
+        "parbirhata-sarbojanin",
+        "sabuj-sangha-satabdibag",
+        "padmashree-sangha-ichlabad",
+        "ichlabad-kiran-sangha",
+        "ichlabad-youth-club",
+        "vivekananda-sebak-sangha-sripally",
+        "laltu-smriti-sangha-baranilpur",
+        "chhotonilpur-jagarani-sangha",
+        "sukanta-smriti-sangha-telipukur"
+      ],
+      "verification_status": "verified",
+      "source_id": "src-yt-route-2026"
+    },
+    {
+      "slug": "complete-bardhaman-parikrama",
+      "name_bn": "সার্কিট ৫: সম্পূর্ণ বর্ধমান পরিক্রমা (৩০ মণ্ডপ)",
+      "name_en": "Circuit 5: Complete Bardhaman Parikrama (All 30)",
+      "subtitle_bn": "বর্ধমান শহরের উত্তর নবাবহাট থেকে দক্ষিণ সদরঘাট—সম্পূর্ণ ৩০টি নির্বাচিত পুজো",
+      "subtitle_en": "Full-town 30-pandal grand loop starting and ending at Burdwan Railway Station",
+      "description_bn": "যাঁরা অষ্টমী বা নবমীর পুরো দিন-রাত ধরে বর্ধমান শহরের ত্রিশটি নির্বাচিত পুজোই দেখতে চান, তাঁদের জন্য ভৌগোলিক ক্রম অনুযায়ী সাজানো মহাপরিক্রমা।",
+      "description_en": "Geographically ordered full-city loop covering all 30 selected Bardhaman pandals from Nababhat to Sadarghat and back to the Station.",
+      "recommended_mode": "driving",
+      "pandal_slugs": [
+        "bajepratappur-traffic-colony",
+        "loco-colony-durga-puja",
+        "tinkonia-sarbojanin",
+        "jora-mandir-puja-committee",
+        "badamtala-sarbojanin",
+        "parapukur-sarbojanin",
+        "parbirhata-sarbojanin",
+        "sabuj-sangha-satabdibag",
+        "padmashree-sangha-ichlabad",
+        "ichlabad-kiran-sangha",
+        "ichlabad-youth-club",
+        "vivekananda-sebak-sangha-sripally",
+        "laltu-smriti-sangha-baranilpur",
+        "chhotonilpur-jagarani-sangha",
+        "sukanta-smriti-sangha-telipukur",
+        "sadarghat-sarbojanin",
+        "tejganj-sarbojanin",
+        "alamganj-barowari",
+        "boro-fulldanga-sarbojanin",
+        "sarba-milan-sangha-ghordour-chati",
+        "ranisayar-sarbojanin",
+        "burir-bagan-sarbojanin",
+        "sarbamangala-mata-bari",
+        "shyamlal-sarbojanin",
+        "bardhaman-rajbari-pateshwari",
+        "khosbagan-sarbojanin",
+        "mayurmahal-matri-sangha",
+        "keshabganj-barowari",
+        "golapbag-sarbojanin",
+        "nababhat-sarbojanin"
+      ],
+      "verification_status": "verified",
+      "source_id": "src-osm"
+    }
+  ],
+  "quotes": [
+    {
+      "text_bn": "শহরের অলিগলি, আলোর মেলা, ঢাকের তালে মায়ের আগমনী।",
+      "text_en": "Through city lanes and fairs of light, the Mother arrives to the beat of the dhak.",
+      "attribution_bn": "বর্ধমানের পুজো পরিক্রমা ২০২৬"
+    },
+    {
+      "text_bn": "শারদ আকাশে মেঘের ভেলা, বর্ধমান জুড়ে পুজোর মেলা।",
+      "text_en": "Floating clouds in the autumn sky, a grand festival of Puja across Bardhaman.",
+      "attribution_bn": "শারদ পঙক্তি"
+    },
+    {
+      "text_bn": "পথ যতই অচেনা হোক, মায়ের কাছে পৌঁছনোর আনন্দটাই আলাদা।",
+      "text_en": "However unfamiliar the road may be, the joy of reaching the Mother's pandal is unmatched.",
+      "attribution_bn": "শারদ পঙক্তি"
+    },
+    {
+      "text_bn": "আলোয় সাজুক শহর, আনন্দে ভরে উঠুক প্রতিটি মন।",
+      "text_en": "May the city dress in light, and may every heart fill with joy.",
+      "attribution_bn": "শারদ পঙক্তি"
+    },
+    {
+      "text_bn": "একটা শহর, হাজার গল্প, আর একটাই অনুভূতি—দুর্গাপুজো।",
+      "text_en": "One city, a thousand stories, and one timeless emotion—Durga Puja.",
+      "attribution_bn": "শারদ পঙক্তি"
+    },
+    {
+      "text_bn": "পুজো মানে শুধু ঠাকুর দেখা নয়, পুজো মানে প্রিয় মানুষের সঙ্গে কিছু সুন্দর মুহূর্ত জমিয়ে রাখা।",
+      "text_en": "Puja is not only pandal hopping; it is collecting cherished moments with the people you love.",
+      "attribution_bn": "শারদ পঙক্তি"
+    },
+    {
+      "text_bn": "ঢাকের তালে মন হারায়, শরতের হাওয়ায় বর্ধমান সাজে নতুন সাজে।",
+      "text_en": "Hearts sway to the dhak's rhythm as Bardhaman adorns itself anew in the autumn breeze.",
+      "attribution_bn": "শারদ পঙক্তি"
+    },
+    {
+      "text_bn": "আসছে বছর আবার হবে, এই আনন্দ থাকুক হৃদয়ে।",
+      "text_en": "It will return again next year—let this joy stay alive in every heart.",
+      "attribution_bn": "বিজয়া দশমী পঙক্তি"
+    }
+  ],
+  "audio_assets": [
+    {
+      "slug": "dhak-badya",
+      "title_bn": "ঢাকের বাদ্য (আগমনী তাল)",
+      "title_en": "Dhak Rhythm (Traditional Durga Puja)",
+      "category": "dhak",
+      "audio_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Puja_dhak.ogg",
+      "fallback_synth": "dhak",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Puja_dhak.ogg",
+      "attribution": "Tito Dutta (CC BY-SA 3.0)",
+      "license": "CC BY-SA 3.0",
+      "duration_seconds": 25
+    },
+    {
+      "slug": "dhak-dhol-utsav",
+      "title_bn": "মণ্ডপ প্রাঙ্গণের ঢাক-ঢোল",
+      "title_en": "Festival Pandal Dhak & Dhol",
+      "category": "dhak_dhol",
+      "audio_url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Durga_Puja_Dhak_Dhol.ogg",
+      "fallback_synth": "dhak",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Durga_Puja_Dhak_Dhol.ogg",
+      "attribution": "Mamta Jagdish Dhody (CC BY-SA 4.0)",
+      "license": "CC BY-SA 4.0",
+      "duration_seconds": 40
+    },
+    {
+      "slug": "shankha-dhwani",
+      "title_bn": "পবিত্র শঙ্খধ্বনি",
+      "title_en": "Sacred Shankha (Conch Shell)",
+      "category": "shankha",
+      "audio_url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Conch_shell.ogg",
+      "fallback_synth": "shankha",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Conch_shell.ogg",
+      "attribution": "David Bolton (CC BY 2.5)",
+      "license": "CC BY 2.5",
+      "duration_seconds": 8
+    },
+    {
+      "slug": "uludhwani-ambience",
+      "title_bn": "উলুধ্বনি ও শঙ্খ-আবহ (শিল্পীসুলভ সংশ্লেষ)",
+      "title_en": "Ululation & Conch Resonance (Synthesized)",
+      "category": "ululation",
+      "audio_url": null,
+      "fallback_synth": "ululation",
+      "source_url": "internal://web-audio-ululation",
+      "attribution": "Web Audio API Festival Acoustic Synth (CC0)",
+      "license": "CC0",
+      "duration_seconds": 16
+    },
+    {
+      "slug": "mandap-serene-ambience",
+      "title_bn": "শান্ত পুজোর যন্ত্রসঙ্গীত ও ঘণ্টা আবহ",
+      "title_en": "Serene Puja Tanpura & Temple Bell Ambience",
+      "category": "ambience",
+      "audio_url": null,
+      "fallback_synth": "ambience",
+      "source_url": "internal://web-audio-ambience",
+      "attribution": "Web Audio API Serene Tanpura & Bell Synth (CC0)",
+      "license": "CC0",
+      "duration_seconds": 30
+    }
+  ],
+  "gallery_images": [
+    {
+      "title_bn": "নবরত্ন সর্বমঙ্গলা মন্দির, বর্ধমান",
+      "title_en": "Nabaratna Sarbamangala Temple, Bardhaman",
+      "category": "সাবেকি পুজো",
+      "category_en": "Heritage Architecture",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Nabaratna_Sarbamangala_temple_at_Bardhaman_Town_in_Purba_Bardhaman_district_of_West_Bengal_01.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Nabaratna_Sarbamangala_temple_at_Bardhaman_Town_in_Purba_Bardhaman_district_of_West_Bengal_01.jpg",
+      "photographer": "Amitabha Gupta / Wikimedia Commons",
+      "license": "CC BY 4.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2014
+    },
+    {
+      "title_bn": "বর্ধমানের দুর্গা প্রতিমা (২০১১)",
+      "title_en": "Durga Pratima at Bardhaman (2011)",
+      "category": "প্রতিমা",
+      "category_en": "Pratima",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Durga%2C_Burdwan%2C_2011.JPG",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Durga,_Burdwan,_2011.JPG",
+      "photographer": "Joydeep / Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2011
+    },
+    {
+      "title_bn": "বর্ধমান বারোয়ারি দুর্গা প্রতিমা ও দর্শনার্থী",
+      "title_en": "Bardhaman Community Durga Puja Gathering",
+      "category": "বর্ধমানের উৎসব",
+      "category_en": "Bardhaman Festival",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Durga_Burdwan_03_10_2011.JPG",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Durga_Burdwan_03_10_2011.JPG",
+      "photographer": "JDP90 (Joydeep) / Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2011
+    },
+    {
+      "title_bn": "বর্ধমানের দুর্গা মন্দিরের প্রতিমা (২০১২)",
+      "title_en": "Durga Pratima in Bardhaman (2012)",
+      "category": "প্রতিমা",
+      "category_en": "Pratima",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Durga%2C_Burdwan%2C_West_Bengal%2C_India_21_10_2012.JPG",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Durga,_Burdwan,_West_Bengal,_India_21_10_2012.JPG",
+      "photographer": "Joydeep / Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2012
+    },
+    {
+      "title_bn": "কার্জন গেট (বিজয় তোরণ), বর্ধমান",
+      "title_en": "Curzon Gate (Bijoy Toran), Bardhaman",
+      "category": "বর্ধমানের উৎসব",
+      "category_en": "Bardhaman Heritage",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Lord_Curzon_Gate_alias_Bijoy_Toran_at_Bardhaman_town_in_Purba_Bardhaman_district_in_West_Bengal_08.jpg/1280px-Lord_Curzon_Gate_alias_Bijoy_Toran_at_Bardhaman_town_in_Purba_Bardhaman_district_in_West_Bengal_08.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Lord_Curzon_Gate_alias_Bijoy_Toran_at_Bardhaman_town_in_Purba_Bardhaman_district_in_West_Bengal_08.jpg",
+      "photographer": "Pinakpani / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2024
+    },
+    {
+      "title_bn": "বর্ধমান জংশন রেলওয়ে স্টেশন",
+      "title_en": "Burdwan Junction Railway Station",
+      "category": "বর্ধমানের উৎসব",
+      "category_en": "Bardhaman Landmarks",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Barddhaman_pf8.jpg/1280px-Barddhaman_pf8.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Barddhaman_pf8.jpg",
+      "photographer": "Wikimedia Commons Contributor",
+      "license": "CC BY-SA 4.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2023
+    },
+    {
+      "title_bn": "নবাবহাট ১০৮ শিব মন্দির, বর্ধমান",
+      "title_en": "108 Shiva Temples at Nababhat, Bardhaman",
+      "category": "সাবেকি পুজো",
+      "category_en": "Heritage Architecture",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/108_Shiva_Temple_at_Nababhat_area_of_Bardhaman_Town_at_Purba_Bardhaman_district_in_West_Bengal_04.jpg/1280px-108_Shiva_Temple_at_Nababhat_area_of_Bardhaman_Town_at_Purba_Bardhaman_district_in_West_Bengal_04.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:108_Shiva_Temple_at_Nababhat_area_of_Bardhaman_Town_at_Purba_Bardhaman_district_in_West_Bengal_04.jpg",
+      "photographer": "Pinakpani / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2023
+    },
+    {
+      "title_bn": "সাবেকি দুর্গা প্রতিমা (পশ্চিমবঙ্গের ঐতিহ্য)",
+      "title_en": "Sabeki Durga Pratima (Bengal Heritage)",
+      "category": "প্রতিমা",
+      "category_en": "Pratima",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg/1280px-%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg",
+      "photographer": "Wikimedia Commons Contributor",
+      "license": "CC BY-SA 4.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2018
+    },
+    {
+      "title_bn": "উৎসবের ঢাক বাদন",
+      "title_en": "Traditional Dhak Performers",
+      "category": "ঢাক",
+      "category_en": "Dhak",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Dhak_at_Dhakeshwari_Temple.jpg/1280px-Dhak_at_Dhakeshwari_Temple.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dhak_at_Dhakeshwari_Temple.jpg",
+      "photographer": "Wikimedia Commons Contributor",
+      "license": "CC BY-SA 4.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2019
+    },
+    {
+      "title_bn": "দুর্গাপুজোর আলপনা ঐতিহ্য",
+      "title_en": "Durga Puja Sacred Alpona",
+      "category": "সাবেকি পুজো",
+      "category_en": "Traditional Rituals",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Durga_Puja-_Alpona.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Durga_Puja-_Alpona.jpg",
+      "photographer": "Pallab2310 / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2020
+    },
+    {
+      "title_bn": "বর্ধমানের ঐতিহ্যবাহী সীতাভোগ ও মিহিদানা",
+      "title_en": "Bardhaman's Iconic Sitabhog & Mihidana",
+      "category": "বর্ধমানের উৎসব",
+      "category_en": "Culinary Heritage",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Sitabhog-Mihidana_of_Bardhaman_1.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Sitabhog-Mihidana_of_Bardhaman_1.jpg",
+      "photographer": "বাক্যবাগীশ / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2020
+    },
+    {
+      "title_bn": "মণ্ডপসজ্জা ও আলোর কারুকাজ (বাংলার থিম পুজো)",
+      "title_en": "Artistic Pandal & Lighting Craftsmanship",
+      "category": "মণ্ডপসজ্জা",
+      "category_en": "Pandal Art",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Haridevpur_41_Pally_Durga_Puja_2019.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Haridevpur_41_Pally_Durga_Puja_2019.jpg",
+      "photographer": "Subhrajyoti07 / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "attribution_required": true,
+      "download_allowed": true,
+      "year": 2019
+    }
+  ]
+}

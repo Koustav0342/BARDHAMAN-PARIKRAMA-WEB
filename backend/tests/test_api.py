@@ -1,0 +1,128 @@
+from fastapi.testclient import TestClient
+from app.config import get_settings
+from app.main import app
+
+
+def test_health_and_stats():
+    with TestClient(app) as client:
+        r = client.get("/api/v1/health")
+        assert r.status_code == 200
+        body = r.json()
+        assert body["status"] == "ok"
+        assert body["pandals_count"] == 30
+
+        stats = client.get("/api/v1/stats").json()
+        assert stats["pandals_count"] == 30
+        assert stats["routes_count"] == 5
+        assert stats["restaurants_count"] >= 24
+        assert stats["tourist_places_count"] >= 9
+        assert stats["schedule_days_count"] == 6
+
+
+def test_pandals_list_filters_and_detail():
+    with TestClient(app) as client:
+        all_p = client.get("/api/v1/pandals").json()
+        assert len(all_p) == 30
+
+        heritage = client.get("/api/v1/pandals?style=heritage").json()
+        assert any(p["slug"] == "sarbamangala-mata-bari" for p in heritage)
+        assert any(p["slug"] == "bardhaman-rajbari-pateshwari" for p in heritage)
+
+        detail = client.get("/api/v1/pandals/sabuj-sangha-satabdibag").json()
+        assert detail["theme_2026_bn"] is not None
+        assert len(detail["nearby_pandals"]) > 0
+        assert len(detail["nearby_restaurants"]) > 0
+
+        # Pandal without verified 2026 theme must remain honest (null)
+        unverified_theme = client.get("/api/v1/pandals/burir-bagan-sarbojanin").json()
+        assert unverified_theme["theme_2026_bn"] is None
+
+
+def test_search_and_schedule_and_food():
+    with TestClient(app) as client:
+        s = client.get("/api/v1/search?q=খোসবাগান").json()
+        assert len(s["pandals"]) >= 1
+
+        sched = client.get("/api/v1/schedule").json()
+        assert sched["year"] == 2026
+        assert len(sched["days"]) == 6
+
+        food = client.get("/api/v1/restaurants?category=sweets").json()
+        assert len(food) >= 4
+
+        cafes = client.get("/api/v1/restaurants?category=cafe").json()
+        assert len(cafes) >= 6
+
+        places = client.get("/api/v1/tourist-places").json()
+        assert len(places) >= 9
+        assert any(p["slug"] == "curzon-gate-bijoy-toran" for p in places)
+
+
+def test_route_optimize_and_favourites_and_itinerary():
+    with TestClient(app) as client:
+        opt = client.post(
+            "/api/v1/routes/optimize",
+            json={
+                "pandal_slugs": ["khosbagan-sarbojanin", "burir-bagan-sarbojanin", "sabuj-sangha-satabdibag"],
+                "food_slugs": ["ganesh-mistanna-bhandar"],
+                "travel_mode": "walking",
+                "optimize_order": True,
+                "round_trip": True,
+            },
+        )
+        assert opt.status_code == 200
+        data = opt.json()
+        assert data["stops"][0]["slug"] == "burdwan-railway-station"
+        assert data["stops"][-1]["slug"] == "burdwan-railway-station"
+        assert len(data["stops"]) == 6
+
+        sess = "pytest-session-001"
+        fav = client.post("/api/v1/favourites", json={"session_token": sess, "item_type": "pandal", "item_id": 1})
+        assert fav.status_code == 200
+        favs = client.get(f"/api/v1/favourites?session_token={sess}").json()
+        assert 1 in favs["pandals"]
+        client.delete(f"/api/v1/favourites?session_token={sess}&item_type=pandal&item_id=1")
+
+
+def test_admin_auth_and_crud():
+    settings = get_settings()
+    with TestClient(app) as client:
+        unauth = client.post("/api/v1/admin/quotes", json={"text_bn": "x", "text_en": "x"})
+        assert unauth.status_code == 401
+
+        login = client.post(
+            "/api/v1/admin/login",
+            json={"username": settings.admin_default_username, "password": settings.admin_default_password},
+        )
+        assert login.status_code == 200
+        token = login.json()["token"]
+        headers = {"Authorization": f"Bearer {token}"}
+
+        q = client.post(
+            "/api/v1/admin/quotes",
+            headers=headers,
+            json={"text_bn": "টেস্ট শারদ পঙক্তি", "text_en": "Test quote"},
+        )
+        assert q.status_code == 201
+        qid = q.json()["id"]
+        d = client.delete(f"/api/v1/admin/quotes/{qid}", headers=headers)
+        assert d.status_code == 200
+
+        # Verify pandal image upload endpoint
+        sarba = client.get("/api/v1/pandals/sarbamangala-mata-bari").json()
+        assert sarba["primary_image"]["verified"] is True
+        assert "Sarbamangala" in sarba["primary_image"]["image_url"]
+
+        up = client.post(
+            "/api/v1/admin/pandals/1/upload-image",
+            headers=headers,
+            files={"file": ("test_pandal.png", b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR", "image/png")},
+        )
+        assert up.status_code == 200
+        assert up.json()["verified"] is True
+        # Reset pandal #1 primary image back to unverified null placeholder after test
+        client.patch(
+            "/api/v1/admin/pandals/1",
+            headers=headers,
+            json={"image_url": "", "image_verified": False},
+        )

@@ -1,0 +1,227 @@
+{
+  "year": 2026,
+  "bengali_year": "১৪৩৩ বঙ্গাব্দ",
+  "panjika_system": "বিশুদ্ধ সিদ্ধান্ত পঞ্জিকা (Bisuddha Siddhanta Panjika)",
+  "verification_note_bn": "বিশুদ্ধ সিদ্ধান্ত পঞ্জিকা অনুসারে ২০২৬ (১৪৩৩ বঙ্গাব্দ)-এর তিথি ও সময়সূচি প্রদত্ত। সূর্যসিদ্ধান্ত পঞ্জিকা বা স্থানীয় মণ্ডপের আচারভেদে সামান্য সময়ের পার্থক্য হতে পারে।",
+  "verification_note_en": "Dates and tithi timings follow the Bisuddha Siddhanta Panjika for 2026 (1433 BS). Individual barowari pandal Pushpanjali/Aarti timings vary locally and are marked unverified unless confirmed by a committee.",
+  "days": [
+    {
+      "day_key": "mahalaya",
+      "name_bn": "মহালয়া",
+      "name_en": "Mahalaya",
+      "date_iso": "2026-10-10",
+      "date_bn": "১০ অক্টোবর ২০২৬, শনিবার",
+      "date_en": "Saturday, 10 October 2026",
+      "bengali_tithi_bn": "আশ্বিন কৃষ্ণা অমাবস্যা (দেবীপক্ষের সূচনা)",
+      "bengali_tithi_en": "Ashwin Krishna Amavasya (Beginning of Devi Paksha)",
+      "pushpanjali_bn": "প্রযোজ্য নয় (তর্পণ ও চণ্ডীপাঠ)",
+      "pushpanjali_en": "Not applicable (Tarpan & Mahishasuramardini Chandi Path)",
+      "sandhi_puja_bn": "প্রযোজ্য নয়",
+      "sandhi_puja_en": "Not applicable",
+      "evening_aarti_bn": "সর্বমঙ্গলা মন্দির ও রাজবাড়িতে প্রাতঃকালীন চণ্ডীপাঠ এবং প্রদীপ প্রজ্জ্বলন",
+      "evening_aarti_en": "Dawn Chandi Path & ceremonial lamps at Sarbamangala Temple & Rajbari",
+      "verification_status": "verified",
+      "source_id": "src-panjika-2026",
+      "rituals": [
+        {
+          "time_bn": "ভোর ৪:০০ – ৬:০০",
+          "time_en": "4:00 AM – 6:00 AM",
+          "title_bn": "মহালয়ার চণ্ডীপাঠ ও পিতৃতর্পণ",
+          "title_en": "Mahalaya Chandi Path & Tarpan",
+          "description_bn": "সদরঘাট (দামোদর তীর) এবং কৃষ্ণসায়র সংলগ্ন ঘাটে পিতৃতর্পণ ও আগমনী আবহ।"
+        },
+        {
+          "time_bn": "সকাল ১০:০০",
+          "time_en": "10:00 AM",
+          "title_bn": "সর্বমঙ্গলা মন্দির ও রাজবাড়ির ঘট উত্তোলনের প্রস্তুতি",
+          "title_en": "Preparations for Royal Ghat Sthapan",
+          "description_bn": "প্রতিপদ তিথি থেকে বর্ধমানের ঐতিহ্যবাহী নবরাত্রি পূজার সূচনা প্রস্তুতি।"
+        }
+      ]
+    },
+    {
+      "day_key": "shashthi",
+      "name_bn": "মহাষষ্ঠী",
+      "name_en": "Maha Shashthi",
+      "date_iso": "2026-10-17",
+      "date_bn": "১৭ অক্টোবর ২০২৬, শনিবার (ষষ্ঠী কল্পারম্ভ ১৬–১৭ অক্টোবর)",
+      "date_en": "Saturday, 17 October 2026 (Shashthi spans Oct 16–17)",
+      "bengali_tithi_bn": "ষষ্ঠী তিথি: ১৬ অক্টো ভোর ৩:২৬ থেকে ১৭ অক্টো ভোর ৫:৫৫ পর্যন্ত",
+      "bengali_tithi_en": "Shashthi Tithi: 3:26 AM (Oct 16) to 5:55 AM (Oct 17)",
+      "pushpanjali_bn": "ষষ্ঠী পূজার অঞ্জলি সাধারণত সকাল ৮:০০ – ১০:০০ (মণ্ডপভেদে পৃথক)",
+      "pushpanjali_en": "Morning Shashthi Anjali (varies by individual committee)",
+      "sandhi_puja_bn": "প্রযোজ্য নয়",
+      "sandhi_puja_en": "Not applicable",
+      "evening_aarti_bn": "সন্ধ্যা ৬:০০ – রাত ৯:৩০ (বোধন, আমন্ত্রণ ও অধিবাস)",
+      "evening_aarti_en": "6:00 PM – 9:30 PM (Bodhon, Amantran & Adhivas)",
+      "verification_status": "verified",
+      "source_id": "src-panjika-2026",
+      "rituals": [
+        {
+          "time_bn": "প্রাতঃকাল",
+          "time_en": "Morning",
+          "title_bn": "ষষ্ঠী কল্পারম্ভ ও বিল্ববরণ",
+          "title_en": "Shashthi Kalparambha",
+          "description_bn": "পঞ্জিকা অনুযায়ী দেবীর আবাহন ও ষষ্ঠ্যাদি কল্পারম্ভ।"
+        },
+        {
+          "time_bn": "সন্ধ্যা",
+          "time_en": "Evening",
+          "title_bn": "দেবীর বোধন, আমন্ত্রণ ও অধিবাস",
+          "title_en": "Bodhon, Amantran & Adhivas",
+          "description_bn": "বর্ধমান শহরের মণ্ডপে মণ্ডপে আলোকসজ্জা উদ্বোধন ও ঢাকের তালে মায়ের বোধন।"
+        }
+      ]
+    },
+    {
+      "day_key": "saptami",
+      "name_bn": "মহাসপ্তমী",
+      "name_en": "Maha Saptami",
+      "date_iso": "2026-10-18",
+      "date_bn": "১৮ অক্টোবর ২০২৬, রবিবার (সপ্তমী তিথি ১৭–১৮ অক্টোবর)",
+      "date_en": "Sunday, 18 October 2026 (Saptami spans Oct 17–18)",
+      "bengali_tithi_bn": "সপ্তমী তিথি: ১৭ অক্টো ভোর ৫:৫৫ থেকে ১৮ অক্টো সকাল ৮:২৯ পর্যন্ত",
+      "bengali_tithi_en": "Saptami Tithi: 5:55 AM (Oct 17) to 8:29 AM (Oct 18)",
+      "pushpanjali_bn": "সপ্তমী অঞ্জলি সকাল ৮:২৯-এর পূর্বে সম্পন্ন করা বিধেয় (পঞ্জিকা অনুযায়ী); স্থানীয় মণ্ডপের সময় যাচাই সাপেক্ষ।",
+      "pushpanjali_en": "Recommended before 8:29 AM per Panjika; local pandal timings unverified.",
+      "sandhi_puja_bn": "প্রযোজ্য নয়",
+      "sandhi_puja_en": "Not applicable",
+      "evening_aarti_bn": "সন্ধ্যা ৬:৩০ – রাত ১০:০০ (সন্ধ্যারতি ও ধুনুচি নাচ)",
+      "evening_aarti_en": "6:30 PM – 10:00 PM (Evening Aarti & Dhunuchi Naach)",
+      "verification_status": "verified",
+      "source_id": "src-panjika-2026",
+      "rituals": [
+        {
+          "time_bn": "ভোর ৫:৩০ – ৭:০০",
+          "time_en": "5:30 AM – 7:00 AM",
+          "title_bn": "নবপত্রিকা স্নান (কলাবউ স্নান)",
+          "title_en": "Nabapatrika Snan (Kola Bou Snan)",
+          "description_bn": "কৃষ্ণসায়র, রানীসায়র ও স্থানীয় জলাশয়ে ঢাকের বাদ্যসহ নবপত্রিকা স্নান।"
+        },
+        {
+          "time_bn": "সকাল",
+          "time_en": "Morning",
+          "title_bn": "সপ্তমী বিহিত পূজা ও পুষ্পাঞ্জলি",
+          "title_en": "Saptami Puja & Pushpanjali",
+          "description_bn": "প্রাণপ্রতিষ্ঠা ও চক্ষুদান সম্পন্ন হয়ে ভক্তদের পুষ্পাঞ্জলি।"
+        },
+        {
+          "time_bn": "সন্ধ্যা ও রাত্রি",
+          "time_en": "Evening & Night",
+          "title_bn": "প্রথম বড় পরিক্রমা ও সন্ধ্যা আরতি",
+          "title_en": "Evening Aarti & Pandal Hopping",
+          "description_bn": "খোসবাগান, বুড়ির বাগান ও ইছলাবাদ অঞ্চলে পুজো পরিক্রমার ভিড় জমে।"
+        }
+      ]
+    },
+    {
+      "day_key": "ashtami",
+      "name_bn": "মহাষ্টমী",
+      "name_en": "Maha Ashtami",
+      "date_iso": "2026-10-19",
+      "date_bn": "১৯ অক্টোবর ২০২৬, সোমবার",
+      "date_en": "Monday, 19 October 2026",
+      "bengali_tithi_bn": "অষ্টমী তিথি: ১৮ অক্টো সকাল ৮:২৯ থেকে ১৯ অক্টো সকাল ১০:৫২ পর্যন্ত",
+      "bengali_tithi_en": "Ashtami Tithi: 8:29 AM (Oct 18) to 10:52 AM (Oct 19)",
+      "pushpanjali_bn": "সকাল ৭:৩০ – ১০:২০ (সন্ধিপূজার পূর্বে, অষ্টমী তিথি ১০:৫২ পর্যন্ত)",
+      "pushpanjali_en": "7:30 AM – 10:20 AM (before Ashtami ends at 10:52 AM)",
+      "sandhi_puja_bn": "সকাল ১০:২৮ থেকে ১১:১৬ (বলিদান সময়: সকাল ১০:৫২)",
+      "sandhi_puja_en": "10:28 AM to 11:16 AM IST (Sandhikshan at 10:52 AM)",
+      "evening_aarti_bn": "সন্ধ্যা ৬:৩০ – রাত ১১:০০ (মহাষ্টমী আরতি ও সাংস্কৃতিক অনুষ্ঠান)",
+      "evening_aarti_en": "6:30 PM – 11:00 PM (Maha Ashtami Aarti & Cultural Night)",
+      "verification_status": "verified",
+      "source_id": "src-panjika-2026",
+      "rituals": [
+        {
+          "time_bn": "সকাল ৭:৩০ – ১০:২০",
+          "time_en": "7:30 AM – 10:20 AM",
+          "title_bn": "মহাষ্টমী বিহিত পূজা ও অঞ্জলি",
+          "title_en": "Maha Ashtami Puja & Pushpanjali",
+          "description_bn": "শহরের প্রতিটি বারোয়ারি মণ্ডপে শাড়ি-পাঞ্জাবিতে ভক্তদের পুষ্পাঞ্জলি।"
+        },
+        {
+          "time_bn": "সকাল ১০:২৮ – ১১:১৬",
+          "time_en": "10:28 AM – 11:16 AM",
+          "title_bn": "সন্ধিপূজা ও ১০৮ প্রদীপ প্রজ্জ্বলন",
+          "title_en": "Sandhi Puja (108 Lotuses & 108 Lamps)",
+          "description_bn": "অষ্টমীর শেষ ২৪ মিনিট ও নবমীর প্রথম ২৪ মিনিটের সন্ধিক্ষণে বিশেষ পূজা।"
+        },
+        {
+          "time_bn": "রাত্রি",
+          "time_en": "Night",
+          "title_bn": "সারারাত ঠাকুর দেখার মহা উৎসব",
+          "title_en": "All-night Pandal Parikrama",
+          "description_bn": "বর্ধমান স্টেশন থেকে শহরের সর্বত্র ভক্তদের রাতভর পরিক্রমা।"
+        }
+      ]
+    },
+    {
+      "day_key": "navami",
+      "name_bn": "মহানবমী",
+      "name_en": "Maha Navami",
+      "date_iso": "2026-10-20",
+      "date_bn": "২০ অক্টোবর ২০২৬, মঙ্গলবার",
+      "date_en": "Tuesday, 20 October 2026",
+      "bengali_tithi_bn": "নবমী তিথি: ১৯ অক্টো সকাল ১০:৫২ থেকে ২০ অক্টো দুপুর ১২:৫১ পর্যন্ত",
+      "bengali_tithi_en": "Navami Tithi: 10:52 AM (Oct 19) to 12:51 PM (Oct 20)",
+      "pushpanjali_bn": "সকাল ৮:৩০ – ১১:৩০ (দুপুর ১২:৫১-এর পূর্বে, মণ্ডপভেদে)",
+      "pushpanjali_en": "8:30 AM – 11:30 AM (before 12:51 PM; varies by committee)",
+      "sandhi_puja_bn": "সম্পন্ন হয়েছে (মহাষ্টমীতে)",
+      "sandhi_puja_en": "Completed on Maha Ashtami",
+      "evening_aarti_bn": "সন্ধ্যা ৬:৩০ – রাত ১০:৩০ (নবমী নিশি ও শেষ রাতের পরিক্রমা)",
+      "evening_aarti_en": "6:30 PM – 10:30 PM (Navami Nishi & Final Night Hopping)",
+      "verification_status": "verified",
+      "source_id": "src-sarbamangala-2026",
+      "rituals": [
+        {
+          "time_bn": "সকাল ৯:০০ – ১২:৩০",
+          "time_en": "9:00 AM – 12:30 PM",
+          "title_bn": "সর্বমঙ্গলা মন্দিরে কুমারী পুজো ও মহানবমী হোম",
+          "title_en": "Kumari Puja at Sarbamangala Temple & Navami Homa",
+          "description_bn": "ঐতিহ্যবাহী সর্বমঙ্গলা মাতা বাড়িতে কুমারী পুজো এবং বিভিন্ন মণ্ডপে নবমী হোম-যজ্ঞ।"
+        },
+        {
+          "time_bn": "দুপুর",
+          "time_en": "Afternoon",
+          "title_bn": "নবমীর ভোগ বিতরণ",
+          "title_en": "Maha Navami Bhog Distribution",
+          "description_bn": "বিভিন্ন বারোয়ারি মণ্ডপে খিচুড়ি-লাবড়া প্রসাদ বিতরণ (স্থানীয় সময় অনুযায়ী)।"
+        }
+      ]
+    },
+    {
+      "day_key": "dashami",
+      "name_bn": "বিজয়া দশমী",
+      "name_en": "Vijaya Dashami",
+      "date_iso": "2026-10-21",
+      "date_bn": "২১ অক্টোবর ২০২৬, বুধবার",
+      "date_en": "Wednesday, 21 October 2026",
+      "bengali_tithi_bn": "দশমী তিথি: ২০ অক্টো দুপুর ১২:৫১ থেকে ২১ অক্টো দুপুর ২:১৩ পর্যন্ত",
+      "bengali_tithi_en": "Dashami Tithi: 12:51 PM (Oct 20) to 2:13 PM (Oct 21)",
+      "pushpanjali_bn": "দর্পণ বিসর্জন ও ঘট বিসর্জন (সকাল ৮:৩০ – ১১:০০)",
+      "pushpanjali_en": "Darpan Visarjan & Ghat Visarjan (Morning)",
+      "sandhi_puja_bn": "প্রযোজ্য নয়",
+      "sandhi_puja_en": "Not applicable",
+      "evening_aarti_bn": "বিকাল ৪:০০ থেকে প্রতিমা নিরঞ্জন ও বিজয়া দশমীর কোলাকুলি",
+      "evening_aarti_en": "4:00 PM onwards: Pratima Immersion & Bijoya Greetings",
+      "verification_status": "verified",
+      "source_id": "src-panjika-2026",
+      "rituals": [
+        {
+          "time_bn": "সকাল ৯:০০ – ১:০০",
+          "time_en": "9:00 AM – 1:00 PM",
+          "title_bn": "দর্পণ বিসর্জন, বরণ ও সিঁদুর খেলা",
+          "title_en": "Darpan Visarjan, Boron & Sindoor Khela",
+          "description_bn": "মা-কে মিষ্টিমুখ করিয়ে বরণ এবং মণ্ডপে মণ্ডপে সিঁদুর খেলার আনন্দ।"
+        },
+        {
+          "time_bn": "বিকাল থেকে রাত্রি",
+          "time_en": "Afternoon to Night",
+          "title_bn": "দামোদর ও স্থানীয় জলাশয়ে প্রতিমা বিসর্জন",
+          "title_en": "Pratima Bisarjan at Sadarghat / Local Ghats",
+          "description_bn": "দামোদর নদের সদরঘাট ও শহরের নির্দিষ্ট ঘাটগুলিতে শোভাযাত্রাসহ বিসর্জন; মিষ্টিমুখ ও শুভ বিজয়া।"
+        }
+      ]
+    }
+  ]
+}

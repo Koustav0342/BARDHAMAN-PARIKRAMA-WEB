@@ -1,0 +1,546 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  MapPin,
+  Route,
+  Train,
+  Utensils,
+  Camera,
+  ArrowRight,
+  Calendar,
+  Compass,
+  Sparkles,
+  Landmark,
+} from "lucide-react";
+import { apiFetch } from "@/lib/api";
+import { useAppState } from "@/lib/i18n";
+import { AlpanaDivider, KashphoolAccent, MaaDurgaEmblem } from "@/components/Motifs";
+import { PandalCard } from "@/components/PandalCard";
+import { RouteDetailModal } from "@/components/RouteModal";
+import { QuoteCarousel } from "@/components/QuoteCarousel";
+import { InteractiveMap } from "@/components/InteractiveMap";
+import type { CuratedRoute, PandalSummary, PujaDay, TouristPlace } from "@/types";
+
+interface StatsResponse {
+  pandals_count: number;
+  routes_count: number;
+  restaurants_count: number;
+  gallery_count: number;
+  schedule_days_count: number;
+  tourist_places_count?: number;
+}
+
+export default function HomePage() {
+  const { t } = useAppState();
+  const [stats, setStats] = useState<StatsResponse | null>(null);
+  const [pandals, setPandals] = useState<PandalSummary[]>([]);
+  const [circuits, setCircuits] = useState<CuratedRoute[]>([]);
+  const [scheduleDays, setScheduleDays] = useState<PujaDay[]>([]);
+  const [touristPlaces, setTouristPlaces] = useState<TouristPlace[]>([]);
+  const [selectedModalRoute, setSelectedModalRoute] = useState<CuratedRoute | null>(null);
+
+  useEffect(() => {
+    apiFetch<StatsResponse>("/api/v1/stats").then(setStats).catch(() => {});
+    apiFetch<PandalSummary[]>("/api/v1/pandals").then(setPandals).catch(() => {});
+    apiFetch<CuratedRoute[]>("/api/v1/routes").then(setCircuits).catch(() => {});
+    apiFetch<TouristPlace[]>("/api/v1/tourist-places").then(setTouristPlaces).catch(() => {});
+    apiFetch<{ days: PujaDay[] }>("/api/v1/schedule")
+      .then((res) => setScheduleDays(res.days || []))
+      .catch(() => {});
+  }, []);
+
+  const featuredPandals = pandals.slice(0, 6);
+  const fullCircuit = circuits.find((c) => c.slug === "complete-bardhaman-parikrama");
+
+  return (
+    <div className="space-y-16 pb-10">
+      {/* C. HERO SECTION */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#420A15] via-[#781525] to-[#4b0c18] text-[#FFF7E8] border-b-2 border-[#D7A441]">
+        {/* Authentic Curzon Gate / Bardhaman festival backdrop */}
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-22 mix-blend-luminosity"
+          style={{
+            backgroundImage:
+              "url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Lord_Curzon_Gate_alias_Bijoy_Toran_at_Bardhaman_town_in_Purba_Bardhaman_district_in_West_Bengal_08.jpg/1280px-Lord_Curzon_Gate_alias_Bijoy_Toran_at_Bardhaman_town_in_Purba_Bardhaman_district_in_West_Bengal_08.jpg')",
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#420A15]/95 via-[#781525]/82 to-[#420A15]/90" />
+
+        {/* Subtle Kashphool accents */}
+        <KashphoolAccent className="hidden md:block absolute bottom-0 left-4 w-24 h-28 opacity-40 pointer-events-none" />
+        <KashphoolAccent className="hidden md:block absolute bottom-0 right-4 w-24 h-28 opacity-40 scale-x-[-1] pointer-events-none" />
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="lg:col-span-7 space-y-6"
+          >
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#420A15]/80 border border-[#D7A441]/60 text-xs font-semibold text-[#E9C878]">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>
+                {t(
+                  "শহরের অলিগলি, আলোর মেলা, ঢাকের তালে মায়ের আগমনী",
+                  "Bardhaman Durga Puja Parikrama • Edition 2026 (1433 BS)"
+                )}
+              </span>
+            </div>
+
+            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-[#FFF7E8]">
+              {t("এই শরতে ঘুরে দেখুন", "This Autumn, Explore")}
+              <span className="block text-[#E9C878] mt-1">
+                {t("আমাদের প্রিয় বর্ধমান।", "Our Beloved Bardhaman.")}
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-[#FFF1D9]/90 leading-relaxed max-w-2xl">
+              {t(
+                "৩০টি নির্বাচিত দুর্গাপুজো, সহজ যাতায়াত, শহরের সেরা খাবার আর পুজোর প্রতিটি মুহূর্ত—সবকিছু এক জায়গায়।",
+                "30 curated Durga Puja pandals, smart road routes from Burdwan Railway Station, iconic local food, and 2026 schedules—all in one cultural guide."
+              )}
+            </p>
+
+            <div className="flex flex-wrap gap-3.5 pt-2">
+              <Link
+                href="/routes"
+                className="px-6 py-3.5 rounded-2xl bg-[#C8102E] hover:bg-[#e11435] text-white font-bold text-sm sm:text-base shadow-xl inline-flex items-center gap-2 transition-all hover:scale-[1.02]"
+              >
+                <Compass className="w-4 h-4" />
+                <span>{t("পুজো পরিক্রমা শুরু করুন", "Start Puja Parikrama")}</span>
+              </Link>
+              <Link
+                href="/pandals"
+                className="px-6 py-3.5 rounded-2xl bg-[#FFF7E8]/12 hover:bg-[#FFF7E8]/20 text-[#E9C878] border border-[#D7A441] font-semibold text-sm sm:text-base inline-flex items-center gap-2 transition-colors"
+              >
+                <span>{t("৩০টি প্যান্ডেল দেখুন", "Explore 30 Pandals")}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </motion.div>
+
+          {/* Editorial Right Frame */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            className="lg:col-span-5"
+          >
+            <div className="rounded-3xl p-2 bg-gradient-to-br from-[#D7A441] via-[#E9C878]/50 to-[#781525] shadow-2xl">
+              <div className="rounded-2xl overflow-hidden bg-[#420A15] relative">
+                <img
+                  src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg/1280px-%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg"
+                  alt={t("বাংলার ঐতিহ্যবাহী দুর্গা প্রতিমা", "Traditional Bengal Durga Pratima")}
+                  className="w-full h-72 sm:h-80 object-cover"
+                />
+                <div className="p-4 flex items-center justify-between gap-3 bg-[#420A15]/95 border-t border-[#D7A441]/40">
+                  <div className="flex items-center gap-2.5">
+                    <MaaDurgaEmblem className="w-9 h-9 shrink-0" />
+                    <div>
+                      <p className="text-xs font-bold text-[#E9C878]">
+                        {t("শারদীয়া ১৪৩৩ • ১৭–২১ অক্টোবর ২০২৬", "Sharadiya 1433 • 17–21 Oct 2026")}
+                      </p>
+                      <p className="text-[11px] text-[#FFF1D9]/75">
+                        {t("সূত্র: বিশুদ্ধ সিদ্ধান্ত পঞ্জিকা", "Wikimedia Commons (CC BY-SA 4.0)")}
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/schedule"
+                    className="text-xs font-semibold text-[#E9C878] hover:underline shrink-0"
+                  >
+                    {t("সময়সূচি →", "Calendar →")}
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* D. LIVE DATABASE FESTIVAL STATISTICS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 -mt-8 relative z-10">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+          {[
+            {
+              icon: MapPin,
+              val: stats ? String(stats.pandals_count) : "30",
+              label_bn: "নির্বাচিত প্যান্ডেল",
+              label_en: "Curated Pandals",
+              href: "/pandals",
+            },
+            {
+              icon: Route,
+              val: stats ? String(stats.routes_count) : "5",
+              label_bn: "সাজানো পরিক্রমা",
+              label_en: "Curated Circuits",
+              href: "/routes",
+            },
+            {
+              icon: Train,
+              val: "BWN",
+              label_bn: "বর্ধমান স্টেশন থেকে যাত্রা",
+              label_en: "From Burdwan Station",
+              href: "/travel-guide",
+            },
+            {
+              icon: Utensils,
+              val: stats ? String(stats.restaurants_count) : "16",
+              label_bn: "স্থানীয় খাবার ও মিষ্টি",
+              label_en: "Food & Sweet Spots",
+              href: "/food",
+            },
+            {
+              icon: Camera,
+              val: stats ? String(stats.gallery_count) : "8",
+              label_bn: "পুজোর ছবি ও স্মৃতি",
+              label_en: "Verified Photos",
+              href: "/gallery",
+            },
+          ].map((item) => (
+            <Link
+              key={item.label_en}
+              href={item.href}
+              className="alpana-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center hover:-translate-y-0.5 transition-transform"
+            >
+              <div className="w-10 h-10 rounded-full bg-[#781525]/10 text-[#781525] flex items-center justify-center mb-2">
+                <item.icon className="w-5 h-5" />
+              </div>
+              <span className="font-editorial text-2xl font-bold text-[#781525]">{item.val}</span>
+              <span className="text-xs font-semibold text-[#30201C]/80 mt-0.5">
+                {t(item.label_bn, item.label_en)}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* E. EDITORIAL INTRODUCTION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="alpana-card rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
+              {t("সম্পাদকীয় নিবেদন", "Editorial Note")}
+            </span>
+            <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#781525]">
+              {t("আমাদের বর্ধমান, আমাদের দুর্গাপুজো", "Our Bardhaman, Our Durga Puja")}
+            </h2>
+            <p className="text-base text-[#30201C]/90 leading-relaxed">
+              {t(
+                "একদিকে রাজবাড়ির সাড়ে তিনশো বছরের পটেশ্বরী পুজো আর ১৭০২ খ্রিষ্টাব্দের সর্বমঙ্গলা মাতা বাড়ির রাজকীয় নবরাত্রি; অন্যদিকে খোসবাগান, বুড়ির বাগান, ইছলাবাদের সবুজ সংঘ, কিরণ সংঘ কিংবা আলমগঞ্জ বারোয়ারির অনন্য শিল্পকলা—বর্ধমানের দুর্গাপুজো একাই যেন একটি জীবন্ত সাংস্কৃতিক মহাকাব্য।",
+                "From the ~350-year-old Pateshwari Pat-chitra worship at Bardhaman Rajbari and Maharaja Kirtichand's 1702 CE Sarbamangala Temple to monumental contemporary installations across Khosbagan, Ichlabad, and Alamganj, Bardhaman celebrates Sharadiya with a rare blend of royal heritage and neighbourhood warmth."
+              )}
+            </p>
+            <p className="text-sm text-[#30201C]/80 leading-relaxed">
+              {t(
+                "বর্ধমান জংশন স্টেশন থেকে নামার পর কোথায় যাবেন, কীভাবে টোটো বা হাঁটাপথে পরিক্রমা সাজাবেন, আর মাঝপথে কোথায় সীতাভোগ-মিহিদানা বা বিরিয়ানি খাবেন—সেই সমস্ত যাচাইকৃত তথ্যের বিশ্বস্ত ঠিকানা এই ডিজিটাল ম্যাপ ও রুট প্ল্যানার।",
+                "Whether you are arriving by train at Burdwan Junction or exploring your own hometown, this platform brings verified coordinates, real road routing, honest theme statuses, and culinary landmarks together."
+              )}
+            </p>
+            <div className="pt-2 flex flex-wrap gap-3">
+              <Link
+                href="/stories"
+                className="px-5 py-2.5 rounded-xl bg-[#781525] text-[#FFF7E8] text-sm font-semibold hover:bg-[#420A15] transition-colors"
+              >
+                {t("বর্ধমানের পুজোর গল্প পড়ুন →", "Read Puja Stories →")}
+              </Link>
+              <Link
+                href="/travel-guide"
+                className="px-5 py-2.5 rounded-xl border border-[#781525]/35 text-[#781525] text-sm font-semibold hover:bg-[#FFF1D9] transition-colors"
+              >
+                {t("স্টেশন থেকে যাতায়াত গাইড", "Station Travel Guide")}
+              </Link>
+            </div>
+          </div>
+          <div className="lg:col-span-5 space-y-2">
+            <div className="rounded-2xl overflow-hidden border-2 border-[#D7A441]/60 shadow-lg">
+              <img
+                src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/108_Shiva_Temple_at_Nababhat_area_of_Bardhaman_Town_at_Purba_Bardhaman_district_in_West_Bengal_04.jpg/1280px-108_Shiva_Temple_at_Nababhat_area_of_Bardhaman_Town_at_Purba_Bardhaman_district_in_West_Bengal_04.jpg"
+                alt={t("নবাবহাট ১০৮ শিব মন্দির, বর্ধমান", "108 Shiva Temples, Nababhat, Bardhaman")}
+                className="w-full h-64 object-cover"
+              />
+            </div>
+            <p className="text-[11px] text-[#30201C]/65 text-right">
+              {t(
+                "বর্ধমান ঐতিহ্য: নবাবহাট ১০৮ শিব মন্দির • ছবি: Pinakpani (CC BY-SA 4.0)",
+                "Bardhaman Heritage: 108 Shiva Temples, Nababhat • Photo: Pinakpani (CC BY-SA 4.0)"
+              )}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <AlpanaDivider />
+
+      {/* CURATED CIRCUITS + DARK BURGUNDY ROUTE MODAL (Reference 2) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
+              {t("সাজানো পরিক্রমা সার্কিট", "Curated Circuits")}
+            </span>
+            <h2 className="font-editorial text-3xl font-bold text-[#781525] mt-1">
+              {t("চলো, পুজো দেখতে বেরিয়ে পড়ি!", "Ready for Pandal Hopping?")}
+            </h2>
+          </div>
+          <Link href="/routes" className="text-sm font-bold text-[#C8102E] hover:underline">
+            {t("কাস্টম রুট প্ল্যানার খুলুন →", "Open Smart Route Planner →")}
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {circuits.map((c) => (
+            <button
+              key={c.slug}
+              type="button"
+              onClick={() => setSelectedModalRoute(c)}
+              className="text-left burgundy-modal-surface rounded-3xl p-6 text-[#FFF7E8] hover:-translate-y-1 transition-all shadow-lg flex flex-col justify-between gap-5 group"
+            >
+              <div className="space-y-2.5">
+                <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-[#D7A441]/20 text-[#E9C878] border border-[#D7A441]/50">
+                  {c.stops_count} {t("টি মণ্ডপ", "Pandals")} •{" "}
+                  {c.total_distance_km !== null ? `${c.total_distance_km} km` : t("রুট যাচাইকৃত", "Route Ready")}
+                </span>
+                <h3 className="font-editorial text-xl font-bold text-[#FFF7E8] group-hover:text-[#E9C878] transition-colors">
+                  {t(c.name_bn, c.name_en)}
+                </h3>
+                <p className="text-xs text-[#FFF1D9]/80 leading-relaxed line-clamp-2">
+                  {t(c.subtitle_bn, c.subtitle_en)}
+                </p>
+              </div>
+              <div className="flex items-center justify-between pt-3 border-t border-[#D7A441]/30 text-xs font-bold text-[#E9C878]">
+                <span>
+                  {c.estimated_duration_min !== null
+                    ? t(`আনুমানিক যাত্রা ~${c.estimated_duration_min} মি.`, `~${c.estimated_duration_min} min travel`)
+                    : t("রুট বিস্তারিত", "View Circuit")}
+                </span>
+                <span className="px-3 py-1.5 rounded-full bg-[#C8102E] text-white group-hover:bg-[#e11435]">
+                  {t("রুট দেখুন", "View Route")}
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* LIVE MAP LAUNCH & SCHEDULE SIDE PANEL (Inspired by Reference 3) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="alpana-card rounded-3xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-8 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#781525]">
+                  {t("বর্ধমানের পুজোর মানচিত্র", "Live Pandal Map of Bardhaman")}
+                </h2>
+                <p className="text-xs sm:text-sm text-[#30201C]/75">
+                  {t(
+                    "বর্ধমান স্টেশন থেকে শহরের ৩০টি প্যান্ডেলের সঠিক ভৌগোলিক অবস্থান",
+                    "Interactive GIS view of all 30 curated pandals from Burdwan Railway Station"
+                  )}
+                </p>
+              </div>
+              <Link
+                href="/map"
+                className="shrink-0 px-4 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold hover:bg-[#781525] transition-colors"
+              >
+                {t("পূর্ণ-স্ক্রিন ম্যাপ", "Full Map")}
+              </Link>
+            </div>
+            <InteractiveMap
+              pandals={pandals}
+              touristPlaces={touristPlaces}
+              polyline={fullCircuit?.polyline || []}
+              heightClass="h-[360px]"
+              showUserLocationBtn={false}
+            />
+          </div>
+
+          <div className="lg:col-span-4 flex flex-col justify-between gap-4">
+            {/* Prominent Red Map-Launch Card */}
+            <div className="rounded-3xl bg-[#C8102E] text-white p-6 shadow-xl border border-[#E9C878]/50 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs uppercase tracking-wider font-bold text-[#E9C878]">
+                  {t("নিবন্ধিত পরিসংখ্যান", "Registered Directory")}
+                </span>
+                <Train className="w-5 h-5 text-[#E9C878]" />
+              </div>
+              <p className="font-editorial text-3xl font-bold">
+                {stats ? stats.pandals_count : 30} {t("টি মণ্ডপ", "Pandals")}
+              </p>
+              <p className="text-xs text-white/90 leading-relaxed">
+                {t(
+                  "স্টেশন চত্বর থেকে হাঁটাপথ, টোটো ও অটো সংযোগসহ সম্পূর্ণ মানচিত্র দেখুন।",
+                  "Launch full interactive map with walking, toto, and road directions from Burdwan Station."
+                )}
+              </p>
+              <Link
+                href="/map"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#FFF7E8] text-[#781525] font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#E9C878] transition-colors"
+              >
+                <span>{t("লাইভ ম্যাপ খুলুন", "Launch Live Map")}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {/* Compact Bengali Schedule Widget */}
+            <div className="rounded-3xl bg-[#FFF7E8] border border-[#D7A441]/50 p-5 space-y-3 flex-1">
+              <div className="flex items-center justify-between">
+                <h3 className="font-editorial font-bold text-base text-[#781525] flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-[#C8102E]" />
+                  <span>{t("পুজোর সময়সূচি ২০২৬", "2026 Puja Schedule")}</span>
+                </h3>
+                <Link href="/schedule" className="text-xs font-semibold text-[#C8102E] hover:underline">
+                  {t("বিস্তারিত", "All")}
+                </Link>
+              </div>
+              <div className="space-y-2">
+                {scheduleDays.slice(1, 6).map((d) => (
+                  <div
+                    key={d.day_key}
+                    className="flex items-center justify-between text-xs py-1.5 border-b border-[#D7A441]/25 last:border-0"
+                  >
+                    <span className="font-bold text-[#781525]">{t(d.name_bn, d.name_en)}</span>
+                    <span className="text-[#30201C]/80">{d.date_iso}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* TOP FEATURED PANDALS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
+              {t("শীর্ষ ৩০ তালিকা থেকে", "From the Top 30 Directory")}
+            </span>
+            <h2 className="font-editorial text-3xl font-bold text-[#781525] mt-1">
+              {t("বর্ধমানের সেরা দুর্গাপুজো মণ্ডপ", "Featured Bardhaman Pandals")}
+            </h2>
+          </div>
+          <Link
+            href="/pandals"
+            className="px-5 py-2.5 rounded-xl bg-[#781525] text-[#FFF7E8] text-sm font-semibold hover:bg-[#420A15] transition-colors self-start"
+          >
+            {t("সব ৩০টি প্যান্ডেল দেখুন →", "View All 30 Pandals →")}
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {featuredPandals.map((p, idx) => (
+            <PandalCard key={p.slug} pandal={p} index={idx} />
+          ))}
+        </div>
+      </section>
+
+      {/* বর্ধমানের দর্শনীয় স্থান — TOURIST PLACES SECTION */}
+      {touristPlaces.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
+                {t("পুজোর পাশাপাশি শহর দর্শন", "Explore Bardhaman Heritage")}
+              </span>
+              <h2 className="font-editorial text-3xl font-bold text-[#781525] mt-1">
+                {t("বর্ধমানের বিখ্যাত দর্শনীয় স্থান", "Famous Tourist Places in Bardhaman")}
+              </h2>
+            </div>
+            <Link
+              href="/tourist-places"
+              className="px-5 py-2.5 rounded-xl bg-[#781525] text-[#FFF7E8] text-sm font-semibold hover:bg-[#420A15] transition-colors self-start"
+            >
+              {t(`সব ${touristPlaces.length}টি দর্শনীয় স্থান দেখুন →`, `View All ${touristPlaces.length} Places →`)}
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {touristPlaces.slice(0, 4).map((pl) => (
+              <Link
+                key={pl.slug}
+                href="/tourist-places"
+                className="alpana-card rounded-3xl overflow-hidden group hover:-translate-y-1 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="h-44 bg-[#420A15] overflow-hidden relative">
+                    {pl.image_url ? (
+                      <img
+                        src={pl.image_url}
+                        alt={t(pl.name_bn, pl.name_en)}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#E9C878]">
+                        <Landmark className="w-10 h-10" />
+                      </div>
+                    )}
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FFF7E8]/92 text-[#781525]">
+                      {t(pl.category_bn, pl.category_en)}
+                    </span>
+                  </div>
+                  <div className="p-4 space-y-1.5">
+                    <h3 className="font-editorial text-lg font-bold text-[#781525]">{t(pl.name_bn, pl.name_en)}</h3>
+                    <p className="text-xs text-[#30201C]/75 line-clamp-2">{t(pl.description_bn, pl.description_en)}</p>
+                  </div>
+                </div>
+                <div className="px-4 pb-4 text-xs font-bold text-[#C8102E]">
+                  {pl.road_distance_km !== null && pl.road_distance_km !== undefined
+                    ? t(`স্টেশন থেকে ${pl.road_distance_km} কিমি`, `${pl.road_distance_km} km from Station`)
+                    : t("বিস্তারিত দেখুন →", "Explore →")}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* বর্ধমানের স্বাদ — SITABHOG & MIHIDANA SPOTLIGHT */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="rounded-3xl bg-[#FFF1D9] border-2 border-[#D7A441]/60 p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/3/36/Sitabhog-Mihidana_of_Bardhaman_1.jpg"
+              alt={t("বর্ধমানের সীতাভোগ ও মিহিদানা", "Sitabhog and Mihidana of Bardhaman")}
+              className="w-full h-64 sm:h-72 object-cover rounded-2xl border-2 border-[#D7A441] shadow-md"
+            />
+            <p className="text-[11px] text-[#30201C]/65 mt-2">
+              {t("ছবি: বাক্যবাগীশ / Wikimedia Commons (CC BY-SA 4.0)", "Photo: Wikimedia Commons (CC BY-SA 4.0)")}
+            </p>
+          </div>
+          <div className="lg:col-span-7 space-y-4">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
+              {t("বর্ধমানের স্বাদ • GI ট্যাগ ঐতিহ্য", "Taste of Bardhaman • GI Heritage")}
+            </span>
+            <h2 className="font-editorial text-3xl font-bold text-[#781525]">
+              {t("পুজোর পথে সীতাভোগ, মিহিদানা ও সেরা ভোজন", "Sitabhog, Mihidana & Festival Dining")}
+            </h2>
+            <p className="text-sm sm:text-base text-[#30201C]/90 leading-relaxed">
+              {t(
+                "১৯০৪ সালে ভৈরবচন্দ্র নাগের হাতে সৃষ্ট বিশ্বখ্যাত সীতাভোগ ও মিহিদানা থেকে শুরু করে খোসবাগানের স্ট্রিট ফুড, ধলদিঘির বিরিয়ানি আর বি.সি. রোডের ক্যাফে—পুজোর পরিক্রমায় প্রতি মোড়েই থাকছে রসনার আনন্দ।",
+                "From GI-tagged Sitabhog & Mihidana invented in 1904 by Bhairab Chandra Nag to Khosbagan's street food, biryani hubs, and B.C. Road cafes—add verified food breaks directly into your parikrama route."
+              )}
+            </p>
+            <Link
+              href="/food"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#C8102E] hover:bg-[#781525] text-white font-semibold text-sm transition-colors"
+            >
+              <Utensils className="w-4 h-4" />
+              <span>{t("খাবার ও মিষ্টির ঠিকানা দেখুন", "Explore Food & Sweets")}</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* QUOTE CAROUSEL */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6">
+        <QuoteCarousel />
+      </section>
+
+      <RouteDetailModal route={selectedModalRoute} onClose={() => setSelectedModalRoute(null)} />
+    </div>
+  );
+}
