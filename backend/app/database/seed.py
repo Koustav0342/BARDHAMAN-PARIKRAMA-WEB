@@ -352,7 +352,17 @@ async def seed_database(db: Session) -> dict:
             db.add(Quote(**q))
 
     for a in circuits_bundle["audio_assets"]:
-        if not db.scalar(select(AudioAsset).where(AudioAsset.slug == a["slug"])):
+        existing_audio = db.scalar(select(AudioAsset).where(AudioAsset.slug == a["slug"]))
+        if existing_audio:
+            existing_audio.title_bn = a["title_bn"]
+            existing_audio.title_en = a["title_en"]
+            existing_audio.audio_url = a["audio_url"]
+            existing_audio.fallback_synth = a["fallback_synth"]
+            existing_audio.source_url = a["source_url"]
+            existing_audio.attribution = a["attribution"]
+            existing_audio.license = a["license"]
+            existing_audio.duration_seconds = a["duration_seconds"]
+        else:
             db.add(AudioAsset(**a))
 
     for g in circuits_bundle["gallery_images"]:

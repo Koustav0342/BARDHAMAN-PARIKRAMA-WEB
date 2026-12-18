@@ -14,6 +14,7 @@ import {
   Compass,
   Sparkles,
   Landmark,
+  Volume2,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
@@ -58,29 +59,29 @@ export default function HomePage() {
   return (
     <div className="space-y-16 pb-10">
       {/* C. HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#420A15] via-[#781525] to-[#4b0c18] text-[#FFF7E8] border-b-2 border-[#D7A441]">
+      <section className="relative overflow-hidden hero-velvet text-[#FFF7E8] border-b-2 border-[#D7A441]">
         {/* Authentic Curzon Gate / Bardhaman festival backdrop */}
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-22 mix-blend-luminosity"
+          className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-luminosity"
           style={{
             backgroundImage:
               "url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Lord_Curzon_Gate_alias_Bijoy_Toran_at_Bardhaman_town_in_Purba_Bardhaman_district_in_West_Bengal_08.jpg/1280px-Lord_Curzon_Gate_alias_Bijoy_Toran_at_Bardhaman_town_in_Purba_Bardhaman_district_in_West_Bengal_08.jpg')",
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#420A15]/95 via-[#781525]/82 to-[#420A15]/90" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#24040B]/95 via-[#440814]/82 to-[#24040B]/90" />
 
         {/* Subtle Kashphool accents */}
         <KashphoolAccent className="hidden md:block absolute bottom-0 left-4 w-24 h-28 opacity-40 pointer-events-none" />
         <KashphoolAccent className="hidden md:block absolute bottom-0 right-4 w-24 h-28 opacity-40 scale-x-[-1] pointer-events-none" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-22 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             className="lg:col-span-7 space-y-6"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#420A15]/80 border border-[#D7A441]/60 text-xs font-semibold text-[#E9C878]">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#24040B]/80 border border-[#D7A441]/60 text-xs font-semibold text-[#E9C878] shadow-lg">
               <Sparkles className="w-3.5 h-3.5" />
               <span>
                 {t(
@@ -90,9 +91,9 @@ export default function HomePage() {
               </span>
             </div>
 
-            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-[#FFF7E8]">
+            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-[#FFF7E8] tracking-tight">
               {t("এই শরতে ঘুরে দেখুন", "This Autumn, Explore")}
-              <span className="block text-[#E9C878] mt-1">
+              <span className="block gold-shimmer-text mt-1 pb-1">
                 {t("আমাদের প্রিয় বর্ধমান।", "Our Beloved Bardhaman.")}
               </span>
             </h1>
@@ -114,11 +115,19 @@ export default function HomePage() {
               </Link>
               <Link
                 href="/pandals"
-                className="px-6 py-3.5 rounded-2xl bg-[#FFF7E8]/12 hover:bg-[#FFF7E8]/20 text-[#E9C878] border border-[#D7A441] font-semibold text-sm sm:text-base inline-flex items-center gap-2 transition-colors"
+                className="px-6 py-3.5 rounded-2xl bg-[#FFF7E8]/10 hover:bg-[#FFF7E8]/20 text-[#E9C878] border border-[#D7A441] font-semibold text-sm sm:text-base inline-flex items-center gap-2 transition-colors"
               >
                 <span>{t("৩০টি প্যান্ডেল দেখুন", "Explore 30 Pandals")}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event("bdp:start-dhak"))}
+                className="px-5 py-3.5 rounded-2xl bg-[#D7A441]/18 hover:bg-[#D7A441]/30 text-[#FFF7E8] border border-[#E9C878]/60 font-semibold text-sm inline-flex items-center gap-2 transition-colors"
+              >
+                <Volume2 className="w-4 h-4 text-[#E9C878]" />
+                <span>{t("ঢাকের বাদ্য চালু করুন", "Play Dhak Ambience")}</span>
+              </button>
             </div>
           </motion.div>
 
@@ -129,8 +138,8 @@ export default function HomePage() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="lg:col-span-5"
           >
-            <div className="rounded-3xl p-2 bg-gradient-to-br from-[#D7A441] via-[#E9C878]/50 to-[#781525] shadow-2xl">
-              <div className="rounded-2xl overflow-hidden bg-[#420A15] relative">
+            <div className="rounded-[28px] p-2.5 bg-gradient-to-br from-[#E9C878] via-[#D7A441]/60 to-[#781525] shadow-[0_28px_60px_-18px_rgba(0,0,0,0.65)]">
+              <div className="rounded-[22px] overflow-hidden bg-[#24040B] relative border border-[#FFF7E8]/15">
                 <img
                   src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg/1280px-%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg"
                   alt={t("বাংলার ঐতিহ্যবাহী দুর্গা প্রতিমা", "Traditional Bengal Durga Pratima")}

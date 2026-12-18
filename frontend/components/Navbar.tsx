@@ -37,7 +37,7 @@ export function Navbar({ onToggleAudioDrawer }: { onToggleAudioDrawer?: () => vo
   const favCount = favouritePandalIds.length + favouriteRestaurantIds.length;
 
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[#FFF7E8]/92 border-b border-[#D7A441]/35 shadow-sm">
+    <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-[#FBF2DF]/92 border-b border-[#D7A441]/45 shadow-[0_8px_28px_-14px_rgba(58,7,17,0.28)]">
       {bannerOpen && (
         <div className="bg-[#420A15] text-[#FFF7E8] text-xs sm:text-sm py-2 px-4 flex items-center justify-center relative border-b border-[#D7A441]/40">
           <p className="text-center pr-6 font-medium tracking-wide">

@@ -181,20 +181,44 @@
   "audio_assets": [
     {
       "slug": "dhak-badya",
-      "title_bn": "ঢাকের বাদ্য (আগমনী তাল)",
-      "title_en": "Dhak Rhythm (Traditional Durga Puja)",
+      "title_bn": "খাঁটি ঢাকের বাদ্য ও কাঁসর (বিরতিহীন)",
+      "title_en": "Traditional Puja Dhak & Kansor (Loop)",
       "category": "dhak",
-      "audio_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Puja_dhak.ogg",
+      "audio_url": "/audio/dhak_utsav.wav",
       "fallback_synth": "dhak",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Puja_dhak.ogg",
-      "attribution": "Tito Dutta (CC BY-SA 3.0)",
-      "license": "CC BY-SA 3.0",
-      "duration_seconds": 25
+      "source_url": "internal://dhak-utsav-wav",
+      "attribution": "Festival Acoustic Synthesis (CC0)",
+      "license": "CC0",
+      "duration_seconds": 12
+    },
+    {
+      "slug": "agomoni-festival-mix",
+      "title_bn": "শারদ আগমনী সুর ও মৃদু ঢাক",
+      "title_en": "Sharad Agomoni Flute & Soft Dhak Mix",
+      "category": "ambience",
+      "audio_url": "/audio/agomoni_ambience.wav",
+      "fallback_synth": "ambience",
+      "source_url": "internal://agomoni-ambience-wav",
+      "attribution": "Festival Acoustic Synthesis (CC0)",
+      "license": "CC0",
+      "duration_seconds": 16
+    },
+    {
+      "slug": "shankha-dhwani",
+      "title_bn": "পবিত্র শঙ্খধ্বনি ও আরতি ঘণ্টা",
+      "title_en": "Sacred Shankha & Aarti Bell",
+      "category": "shankha",
+      "audio_url": "/audio/shankha_aarti.wav",
+      "fallback_synth": "shankha",
+      "source_url": "internal://shankha-aarti-wav",
+      "attribution": "Festival Acoustic Synthesis (CC0)",
+      "license": "CC0",
+      "duration_seconds": 10
     },
     {
       "slug": "dhak-dhol-utsav",
-      "title_bn": "মণ্ডপ প্রাঙ্গণের ঢাক-ঢোল",
-      "title_en": "Festival Pandal Dhak & Dhol",
+      "title_bn": "মণ্ডপ প্রাঙ্গণের ঢাক-ঢোল (Wikimedia)",
+      "title_en": "Festival Pandal Dhak & Dhol (Wikimedia)",
       "category": "dhak_dhol",
       "audio_url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Durga_Puja_Dhak_Dhol.ogg",
       "fallback_synth": "dhak",
@@ -204,40 +228,16 @@
       "duration_seconds": 40
     },
     {
-      "slug": "shankha-dhwani",
-      "title_bn": "পবিত্র শঙ্খধ্বনি",
-      "title_en": "Sacred Shankha (Conch Shell)",
-      "category": "shankha",
-      "audio_url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Conch_shell.ogg",
-      "fallback_synth": "shankha",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Conch_shell.ogg",
-      "attribution": "David Bolton (CC BY 2.5)",
-      "license": "CC BY 2.5",
-      "duration_seconds": 8
-    },
-    {
       "slug": "uludhwani-ambience",
-      "title_bn": "উলুধ্বনি ও শঙ্খ-আবহ (শিল্পীসুলভ সংশ্লেষ)",
-      "title_en": "Ululation & Conch Resonance (Synthesized)",
+      "title_bn": "উলুধ্বনি ও শঙ্খ-আবহ",
+      "title_en": "Ululation & Conch Resonance",
       "category": "ululation",
       "audio_url": null,
       "fallback_synth": "ululation",
       "source_url": "internal://web-audio-ululation",
-      "attribution": "Web Audio API Festival Acoustic Synth (CC0)",
+      "attribution": "Web Audio API Festival Synth (CC0)",
       "license": "CC0",
       "duration_seconds": 16
-    },
-    {
-      "slug": "mandap-serene-ambience",
-      "title_bn": "শান্ত পুজোর যন্ত্রসঙ্গীত ও ঘণ্টা আবহ",
-      "title_en": "Serene Puja Tanpura & Temple Bell Ambience",
-      "category": "ambience",
-      "audio_url": null,
-      "fallback_synth": "ambience",
-      "source_url": "internal://web-audio-ambience",
-      "attribution": "Web Audio API Serene Tanpura & Bell Synth (CC0)",
-      "license": "CC0",
-      "duration_seconds": 30
     }
   ],
   "gallery_images": [

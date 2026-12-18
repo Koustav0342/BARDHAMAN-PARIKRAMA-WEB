@@ -18,7 +18,7 @@ export function FloatingAudioPlayer({
   const [activeIdx, setActiveIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [volume, setVolume] = useState(0.45);
+  const [volume, setVolume] = useState(0.5);
   const [loop, setLoop] = useState(true);
   const [waitingUnlock, setWaitingUnlock] = useState(false);
 
@@ -44,7 +44,6 @@ export function FloatingAudioPlayer({
     setIsPlaying(false);
   }, [stopSynth]);
 
-  // Multi-layered Web Audio API Dhak + Kansor synthesis for continuous festival ambience
   const startSynth = useCallback(
     (kind: string, vol: number, muted: boolean) => {
       stopSynth();
@@ -53,26 +52,23 @@ export function FloatingAudioPlayer({
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return false;
       const ctx = new AudioCtx();
-      if (ctx.state === "suspended") {
-        ctx.resume().catch(() => {});
-      }
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
       const master = ctx.createGain();
-      master.gain.value = muted ? 0 : vol * 0.35;
+      master.gain.value = muted ? 0 : vol * 0.4;
       master.connect(ctx.destination);
       masterGainRef.current = master;
 
       let timer: ReturnType<typeof setInterval> | null = null;
-
       if (kind === "dhak" || kind === "dhak_dhol") {
         const pattern = [
-          { freq: 112, end: 46, gain: 0.95, kansor: true },
-          { freq: 155, end: 82, gain: 0.52, kansor: false },
-          { freq: 96, end: 48, gain: 0.72, kansor: false },
-          { freq: 145, end: 78, gain: 0.45, kansor: true },
-          { freq: 118, end: 46, gain: 0.88, kansor: false },
-          { freq: 162, end: 85, gain: 0.58, kansor: false },
-          { freq: 132, end: 64, gain: 0.65, kansor: true },
-          { freq: 92, end: 44, gain: 0.78, kansor: false },
+          { freq: 125, end: 56, gain: 0.95, kansor: true },
+          { freq: 185, end: 108, gain: 0.52, kansor: false },
+          { freq: 112, end: 54, gain: 0.78, kansor: false },
+          { freq: 195, end: 115, gain: 0.48, kansor: true },
+          { freq: 132, end: 58, gain: 0.90, kansor: false },
+          { freq: 180, end: 106, gain: 0.55, kansor: false },
+          { freq: 122, end: 55, gain: 0.82, kansor: true },
+          { freq: 205, end: 120, gain: 0.52, kansor: false },
         ];
         let step = 0;
         const playBeat = () => {
@@ -85,29 +81,29 @@ export function FloatingAudioPlayer({
           osc.frequency.setValueAtTime(b.freq, now);
           osc.frequency.exponentialRampToValueAtTime(b.end, now + 0.14);
           g.gain.setValueAtTime(b.gain, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
           osc.connect(g);
           g.connect(master);
           osc.start(now);
-          osc.stop(now + 0.22);
+          osc.stop(now + 0.23);
 
           if (b.kansor) {
             const kOsc = ctx.createOscillator();
             const kG = ctx.createGain();
             kOsc.type = "sine";
-            kOsc.frequency.setValueAtTime(1480, now);
-            kG.gain.setValueAtTime(0.09, now);
-            kG.gain.exponentialRampToValueAtTime(0.0005, now + 0.12);
+            kOsc.frequency.setValueAtTime(1318.5, now);
+            kG.gain.setValueAtTime(0.11, now);
+            kG.gain.exponentialRampToValueAtTime(0.0005, now + 0.14);
             kOsc.connect(kG);
             kG.connect(master);
             kOsc.start(now);
-            kOsc.stop(now + 0.13);
+            kOsc.stop(now + 0.15);
           }
           step++;
         };
         playBeat();
-        timer = setInterval(playBeat, 235);
-      } else if (kind === "shankha" || kind === "ululation") {
+        timer = setInterval(playBeat, 240);
+      } else {
         const osc = ctx.createOscillator();
         const lfo = ctx.createOscillator();
         const lfoGain = ctx.createGain();
@@ -128,41 +124,6 @@ export function FloatingAudioPlayer({
           try {
             osc.stop();
             lfo.stop();
-            ctx.close();
-          } catch {}
-        };
-        return true;
-      } else {
-        const o1 = ctx.createOscillator();
-        const o2 = ctx.createOscillator();
-        o1.type = "sine";
-        o2.type = "triangle";
-        o1.frequency.value = 130.81;
-        o2.frequency.value = 196.0;
-        const g2 = ctx.createGain();
-        g2.gain.value = 0.25;
-        o1.connect(g2);
-        o2.connect(g2);
-        g2.connect(master);
-        o1.start();
-        o2.start();
-        timer = setInterval(() => {
-          const bell = ctx.createOscillator();
-          const bg = ctx.createGain();
-          bell.type = "sine";
-          bell.frequency.value = 1046.5;
-          bg.gain.setValueAtTime(0.2, ctx.currentTime);
-          bg.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
-          bell.connect(bg);
-          bg.connect(master);
-          bell.start();
-          bell.stop(ctx.currentTime + 1.25);
-        }, 3600);
-        synthStopRef.current = () => {
-          if (timer) clearInterval(timer);
-          try {
-            o1.stop();
-            o2.stop();
             ctx.close();
           } catch {}
         };
@@ -200,7 +161,7 @@ export function FloatingAudioPlayer({
           setWaitingUnlock(false);
           return;
         } catch {
-          // Fallback to continuous Web Audio API Dhak synthesis
+          // Fallback to local Web Audio synthesis
         }
       }
       const ok = startSynth(track.fallback_synth || "dhak", volume, false);
@@ -213,37 +174,40 @@ export function FloatingAudioPlayer({
   );
 
   useEffect(() => {
-    apiFetch<AudioItem[]>("/api/v1/audio")
-      .then((list) => {
-        setTracks(list);
-      })
-      .catch(() => {});
+    apiFetch<AudioItem[]>("/api/v1/audio").then(setTracks).catch(() => {});
     return () => {
       stopAll();
     };
   }, [stopAll]);
 
-  // Continuous Dhak ambience: starts immediately on first click/tap anywhere unless paused by user
   useEffect(() => {
-    if (tracks.length === 0 || startedOnceRef.current) return;
-    if (typeof window !== "undefined" && localStorage.getItem("bdp_dhak_user_paused") === "1") return;
+    if (tracks.length === 0) return;
 
-    setWaitingUnlock(true);
-    const onFirstGesture = () => {
-      if (startedOnceRef.current) return;
-      if (localStorage.getItem("bdp_dhak_user_paused") === "1") return;
+    const handleExternalStart = () => {
       startedOnceRef.current = true;
       playTrack(0, tracks);
-      window.removeEventListener("pointerdown", onFirstGesture);
-      window.removeEventListener("keydown", onFirstGesture);
     };
+    window.addEventListener("bdp:start-dhak", handleExternalStart);
 
-    window.addEventListener("pointerdown", onFirstGesture, { once: true });
-    window.addEventListener("keydown", onFirstGesture, { once: true });
+    if (!startedOnceRef.current && localStorage.getItem("bdp_dhak_user_paused") !== "1") {
+      setWaitingUnlock(true);
+      const onFirstGesture = () => {
+        if (startedOnceRef.current) return;
+        if (localStorage.getItem("bdp_dhak_user_paused") === "1") return;
+        startedOnceRef.current = true;
+        playTrack(0, tracks);
+      };
+      window.addEventListener("pointerdown", onFirstGesture, { once: true });
+      window.addEventListener("keydown", onFirstGesture, { once: true });
+      return () => {
+        window.removeEventListener("bdp:start-dhak", handleExternalStart);
+        window.removeEventListener("pointerdown", onFirstGesture);
+        window.removeEventListener("keydown", onFirstGesture);
+      };
+    }
 
     return () => {
-      window.removeEventListener("pointerdown", onFirstGesture);
-      window.removeEventListener("keydown", onFirstGesture);
+      window.removeEventListener("bdp:start-dhak", handleExternalStart);
     };
   }, [tracks, playTrack]);
 
@@ -259,12 +223,8 @@ export function FloatingAudioPlayer({
   const toggleMute = () => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
-    if (audioRef.current) {
-      audioRef.current.muted = nextMuted;
-    }
-    if (masterGainRef.current) {
-      masterGainRef.current.gain.value = nextMuted ? 0 : volume * 0.35;
-    }
+    if (audioRef.current) audioRef.current.muted = nextMuted;
+    if (masterGainRef.current) masterGainRef.current.gain.value = nextMuted ? 0 : volume * 0.4;
   };
 
   const handleVolume = (val: number) => {
@@ -274,9 +234,7 @@ export function FloatingAudioPlayer({
       audioRef.current.volume = val;
       if (val > 0) audioRef.current.muted = false;
     }
-    if (masterGainRef.current) {
-      masterGainRef.current.gain.value = val * 0.35;
-    }
+    if (masterGainRef.current) masterGainRef.current.gain.value = val * 0.4;
   };
 
   const activeTrack = tracks[activeIdx];
@@ -295,30 +253,36 @@ export function FloatingAudioPlayer({
         <button
           type="button"
           onClick={() => {
-            if (!isPlaying && waitingUnlock) {
-              playTrack(activeIdx);
-            }
+            if (!isPlaying && waitingUnlock) playTrack(activeIdx);
             onOpenChange(true);
           }}
-          className="fixed bottom-5 right-5 z-40 no-print flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#420A15] text-[#FFF7E8] border border-[#D7A441] shadow-xl hover:bg-[#781525] transition-all"
+          className="fixed bottom-5 right-5 z-40 no-print flex items-center gap-3 px-4 py-2.5 rounded-full burgundy-modal-surface text-[#FFF7E8] shadow-2xl hover:scale-[1.03] transition-all"
         >
-          <span className={`w-2.5 h-2.5 rounded-full ${isPlaying ? "bg-[#E9C878] animate-pulse" : "bg-[#D7A441]/70"}`} />
-          <Music className="w-4 h-4 text-[#E9C878]" />
+          {/* Animated 3-bar Equalizer when playing */}
+          {isPlaying ? (
+            <span className="flex items-end gap-0.5 h-3.5" aria-hidden="true">
+              <span className="w-1 bg-[#E9C878] rounded-full animate-bounce h-3" style={{ animationDelay: "0ms" }} />
+              <span className="w-1 bg-[#D7A441] rounded-full animate-bounce h-2" style={{ animationDelay: "150ms" }} />
+              <span className="w-1 bg-[#E9C878] rounded-full animate-bounce h-3.5" style={{ animationDelay: "300ms" }} />
+            </span>
+          ) : (
+            <Music className="w-4 h-4 text-[#E9C878]" />
+          )}
           <span className="text-xs sm:text-sm font-semibold">
             {isPlaying
-              ? t("ঢাক বাজছে • শুনুন পুজোর সুর", "Dhak Playing • Festival Sound")
-              : t("ঢাক বাজান • পুজোর সুর", "Start Dhak Ambience")}
+              ? t("পুজোর ঢাক বাজছে • সুর পাল্টান", "Dhak Playing • Festival Audio")
+              : t("ঢাক ও আগমনী সুর বাজান", "Play Puja Dhak Music")}
           </span>
         </button>
       )}
 
       {open && (
-        <div className="fixed bottom-5 right-5 z-50 no-print w-[330px] sm:w-[360px] rounded-2xl burgundy-modal-surface text-[#FFF7E8] shadow-2xl p-4">
+        <div className="fixed bottom-5 right-5 z-50 no-print w-[335px] sm:w-[370px] rounded-3xl burgundy-modal-surface text-[#FFF7E8] shadow-2xl p-5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Music className="w-4 h-4 text-[#E9C878]" />
               <h4 className="font-editorial font-bold text-sm text-[#E9C878]">
-                {t("সারাক্ষণ ঢাকের বাদ্য ও পুজোর সুর", "Continuous Dhak & Soundscape")}
+                {t("সারাক্ষণ ঢাকের বাদ্য ও পুজোর আবহ", "Continuous Puja Dhak & Music")}
               </h4>
             </div>
             <button
@@ -331,7 +295,7 @@ export function FloatingAudioPlayer({
             </button>
           </div>
 
-          <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1 mb-3">
+          <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1 mb-3">
             {tracks.map((tr, i) => {
               const selected = i === activeIdx;
               return (
@@ -339,19 +303,21 @@ export function FloatingAudioPlayer({
                   key={tr.slug}
                   type="button"
                   onClick={() => playTrack(i)}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-all border ${
+                  className={`w-full text-left px-3.5 py-2.5 rounded-2xl text-xs transition-all border ${
                     selected
-                      ? "bg-[#781525] border-[#D7A441] text-[#FFF7E8]"
+                      ? "bg-[#781525] border-[#D7A441] text-[#FFF7E8] shadow-md"
                       : "bg-white/5 border-white/10 text-[#FFF1D9]/85 hover:bg-white/10"
                   }`}
                 >
                   <div className="font-semibold flex items-center justify-between">
                     <span>{t(tr.title_bn, tr.title_en)}</span>
                     {selected && isPlaying && (
-                      <span className="text-[10px] text-[#E9C878]">{t("চলছে", "Playing")}</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#D7A441]/25 text-[#E9C878]">
+                        {t("চলছে", "Playing")}
+                      </span>
                     )}
                   </div>
-                  <div className="text-[10px] text-[#E9C878]/75 mt-0.5">
+                  <div className="text-[10px] text-[#E9C878]/70 mt-0.5">
                     {tr.attribution} • {tr.license}
                   </div>
                 </button>
@@ -359,12 +325,12 @@ export function FloatingAudioPlayer({
             })}
           </div>
 
-          <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#D7A441]/30">
+          <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#D7A441]/30">
             <button
               type="button"
               onClick={togglePlay}
               aria-label={isPlaying ? "Pause" : "Play"}
-              className="px-3.5 py-2 rounded-full bg-[#C8102E] hover:bg-[#a90d26] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              className="px-4 py-2 rounded-full bg-[#C8102E] hover:bg-[#e11435] text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-colors"
             >
               {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               <span>{isPlaying ? t("থামান", "Pause") : t("চালু করুন", "Play")}</span>

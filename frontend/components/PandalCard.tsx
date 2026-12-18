@@ -21,9 +21,9 @@ export function PandalCard({ pandal, index }: { pandal: PandalSummary; index?: n
       : t("অযাচাইকৃত", "Unverified");
 
   return (
-    <article className="group alpana-card rounded-3xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-[#C8102E]/60">
+    <article className="group alpana-card rounded-[26px] overflow-hidden flex flex-col hover:-translate-y-1.5 hover:shadow-2xl hover:border-[#C8102E]/65">
       {/* Photo or Honest Placeholder */}
-      <div className="relative h-52 overflow-hidden bg-gradient-to-br from-[#420A15] via-[#781525] to-[#560f1d]">
+      <div className="relative h-52 overflow-hidden bg-gradient-to-br from-[#24040B] via-[#590E1D] to-[#3A0711] ring-1 ring-inset ring-[#D7A441]/25">
         {hasVerifiedImg ? (
           <img
             src={resolveMediaUrl(pandal.primary_image!.image_url!) || ""}
