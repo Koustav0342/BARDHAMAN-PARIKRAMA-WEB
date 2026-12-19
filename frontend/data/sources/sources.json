@@ -1,0 +1,86 @@
+[
+  {
+    "id": "src-osm",
+    "title": "OpenStreetMap / Nominatim Geocoding — Purba Bardhaman",
+    "url": "https://nominatim.openstreetmap.org/",
+    "source_type": "geospatial",
+    "notes": "Verified geographic coordinates for Barddhaman Junction and Bardhaman town localities."
+  },
+  {
+    "id": "src-sarbamangala-2026",
+    "title": "Durga Puja 2026 Royal Tradition & Kumari Puja at Sarbamangala Temple, Bardhaman",
+    "url": "https://uttarbangasambad.com/durga-puja-2026-royal-tradition-kumari-puja-sarbamangala-temple-bardhaman/",
+    "source_type": "news",
+    "notes": "2026 Navaratri Pratipad ghat procession and Maha Navami Kumari Puja coverage."
+  },
+  {
+    "id": "src-pandelbari-2026",
+    "title": "PandelBari — Burdwan Durga Puja Directory",
+    "url": "https://www.pandelbari.com/?city=Burdwan&festival=durga",
+    "source_type": "directory",
+    "notes": "Local Bardhaman Puja directory listing major committees and localities."
+  },
+  {
+    "id": "src-pujaparikrama",
+    "title": "PujaParikrama — Bardhaman Pandals & Panjika",
+    "url": "https://www.pujaparikrama.in/",
+    "source_type": "directory",
+    "notes": "Committee directory and Bengal Panjika festival timing reference."
+  },
+  {
+    "id": "src-yt-route-2026",
+    "title": "2026 Bardhaman Station-to-Pandals Route Guide",
+    "url": "https://www.youtube.com/watch?v=jsOjEfpSHx4",
+    "source_type": "video_guide",
+    "notes": "2026 local route coverage starting from Bardhaman Railway Station."
+  },
+  {
+    "id": "src-news18-alamganj-2026",
+    "title": "News18 Bangla — Alamganj Barowari 2026 Eco-friendly Pandal Coverage",
+    "url": "https://bengali.news18.com/",
+    "source_type": "news",
+    "notes": "Coverage of Alamganj Barowari 2026 mountain-cave Bhuvaneshwari Temple theme by artist Gouranga Kuila."
+  },
+  {
+    "id": "src-wikipedia-curzon",
+    "title": "Wikipedia — Curzon Gate (Bijoy Toran), Bardhaman",
+    "url": "https://en.wikipedia.org/wiki/Curzon_Gate,_Bardhaman",
+    "source_type": "encyclopedia",
+    "notes": "Historical details (1902–1903 construction, 1904 Lord Curzon visit) and CC-licensed landmark photo."
+  },
+  {
+    "id": "src-wikipedia-sarbamangala",
+    "title": "Wikipedia — Sarbamangala Temple, Bardhaman",
+    "url": "https://en.wikipedia.org/wiki/Sarbamangala_Temple",
+    "source_type": "encyclopedia",
+    "notes": "Built 1702 CE by Maharaja Kirtichand Mahtab; 18-armed black touchstone idol."
+  },
+  {
+    "id": "src-wikipedia-raj",
+    "title": "Wikipedia & GetBengal — Bardhaman Rajbari & Pateshwari Devi",
+    "url": "https://en.wikipedia.org/wiki/Bardhaman_Raj",
+    "source_type": "encyclopedia",
+    "notes": "History of Bardhaman Rajbari, Sangam Rai, Maharaja Kirtichand, Maharaja Tejchandra, and Pateshwari Pat-chitra Durga Puja."
+  },
+  {
+    "id": "src-wikipedia-sweets",
+    "title": "Wikipedia — Sitabhog & Mihidana (GI-tagged Bardhaman Sweets)",
+    "url": "https://en.wikipedia.org/wiki/Sitabhog",
+    "source_type": "encyclopedia",
+    "notes": "Created in 1904 by Bhairab Chandra Nag for Lord Curzon's visit to Bardhaman; GI tag heritage."
+  },
+  {
+    "id": "src-panjika-2026",
+    "title": "Bisuddha Siddhanta Panjika 2026 (Bangabda 1433) Durga Puja Tithi",
+    "url": "https://www.durgapujapandal.com/",
+    "source_type": "calendar",
+    "notes": "2026 Mahalaya (Oct 10), Shashthi (Oct 16–17), Saptami (Oct 17–18), Ashtami (Oct 19), Sandhi Puja (10:28–11:16 AM IST), Navami (Oct 20), Dashami (Oct 21)."
+  },
+  {
+    "id": "src-commons-media",
+    "title": "Wikimedia Commons — CC-Licensed Audio & Cultural Photography",
+    "url": "https://commons.wikimedia.org/",
+    "source_type": "media",
+    "notes": "Verified CC BY / CC BY-SA audio (Puja dhak.ogg, Durga Puja Dhak Dhol.ogg, Conch shell.ogg) and Bardhaman/Bengal cultural photographs."
+  }
+]
