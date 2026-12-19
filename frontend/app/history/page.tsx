@@ -153,7 +153,7 @@ export default function HistoryPage() {
       label: t("মা সর্বমঙ্গলা মন্দির", "Sarbamangala Temple"),
     },
     {
-      src: "https://upload.wikimedia.org/wikipedia/commons/3/36/Sitabhog-Mihidana_of_Bardhaman_1.jpg",
+      src: "/images/food/sitabhog-mihidana-1.jpg",
       year: "১৯০৪ • GI Tag ২০১৭",
       label: t("সীতাভোগ ও মিহিদানা", "Sitabhog & Mihidana"),
     },

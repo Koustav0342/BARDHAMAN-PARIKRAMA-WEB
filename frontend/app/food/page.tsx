@@ -92,12 +92,12 @@ export default function FoodPage() {
         </div>
         <div className="lg:col-span-5 grid grid-cols-2 gap-3">
           <img
-            src="https://upload.wikimedia.org/wikipedia/commons/5/50/Sitabhog%2C_a_popular_Bengali_sweet.jpg"
+            src="/images/food/sitabhog-platter.jpg"
             alt={t("বর্ধমানের সীতাভোগ", "Sitabhog")}
             className="w-full h-40 object-cover rounded-2xl border border-[#D7A441]"
           />
           <img
-            src="https://upload.wikimedia.org/wikipedia/commons/0/0f/Mihidana_-_Saktigarh_2014-06-29_5578.JPG"
+            src="/images/food/mihidana-saktigarh.jpg"
             alt={t("বর্ধমানের মিহিদানা", "Mihidana")}
             className="w-full h-40 object-cover rounded-2xl border border-[#D7A441]"
           />

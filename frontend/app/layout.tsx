@@ -56,14 +56,14 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL("https://bardhaman-parikrama-web.vercel.app"),
   title: {
-    default: "বর্ধমানের পুজো পরিক্রমা ২০২৬ | Bardhaman Durga Puja Parikrama",
-    template: "%s | বর্ধমানের পুজো পরিক্রমা ২০২৬",
+    default: "বর্ধমান ওয়ান • পুজো পরিক্রমা ২০২৬ | BARDHAMAN ONE Digital Portal",
+    template: "%s | বর্ধমান ওয়ান • BARDHAMAN ONE",
   },
   description:
-    "বর্ধমান শহরের ৩০টি নির্বাচিত দুর্গাপুজো, বর্ধমান স্টেশন থেকে স্মার্ট রুট প্ল্যানার, লাইভ ম্যাপ, সীতাভোগ-মিহিদানা, ২৫০০ বছরের A–Z ইতিহাস এবং ১৪৩৩ বঙ্গাব্দের পুজোর সময়সূচি।",
+    "বর্ধমান ওয়ান — ৩০টি নির্বাচিত দুর্গাপুজো, স্মার্ট রুট প্ল্যানার, লাইভ ম্যাপ, সীতাভোগ-মিহিদানা, ২৫০০ বছরের ইতিহাস, সারা বছরের মেলা, স্থানীয় ব্যবসা ও জরুরি নাগরিক সুরক্ষা।",
   openGraph: {
-    title: "বর্ধমানের পুজো পরিক্রমা ২০২৬ | Bardhaman Parikrama",
-    description: "এই শরতে, আবিষ্কার করুন বর্ধমানের উৎসব — ৩০টি নির্বাচিত পুজো, স্মার্ট রুট ও সাংস্কৃতিক আখ্যান।",
+    title: "বর্ধমান ওয়ান • পুজো পরিক্রমা ২০২৬ | BARDHAMAN ONE",
+    description: "এক জেলা, এক সংস্কৃতি, এক ডিজিটাল অভিজ্ঞতা — ৩০টি নির্বাচিত পুজো, ঐতিহ্য ও নাগরিক গাইড।",
     locale: "bn_IN",
     type: "website",
     url: "https://bardhaman-parikrama-web.vercel.app/",

@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --bg-ivory: #FBF3E4;
-  --bg-cream: #F5E6CA;
+  --bg-ivory: #FDF8EE;
+  --bg-cream: #F4E7CC;
   --maroon: #781525;
   --festival-red: #B81D24;
   --sindoor-red: #C8102E;
-  --burgundy: #220309;
-  --midnight-indigo: #161B33;
-  --terracotta: #B45A3E;
+  --burgundy: #1E0208;
+  --burgundy-deep: #140105;
+  --midnight-indigo: #14192D;
+  --terracotta: #A64B32;
   --gold: #C9983A;
-  --soft-gold: #E9C878;
-  --ink: #2B1B17;
+  --imperial-gold: #D9B05B;
+  --soft-gold: #EED492;
+  --ink: #241714;
 }
 
 @layer base {
@@ -73,50 +75,86 @@
 }
 
 .alpana-card {
-  background: linear-gradient(160deg, rgba(255, 253, 249, 0.97) 0%, rgba(250, 237, 210, 0.92) 100%);
-  border: 1px solid rgba(196, 138, 43, 0.42);
+  background: linear-gradient(165deg, rgba(255, 254, 251, 0.98) 0%, rgba(250, 240, 218, 0.92) 100%);
+  border: 1px solid rgba(201, 152, 58, 0.34);
   box-shadow:
-    0 14px 36px -20px rgba(34, 3, 9, 0.24),
-    0 0 0 1px rgba(255, 255, 255, 0.5) inset;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+    0 14px 34px -22px rgba(26, 2, 7, 0.22),
+    0 1px 0 0 rgba(255, 255, 255, 0.8) inset;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
 }
 
 .alpana-card:hover {
   border-color: rgba(200, 16, 46, 0.45);
   box-shadow:
-    0 20px 46px -20px rgba(34, 3, 9, 0.32),
-    0 0 0 1px rgba(233, 200, 120, 0.55) inset;
+    0 24px 48px -20px rgba(30, 2, 8, 0.28),
+    0 0 0 1px rgba(233, 200, 120, 0.6) inset;
+}
+
+.glass-dark-dock {
+  background: linear-gradient(145deg, rgba(34, 3, 9, 0.94) 0%, rgba(66, 10, 21, 0.92) 55%, rgba(25, 2, 7, 0.96) 100%);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(233, 200, 120, 0.38);
+  box-shadow:
+    0 28px 64px -22px rgba(15, 1, 4, 0.72),
+    inset 0 1px 0 rgba(238, 212, 146, 0.24);
+}
+
+.museum-frame {
+  padding: 10px;
+  background: linear-gradient(145deg, #EED492 0%, #B8842B 48%, #5D1220 100%);
+  box-shadow:
+    0 32px 68px -20px rgba(15, 1, 4, 0.68),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.editorial-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #B81D24;
+}
+
+.editorial-eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #C9983A, #B81D24);
+  display: inline-block;
 }
 
 .kpi-tile {
-  background: linear-gradient(180deg, #FFFDF9 0%, #FFF4DD 100%);
-  border: 1px solid rgba(201, 152, 58, 0.5);
+  background: linear-gradient(180deg, #FFFDF9 0%, #FAF0DA 100%);
+  border: 1px solid rgba(201, 152, 58, 0.42);
   border-top: 3px solid #B81D24;
-  box-shadow: 0 10px 24px -16px rgba(34, 3, 9, 0.28);
+  box-shadow: 0 12px 26px -18px rgba(34, 3, 9, 0.25);
 }
 
 .burgundy-modal-surface {
-  background: radial-gradient(circle at top right, #781525 0%, #3E0713 54%, #1F0308 100%);
-  border: 1.5px solid rgba(233, 200, 120, 0.72);
+  background: radial-gradient(circle at top right, #7A1426 0%, #3E0713 54%, #1A0207 100%);
+  border: 1px solid rgba(233, 200, 120, 0.48);
   box-shadow:
-    0 24px 52px -20px rgba(31, 3, 8, 0.72),
-    inset 0 1px 0 rgba(233, 200, 120, 0.28);
+    0 24px 52px -20px rgba(20, 1, 5, 0.72),
+    inset 0 1px 0 rgba(233, 200, 120, 0.24);
 }
 
 .hero-velvet {
   background:
-    radial-gradient(circle at 82% 20%, rgba(201, 152, 58, 0.20) 0%, transparent 45%),
-    radial-gradient(circle at 20% 80%, rgba(184, 29, 36, 0.22) 0%, transparent 50%),
-    radial-gradient(circle at 75% 25%, #650F20 0%, #3E0713 54%, #1E0308 100%);
+    radial-gradient(circle at 82% 20%, rgba(217, 176, 91, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 18% 82%, rgba(184, 29, 36, 0.24) 0%, transparent 50%),
+    radial-gradient(circle at 75% 25%, #5C0D1D 0%, #34050F 56%, #160105 100%);
 }
 
 .royal-plaque {
-  background: linear-gradient(155deg, #FFFDF8 0%, #FBF0D6 60%, #F6E4BE 100%);
-  border: 1.5px solid rgba(201, 152, 58, 0.65);
+  background: linear-gradient(155deg, #FFFEFA 0%, #FAF0DA 58%, #F4E3BE 100%);
+  border: 1px solid rgba(201, 152, 58, 0.55);
   box-shadow:
-    0 20px 48px -22px rgba(34, 3, 9, 0.28),
-    0 0 0 4px rgba(255, 247, 232, 0.7) inset,
-    0 0 0 5px rgba(201, 152, 58, 0.22) inset;
+    0 24px 54px -24px rgba(30, 2, 8, 0.24),
+    0 0 0 5px rgba(255, 252, 245, 0.75) inset,
+    0 0 0 6px rgba(201, 152, 58, 0.16) inset;
 }
 
 @keyframes slow-mandala-spin {

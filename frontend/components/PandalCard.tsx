@@ -22,9 +22,9 @@ export function PandalCard({ pandal, index }: { pandal: PandalSummary; index?: n
       : t("অযাচাইকৃত", "Unverified");
 
   return (
-    <article className="group alpana-card rounded-[26px] overflow-hidden flex flex-col hover:-translate-y-1.5 hover:shadow-2xl hover:border-[#C8102E]/65">
-      {/* Photo or Honest Placeholder */}
-      <div className="relative h-52 overflow-hidden bg-gradient-to-br from-[#24040B] via-[#590E1D] to-[#3A0711] ring-1 ring-inset ring-[#D7A441]/25">
+    <article className="group alpana-card rounded-[26px] overflow-hidden flex flex-col hover:-translate-y-1.5">
+      {/* Photo or Architectural Catalog Placeholder */}
+      <div className="relative h-56 overflow-hidden bg-gradient-to-br from-[#1C0207] via-[#4C0A17] to-[#2B040C] border-b border-[#C9983A]/35">
         {hasVerifiedImg ? (
           <>
             <img
@@ -33,22 +33,26 @@ export function PandalCard({ pandal, index }: { pandal: PandalSummary; index?: n
               loading="lazy"
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#24040B]/70 via-transparent to-[#24040B]/25 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#160105]/85 via-[#160105]/15 to-[#160105]/30 pointer-events-none" />
           </>
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center relative">
             <div
-              className="absolute inset-0 opacity-15"
+              className="absolute inset-0 opacity-20"
               style={{
                 backgroundImage:
-                  "radial-gradient(circle at center, #E9C878 1px, transparent 1px)",
-                backgroundSize: "18px 18px",
+                  "linear-gradient(to right, rgba(233,200,120,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(233,200,120,0.14) 1px, transparent 1px)",
+                backgroundSize: "24px 24px",
               }}
             />
-            <MaaDurgaEmblem className="w-14 h-14 opacity-90 mb-2.5 transition-transform duration-500 group-hover:scale-105" />
-            <span className="text-xs font-medium text-[#E9C878] bg-[#420A15]/75 px-3 py-1 rounded-full border border-[#D7A441]/50">
-              {t("ছবি এখনও যাচাই করা হয়নি।", "Photograph not yet verified.")}
-            </span>
+            <div className="relative z-10 flex flex-col items-center">
+              <div className="w-16 h-16 rounded-full border border-[#E9C878]/45 bg-[#2A040C]/80 flex items-center justify-center mb-2.5 shadow-lg group-hover:scale-105 transition-transform duration-500">
+                <MaaDurgaEmblem className="w-10 h-10 opacity-95" />
+              </div>
+              <span className="text-[11px] font-medium text-[#E9C878] bg-[#1A0207]/85 px-3.5 py-1 rounded-full border border-[#D7A441]/45 tracking-wide">
+                {t("ছবি এখনও যাচাই করা হয়নি।", "Photograph not yet verified.")}
+              </span>
+            </div>
           </div>
         )}
 
