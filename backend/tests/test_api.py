@@ -65,7 +65,7 @@ def test_search_and_schedule_and_food():
         assert nearby["nearby_places"][0]["slug"] == "curzon-gate-bijoy-toran"
 
         hist = client.get("/api/v1/history").json()
-        assert len(hist["chapters"]) == 6
+        assert len(hist["chapters"]) == 7
         assert len(hist["dynasty"]) == 7
         assert len(hist["did_you_know"]) == 6
         assert len(hist["az_index"]) == 26
