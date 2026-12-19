@@ -28,7 +28,7 @@ export function Footer() {
             </div>
             <p className="text-sm text-[#FFF1D9]/85 leading-relaxed">
               {t(
-                "বর্ধমান জংশন স্টেশন থেকে শহরের অলিগলি, ঐতিহাসিক রাজবাড়ি ও সর্বমঙ্গলা মন্দির থেকে ইছলাবাদ-আলমগঞ্জের মণ্ডপে পৌঁছনোর তথ্যভিত্তিক ডিজিটাল পরিক্রমা সঙ্গী।",
+                "বর্ধমান জংশন স্টেশন থেকে শহরের অলিগলি, ঐতিহাসিক রাজবাড়ি ও সর্বমঙ্গলা মন্দির থেকে ইছলাবাদ-আলমগঞ্জের মণ্ডপে পৌঁছানোর তথ্যভিত্তিক ডিজিটাল পরিক্রমা সঙ্গী।",
                 "A curated digital guide from Burdwan Railway Station to Bardhaman's historic temples, Barowari pandals, food stops, and cultural stories."
               )}
             </p>

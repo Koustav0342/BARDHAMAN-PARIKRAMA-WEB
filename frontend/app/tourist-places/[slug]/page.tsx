@@ -39,7 +39,7 @@ export default function TouristPlaceDetailPage() {
   if (!place) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
-        <p className="text-lg font-bold text-[#781525]">{t("দর্শনীয় স্থানটি খুঁজে পাওয়া যায়নি।", "Destination not found.")}</p>
+        <p className="text-lg font-bold text-[#781525]">{t("দর্শনীয় স্থানটি খুঁজে পাওয়া যায়নি।", "Destination not found.")}</p>
         <Link href="/tourist-places" className="text-sm font-bold text-[#B81D24] underline">
           {t("← সব দর্শনীয় স্থানে ফিরুন", "← Back to Destinations")}
         </Link>
@@ -132,7 +132,7 @@ export default function TouristPlaceDetailPage() {
       {nearbyPlaces.length > 0 && (
         <section className="space-y-4">
           <h2 className="font-editorial text-2xl font-bold text-[#781525]">
-            {t("আশেপাশের ঐতিহ্য ও ভ্রমণ স্থান", "Nearby Heritage & Attractions")}
+            {t("আশপাশের ঐতিহ্য ও ভ্রমণ স্থান", "Nearby Heritage & Attractions")}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {nearbyPlaces.map((np) => (

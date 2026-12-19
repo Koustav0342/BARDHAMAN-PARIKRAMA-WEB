@@ -82,7 +82,7 @@ export function PujaCompanion() {
   const quickChips = [
     { bn: "স্টেশনের কাছে কোন প্যান্ডেল?", en: "Pandals near Burdwan Station?" },
     { bn: "সীতাভোগ ও ভালো খাবার কোথায়?", en: "Best Sitabhog & food spots?" },
-    { bn: "অষ্টমীর সন্ধিপুজো ও তারিখ?", en: "Ashtami & 2026 dates?" },
+    { bn: "অষ্টমীর সন্ধিপূজা ও তারিখ?", en: "Ashtami & 2026 dates?" },
     { bn: "রাজবাড়ি ও ১০৮ শিব মন্দির ইতিহাস", en: "Rajbari & 108 Shiva heritage" },
   ];
 

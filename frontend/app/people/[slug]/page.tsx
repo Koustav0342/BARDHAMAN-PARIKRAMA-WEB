@@ -92,10 +92,21 @@ export default function PersonProfilePage() {
           </span>
         </div>
 
-        <div className="space-y-2">
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold">{t(profile.name_bn, profile.name_en)}</h1>
-          <p className="text-base font-semibold text-[#E9C878]">{t(profile.designation_bn, profile.designation_en)}</p>
-          {profile.party && <p className="text-xs text-[#FFF1D9]/80">Party: {profile.party} • Term: {profile.term_start || "Current"}</p>}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+          {profile.portrait_url && (
+            <div className="w-28 h-32 sm:w-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-[#C9983A] shrink-0 shadow-xl bg-[#1E0308]">
+              <img
+                src={profile.portrait_url}
+                alt={profile.name_en}
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+          )}
+          <div className="space-y-2">
+            <h1 className="font-editorial text-3xl sm:text-4xl font-bold">{t(profile.name_bn, profile.name_en)}</h1>
+            <p className="text-base font-semibold text-[#E9C878]">{t(profile.designation_bn, profile.designation_en)}</p>
+            {profile.party && <p className="text-xs text-[#FFF1D9]/80">Party: {profile.party} • Term: {profile.term_start || "Current"}</p>}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-black/25 rounded-2xl p-5 border border-[#C9983A]/35 text-sm">

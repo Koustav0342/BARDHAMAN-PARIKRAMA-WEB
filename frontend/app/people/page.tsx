@@ -215,15 +215,15 @@ export default function PeoplePage() {
           <div className="relative z-10 p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Portrait Frame */}
             <div className="lg:col-span-4 flex flex-col items-center text-center space-y-3">
-              <div className="w-48 h-56 sm:w-56 sm:h-64 rounded-3xl border-2 border-[#C9983A] bg-gradient-to-b from-[#781525]/70 to-[#1E0308] shadow-2xl flex flex-col items-center justify-center p-5 relative overflow-hidden">
+              <div className="w-48 h-56 sm:w-56 sm:h-64 rounded-3xl border-2 border-[#C9983A] bg-gradient-to-b from-[#781525]/70 to-[#1E0308] shadow-2xl flex flex-col items-center justify-center relative overflow-hidden">
                 {featured.portrait_url ? (
                   <img
                     src={featured.portrait_url}
                     alt={featured.name_en}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-top"
                   />
                 ) : (
-                  <>
+                  <div className="p-5 flex flex-col items-center justify-center">
                     <div className="w-24 h-24 rounded-full bg-[#C9983A]/20 border-2 border-[#E9C878] flex items-center justify-center font-editorial text-3xl font-bold text-[#E9C878]">
                       MB
                     </div>
@@ -236,7 +236,7 @@ export default function PeoplePage() {
                     >
                       {t("অ্যাডমিন প্যানেলে ছবি আপলোড", "Upload Official Portrait via Admin")}
                     </Link>
-                  </>
+                  </div>
                 )}
               </div>
               <span className="px-3 py-1 rounded-full bg-black/35 border border-[#C9983A]/50 text-[11px] text-[#E9C878] font-semibold">
@@ -380,8 +380,12 @@ export default function PeoplePage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="alpana-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 border-l-4 border-l-[#781525]">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-[#781525] text-[#E9C878] font-editorial text-2xl font-bold flex items-center justify-center shrink-0">
-                SK
+              <div className="w-16 h-20 rounded-2xl bg-[#781525] text-[#E9C878] font-editorial text-2xl font-bold flex items-center justify-center shrink-0 overflow-hidden border border-[#C9983A]/60">
+                {bhatarMla.portrait_url ? (
+                  <img src={bhatarMla.portrait_url} alt={bhatarMla.name_en} className="w-full h-full object-cover object-top" />
+                ) : (
+                  "SK"
+                )}
               </div>
               <div className="space-y-1">
                 <div className="flex flex-wrap gap-2 items-center">
@@ -528,7 +532,7 @@ export default function PeoplePage() {
                 <div className="flex items-center gap-3.5">
                   <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#781525] to-[#220309] text-[#E9C878] font-editorial text-lg font-bold flex items-center justify-center shrink-0 border border-[#C9983A]/60">
                     {p.portrait_url ? (
-                      <img src={p.portrait_url} alt={p.name_en} className="w-full h-full object-cover rounded-2xl" />
+                      <img src={p.portrait_url} alt={p.name_en} className="w-full h-full object-cover object-top rounded-2xl" />
                     ) : (
                       initials(p.name_en)
                     )}

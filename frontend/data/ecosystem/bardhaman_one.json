@@ -8,44 +8,200 @@
     "sub_tagline_bn": "আবিষ্কার করুন বাংলার আত্মা — ঐতিহ্য, উৎসব, নাগরিক সেবা ও স্থানীয় ব্যবসা।"
   },
   "safety": {
-    "disclaimer_bn": "জরুরি তথ্য নীতি: এই পাতাটি সম্পূর্ণ বিজ্ঞাপন-মুক্ত এবং জনস্বার্থে বিনামূল্যে প্রদর্শিত। জরুরি অবস্থায় সর্বদা সরকারি হেল্পলাইন (১১২ / ১০০ / ১০৯১) ব্যবহার করুন; এই ওয়েবসাইট সরাসরি পুলিশ বা অ্যাম্বুল্যান্স প্রেরণ করে না।",
+    "disclaimer_bn": "জরুরি তথ্য নীতি: এই পাতাটি সম্পূর্ণ বিজ্ঞাপন-মুক্ত এবং জনস্বার্থে বিনামূল্যে প্রদর্শিত। জরুরি অবস্থায় সর্বদা সরকারি হেল্পলাইন (১১২ / ১০০ / ১০৯১) ব্যবহার করুন; এই ওয়েবসাইট সরাসরি পুলিশ বা অ্যাম্বুলেন্স প্রেরণ করে না।",
     "disclaimer_en": "Public Safety Notice: This portal is strictly ad-free and independent. In emergencies, call official helplines directly (112 / 100 / 1091); this website does not dispatch emergency vehicles or register police FIRs.",
     "helplines": [
-      { "slug": "emergency-112", "title_bn": "জাতীয় জরুরি হেল্পলাইন (সব পরিষেবা)", "title_en": "National Emergency (Police / Fire / Medical)", "number": "112", "category": "emergency", "verified_source": "Govt. of India ERSS" },
-      { "slug": "police-control-bwn", "title_bn": "পূর্ব বর্ধমান জেলা পুলিশ কন্ট্রোল রুম", "title_en": "Purba Bardhaman District Police Control", "number": "0342-2662495", "category": "police", "verified_source": "purbabardhaman.nic.in" },
-      { "slug": "women-1091", "title_bn": "মহিলা সুরক্ষা ও সহায়তা হেল্পলাইন", "title_en": "Women Safety Helpline (Police)", "number": "1091", "category": "women", "verified_source": "WB Police / ERSS" },
-      { "slug": "women-181", "title_bn": "মহিলা হেল্পলাইন (অভয়া / সহায়তা)", "title_en": "Women Distress & One Stop Centre Helpline", "number": "181", "category": "women", "verified_source": "Ministry of WCD" },
-      { "slug": "cyber-1930", "title_bn": "জাতীয় সাইবার ক্রাইম ও অনলাইন প্রতারণা", "title_en": "National Cyber Crime Helpline", "number": "1930", "category": "cyber", "verified_source": "cybercrime.gov.in" },
-      { "slug": "child-1098", "title_bn": "চাইল্ডলাইন (শিশু সুরক্ষা হেল্পলাইন)", "title_en": "CHILDLINE India (Child Protection)", "number": "1098", "category": "child", "verified_source": "Govt. of India" },
-      { "slug": "fire-101", "title_bn": "দমকল পরিষেবা (Fire Service)", "title_en": "Fire & Rescue Services", "number": "101", "category": "fire", "verified_source": "WB Fire & Emergency" },
-      { "slug": "ambulance-108", "title_bn": "জরুরি অ্যাম্বুল্যান্স পরিষেবা", "title_en": "Emergency Ambulance Service", "number": "102", "category": "medical", "verified_source": "WB Health" },
-      { "slug": "dm-bwn", "title_bn": "জেলাশাসকের দপ্তর, পূর্ব বর্ধমান", "title_en": "DM & Collector Office, Purba Bardhaman", "number": "0342-2662428", "category": "civic", "verified_source": "purbabardhaman.nic.in" },
-      { "slug": "legal-aid-15100", "title_bn": "বিনামূল্যে আইনি সহায়তা (NALSA / DLSA)", "title_en": "Free Legal Aid Helpline (NALSA)", "number": "15100", "category": "legal", "verified_source": "nalsa.gov.in" }
+      {
+        "slug": "emergency-112",
+        "title_bn": "জাতীয় জরুরি হেল্পলাইন (সব পরিষেবা)",
+        "title_en": "National Emergency (Police / Fire / Medical)",
+        "number": "112",
+        "category": "emergency",
+        "verified_source": "Govt. of India ERSS"
+      },
+      {
+        "slug": "police-control-bwn",
+        "title_bn": "পূর্ব বর্ধমান জেলা পুলিশ কন্ট্রোল রুম",
+        "title_en": "Purba Bardhaman District Police Control",
+        "number": "0342-2662495",
+        "category": "police",
+        "verified_source": "purbabardhaman.nic.in"
+      },
+      {
+        "slug": "women-1091",
+        "title_bn": "মহিলা সুরক্ষা ও সহায়তা হেল্পলাইন",
+        "title_en": "Women Safety Helpline (Police)",
+        "number": "1091",
+        "category": "women",
+        "verified_source": "WB Police / ERSS"
+      },
+      {
+        "slug": "women-181",
+        "title_bn": "মহিলা হেল্পলাইন (অভয়া / সহায়তা)",
+        "title_en": "Women Distress & One Stop Centre Helpline",
+        "number": "181",
+        "category": "women",
+        "verified_source": "Ministry of WCD"
+      },
+      {
+        "slug": "cyber-1930",
+        "title_bn": "জাতীয় সাইবার ক্রাইম ও অনলাইন প্রতারণা",
+        "title_en": "National Cyber Crime Helpline",
+        "number": "1930",
+        "category": "cyber",
+        "verified_source": "cybercrime.gov.in"
+      },
+      {
+        "slug": "child-1098",
+        "title_bn": "চাইল্ডলাইন (শিশু সুরক্ষা হেল্পলাইন)",
+        "title_en": "CHILDLINE India (Child Protection)",
+        "number": "1098",
+        "category": "child",
+        "verified_source": "Govt. of India"
+      },
+      {
+        "slug": "fire-101",
+        "title_bn": "দমকল পরিষেবা (Fire Service)",
+        "title_en": "Fire & Rescue Services",
+        "number": "101",
+        "category": "fire",
+        "verified_source": "WB Fire & Emergency"
+      },
+      {
+        "slug": "ambulance-108",
+        "title_bn": "জরুরি অ্যাম্বুলেন্স পরিষেবা",
+        "title_en": "Emergency Ambulance Service",
+        "number": "102",
+        "category": "medical",
+        "verified_source": "WB Health"
+      },
+      {
+        "slug": "dm-bwn",
+        "title_bn": "জেলাশাসকের দপ্তর, পূর্ব বর্ধমান",
+        "title_en": "DM & Collector Office, Purba Bardhaman",
+        "number": "0342-2662428",
+        "category": "civic",
+        "verified_source": "purbabardhaman.nic.in"
+      },
+      {
+        "slug": "legal-aid-15100",
+        "title_bn": "বিনামূল্যে আইনি সহায়তা (NALSA / DLSA)",
+        "title_en": "Free Legal Aid Helpline (NALSA)",
+        "number": "15100",
+        "category": "legal",
+        "verified_source": "nalsa.gov.in"
+      }
     ],
     "hospitals": [
-      { "name_bn": "বর্ধমান মেডিক্যাল কলেজ ও হাসপাতাল (BMCH)", "name_en": "Burdwan Medical College & Hospital", "locality_bn": "বাবুরবাগ / শ্যামসায়র পূর্ব, বর্ধমান", "locality_en": "Baburbag, Purba Bardhaman", "type": "Govt. Medical College", "latitude": 23.2504, "longitude": 87.8529, "source_url": "https://purbabardhaman.nic.in/" },
-      { "name_bn": "কালনা মহকুমা হাসপাতাল", "name_en": "Kalna Sub-Divisional Hospital", "locality_bn": "কালনা, পূর্ব বর্ধমান", "locality_en": "Kalna, Purba Bardhaman", "type": "Govt. SDH", "latitude": 23.2185, "longitude": 88.3620, "source_url": "https://purbabardhaman.nic.in/" },
-      { "name_bn": "কাটোয়া মহকুমা হাসপাতাল", "name_en": "Katwa Sub-Divisional Hospital", "locality_bn": "কাটোয়া, পূর্ব বর্ধমান", "locality_en": "Katwa, Purba Bardhaman", "type": "Govt. SDH", "latitude": 23.6435, "longitude": 88.1302, "source_url": "https://purbabardhaman.nic.in/" }
+      {
+        "name_bn": "বর্ধমান মেডিক্যাল কলেজ ও হাসপাতাল (BMCH)",
+        "name_en": "Burdwan Medical College & Hospital",
+        "locality_bn": "বাবুরবাগ / শ্যামসায়র পূর্ব, বর্ধমান",
+        "locality_en": "Baburbag, Purba Bardhaman",
+        "type": "Govt. Medical College",
+        "latitude": 23.2504,
+        "longitude": 87.8529,
+        "source_url": "https://purbabardhaman.nic.in/"
+      },
+      {
+        "name_bn": "কালনা মহকুমা হাসপাতাল",
+        "name_en": "Kalna Sub-Divisional Hospital",
+        "locality_bn": "কালনা, পূর্ব বর্ধমান",
+        "locality_en": "Kalna, Purba Bardhaman",
+        "type": "Govt. SDH",
+        "latitude": 23.2185,
+        "longitude": 88.362,
+        "source_url": "https://purbabardhaman.nic.in/"
+      },
+      {
+        "name_bn": "কাটোয়া মহকুমা হাসপাতাল",
+        "name_en": "Katwa Sub-Divisional Hospital",
+        "locality_bn": "কাটোয়া, পূর্ব বর্ধমান",
+        "locality_en": "Katwa, Purba Bardhaman",
+        "type": "Govt. SDH",
+        "latitude": 23.6435,
+        "longitude": 88.1302,
+        "source_url": "https://purbabardhaman.nic.in/"
+      }
     ],
     "police_stations": [
-      { "name_bn": "বর্ধমান সদর থানা", "name_en": "Burdwan Sadar Police Station", "jurisdiction": "Bardhaman Town", "portal": "https://purbabardhamanpolice.wb.gov.in/" },
-      { "name_bn": "মহিলা থানা, বর্ধমান", "name_en": "Women Police Station, Burdwan", "jurisdiction": "Women Safety Desk", "portal": "https://purbabardhamanpolice.wb.gov.in/" },
-      { "name_bn": "সাইবার ক্রাইম থানা, পূর্ব বর্ধমান", "name_en": "Cyber Crime Police Station, Purba Bardhaman", "jurisdiction": "Online Fraud & Harassment", "portal": "https://cybercrime.gov.in/" },
-      { "name_bn": "ভাতার, আউশগ্রাম, গলসি, খণ্ডঘোষ, রায়না ও জামালপুর থানা", "name_en": "Bhatar, Ausgram, Galsi, Khandaghosh, Raina & Jamalpur PS", "jurisdiction": "Purba Bardhaman District", "portal": "https://purbabardhamanpolice.wb.gov.in/" }
+      {
+        "name_bn": "বর্ধমান সদর থানা",
+        "name_en": "Burdwan Sadar Police Station",
+        "jurisdiction": "Bardhaman Town",
+        "portal": "https://purbabardhamanpolice.wb.gov.in/"
+      },
+      {
+        "name_bn": "মহিলা থানা, বর্ধমান",
+        "name_en": "Women Police Station, Burdwan",
+        "jurisdiction": "Women Safety Desk",
+        "portal": "https://purbabardhamanpolice.wb.gov.in/"
+      },
+      {
+        "name_bn": "সাইবার ক্রাইম থানা, পূর্ব বর্ধমান",
+        "name_en": "Cyber Crime Police Station, Purba Bardhaman",
+        "jurisdiction": "Online Fraud & Harassment",
+        "portal": "https://cybercrime.gov.in/"
+      },
+      {
+        "name_bn": "ভাতার, আউশগ্রাম, গলসি, খণ্ডঘোষ, রায়না ও জামালপুর থানা",
+        "name_en": "Bhatar, Ausgram, Galsi, Khandaghosh, Raina & Jamalpur PS",
+        "jurisdiction": "Purba Bardhaman District",
+        "portal": "https://purbabardhamanpolice.wb.gov.in/"
+      }
     ],
     "nari_suraksha": [
-      { "title_bn": "তাৎক্ষণিক পুলিশ ও মহিলা হেল্প ডেস্ক", "title_en": "Immediate Police & Women Help Desk", "detail_bn": "বিপদের মুহূর্তে ১০৯১, ১৮১ বা ১১২ নম্বরে কল করুন এবং বর্ধমান মহিলা থানায় যোগাযোগ করুন। এই পাতায় উপরে ডানদিকে ‘দ্রুত প্রস্থান (Quick Exit)’ বাটন রয়েছে।", "detail_en": "Dial 1091, 181, or 112 immediately for distress help. Use the Quick Exit button anytime for privacy." },
-      { "title_bn": "সাইবার হয়রানি ও অনলাইন সুরক্ষা", "title_en": "Cyber Harassment & Digital Safety Guidance", "detail_bn": "অনলাইন ব্ল্যাকমেল, ভুয়ো প্রোফাইল বা ডিজিটাল হয়রানির ক্ষেত্রে প্রমাণ (স্ক্রিনশট) রেখে ১৯৩০ নম্বরে বা cybercrime.gov.in পোর্টালে রিপোর্ট করুন।", "detail_en": "Preserve evidence screenshots and report online abuse or impersonation at 1930 or cybercrime.gov.in." },
-      { "title_bn": "জেলা আইনি সহায়তা (DLSA) ও কল্যাণ প্রকল্প", "title_en": "Free Legal Aid (DLSA) & Welfare Schemes", "detail_bn": "পূর্ব বর্ধমান জেলা আদালত প্রাঙ্গণে বিনামূল্যে আইনি সহায়তা (হেল্পলাইন ১৫১০০) এবং সরকারি কন্যাশ্রী ও রূপশ্রী প্রকল্পের তথ্য পাওয়া যায়।", "detail_en": "District Legal Services Authority (Helpline 15100) provides free legal counseling alongside WB welfare portals." }
+      {
+        "title_bn": "তাৎক্ষণিক পুলিশ ও মহিলা হেল্প ডেস্ক",
+        "title_en": "Immediate Police & Women Help Desk",
+        "detail_bn": "বিপদের মুহূর্তে ১০৯১, ১৮১ বা ১১২ নম্বরে কল করুন এবং বর্ধমান মহিলা থানায় যোগাযোগ করুন। এই পাতায় উপরে ডানদিকে ‘দ্রুত প্রস্থান (Quick Exit)’ বাটন রয়েছে।",
+        "detail_en": "Dial 1091, 181, or 112 immediately for distress help. Use the Quick Exit button anytime for privacy."
+      },
+      {
+        "title_bn": "সাইবার হয়রানি ও অনলাইন সুরক্ষা",
+        "title_en": "Cyber Harassment & Digital Safety Guidance",
+        "detail_bn": "অনলাইন ব্ল্যাকমেল, ভুয়ো প্রোফাইল বা ডিজিটাল হয়রানির ক্ষেত্রে প্রমাণ (স্ক্রিনশট) রেখে ১৯৩০ নম্বরে বা cybercrime.gov.in পোর্টালে রিপোর্ট করুন।",
+        "detail_en": "Preserve evidence screenshots and report online abuse or impersonation at 1930 or cybercrime.gov.in."
+      },
+      {
+        "title_bn": "জেলা আইনি সহায়তা (DLSA) ও কল্যাণ প্রকল্প",
+        "title_en": "Free Legal Aid (DLSA) & Welfare Schemes",
+        "detail_bn": "পূর্ব বর্ধমান জেলা আদালত প্রাঙ্গণে বিনামূল্যে আইনি সহায়তা (হেল্পলাইন ১৫১০০) এবং সরকারি কন্যাশ্রী ও রূপশ্রী প্রকল্পের তথ্য পাওয়া যায়।",
+        "detail_en": "District Legal Services Authority (Helpline 15100) provides free legal counseling alongside WB welfare portals."
+      }
     ]
   },
   "business_categories": [
-    { "slug": "all", "bn": "সব বিভাগ", "en": "All Businesses" },
-    { "slug": "sweets", "bn": "ঐতিহ্যবাহী মিষ্টি", "en": "Heritage Sweets" },
-    { "slug": "restaurants", "bn": "রেস্তোরাঁ ও ক্যাফে", "en": "Restaurants & Cafes" },
-    { "slug": "hospitality", "bn": "পর্যটন ও উদ্যান", "en": "Parks & Hospitality" },
-    { "slug": "healthcare", "bn": "স্বাস্থ্য ও হাসপাতাল", "en": "Hospitals & Healthcare" },
-    { "slug": "education", "bn": "শিক্ষাপ্রতিষ্ঠান", "en": "Colleges & Universities" }
+    {
+      "slug": "all",
+      "bn": "সব বিভাগ",
+      "en": "All Businesses"
+    },
+    {
+      "slug": "sweets",
+      "bn": "ঐতিহ্যবাহী মিষ্টি",
+      "en": "Heritage Sweets"
+    },
+    {
+      "slug": "restaurants",
+      "bn": "রেস্তোরাঁ ও ক্যাফে",
+      "en": "Restaurants & Cafes"
+    },
+    {
+      "slug": "hospitality",
+      "bn": "পর্যটন ও উদ্যান",
+      "en": "Parks & Hospitality"
+    },
+    {
+      "slug": "healthcare",
+      "bn": "স্বাস্থ্য ও হাসপাতাল",
+      "en": "Hospitals & Healthcare"
+    },
+    {
+      "slug": "education",
+      "bn": "শিক্ষাপ্রতিষ্ঠান",
+      "en": "Colleges & Universities"
+    }
   ],
   "businesses": [
     {
@@ -59,7 +215,7 @@
       "locality_en": "B.C. Road, Bardhaman",
       "description_bn": "বর্ধমানের জি.আই. (GI) স্বীকৃত খাঁটি সীতাভোগ ও মিহিদানার অন্যতম প্রাচীন ও জনপ্রিয় প্রতিষ্ঠান।",
       "description_en": "Landmark Bardhaman confectionery famed for authentic GI-tagged Sitabhog and Mihidana along B.C. Road.",
-      "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Sitabhog-Mihidana_of_Bardhaman_1.jpg",
+      "image_url": "/images/food/sitabhog-mihidana-1.jpg",
       "image_attribution": "Wikimedia Commons (CC BY-SA 4.0)",
       "latitude": 23.2418,
       "longitude": 87.8648,
@@ -80,7 +236,7 @@
       "locality_en": "Bardhaman Town",
       "description_bn": "১৯০৪ সালে সীতাভোগ ও মিহিদানার স্রষ্টা ভৈরবচন্দ্র নাগের ঐতিহাসিক পরম্পরা বহনকারী মিষ্টান্ন প্রতিষ্ঠান।",
       "description_en": "Preserves the 1904 culinary lineage of Sitabhog & Mihidana creator Bhairab Chandra Nag.",
-      "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Sitabhog-Mihidana_of_Bardhaman_2.jpg",
+      "image_url": "/images/food/sitabhog-mihidana-2.jpg",
       "image_attribution": "Wikimedia Commons (CC BY-SA 4.0)",
       "latitude": 23.2422,
       "longitude": 87.8661,
@@ -214,17 +370,67 @@
     "anti_fraud_bn": "সতর্কীকরণ: চাকরির নামে কোনো ব্যক্তি বা এজেন্সিকে কখনোই টাকা দেবেন না। সমস্ত সরকারি নিয়োগ কেবলমাত্র অফিসিয়াল সরকারি ওয়েবসাইটে (wbpsc.gov.in / purbabardhaman.nic.in) প্রকাশিত হয়।",
     "anti_fraud_en": "Anti-Fraud Warning: Never pay money to individuals or unverified agents for job offers. Official government recruitment notifications appear strictly on purbabardhaman.nic.in, wbpsc.gov.in, or ncs.gov.in.",
     "official_portals": [
-      { "name_bn": "পূর্ব বর্ধমান জেলা সরকারি নিয়োগ পোর্টাল", "name_en": "Purba Bardhaman Official Recruitment Notices", "url": "https://purbabardhaman.nic.in/", "category": "Govt. Recruitment" },
-      { "name_bn": "পশ্চিমবঙ্গ পাবলিক সার্ভিস কমিশন (WBPSC)", "name_en": "West Bengal Public Service Commission", "url": "https://wbpsc.gov.in/", "category": "State Exams" },
-      { "name_bn": "ন্যাশনাল কেরিয়ার সার্ভিস (NCS India)", "name_en": "National Career Service Portal", "url": "https://www.ncs.gov.in/", "category": "Jobs & Internships" },
-      { "name_bn": "স্বামী বিবেকানন্দ মেরিট-কাম-মিনস স্কলারশিপ (SVMCM)", "name_en": "SVMCM West Bengal Scholarships", "url": "https://svmcm.wbhed.gov.in/", "category": "Scholarships" }
+      {
+        "name_bn": "পূর্ব বর্ধমান জেলা সরকারি নিয়োগ পোর্টাল",
+        "name_en": "Purba Bardhaman Official Recruitment Notices",
+        "url": "https://purbabardhaman.nic.in/",
+        "category": "Govt. Recruitment"
+      },
+      {
+        "name_bn": "পশ্চিমবঙ্গ পাবলিক সার্ভিস কমিশন (WBPSC)",
+        "name_en": "West Bengal Public Service Commission",
+        "url": "https://wbpsc.gov.in/",
+        "category": "State Exams"
+      },
+      {
+        "name_bn": "ন্যাশনাল কেরিয়ার সার্ভিস (NCS India)",
+        "name_en": "National Career Service Portal",
+        "url": "https://www.ncs.gov.in/",
+        "category": "Jobs & Internships"
+      },
+      {
+        "name_bn": "স্বামী বিবেকানন্দ মেরিট-কাম-মিনস স্কলারশিপ (SVMCM)",
+        "name_en": "SVMCM West Bengal Scholarships",
+        "url": "https://svmcm.wbhed.gov.in/",
+        "category": "Scholarships"
+      }
     ],
     "institutions": [
-      { "name_bn": "বর্ধমান বিশ্ববিদ্যালয় (University of Burdwan)", "name_en": "University of Burdwan", "type": "Public State University", "est": "1960", "url": "https://buruniv.ac.in/" },
-      { "name_bn": "বর্ধমান রাজ কলেজ (Burdwan Raj College)", "name_en": "Burdwan Raj College", "type": "Govt.-Aided Degree College", "est": "1881", "url": "https://burdwanrajcollege.ac.in/" },
-      { "name_bn": "ইউনিভার্সিটি ইনস্টিটিউট অফ টেকনোলজি (UIT)", "name_en": "University Institute of Technology (UIT), BU", "type": "Engineering & Tech", "est": "2000", "url": "https://uit.buruniv.ac.in/" },
-      { "name_bn": "বর্ধমান মেডিক্যাল কলেজ (BMCH)", "name_en": "Bardhaman Medical College", "type": "Medical Institution", "est": "1969", "url": "https://purbabardhaman.nic.in/" },
-      { "name_bn": "এম.বি.সি. ইনস্টিটিউট অফ ইঞ্জিনিয়ারিং", "name_en": "M.B.C. Institute of Engineering & Technology", "type": "Polytechnic & Engineering", "est": "1893", "url": "https://polytechnic.wbtetsd.gov.in/mbcinstengg" }
+      {
+        "name_bn": "বর্ধমান বিশ্ববিদ্যালয় (University of Burdwan)",
+        "name_en": "University of Burdwan",
+        "type": "Public State University",
+        "est": "1960",
+        "url": "https://buruniv.ac.in/"
+      },
+      {
+        "name_bn": "বর্ধমান রাজ কলেজ (Burdwan Raj College)",
+        "name_en": "Burdwan Raj College",
+        "type": "Govt.-Aided Degree College",
+        "est": "1881",
+        "url": "https://burdwanrajcollege.ac.in/"
+      },
+      {
+        "name_bn": "ইউনিভার্সিটি ইনস্টিটিউট অফ টেকনোলজি (UIT)",
+        "name_en": "University Institute of Technology (UIT), BU",
+        "type": "Engineering & Tech",
+        "est": "2000",
+        "url": "https://uit.buruniv.ac.in/"
+      },
+      {
+        "name_bn": "বর্ধমান মেডিক্যাল কলেজ (BMCH)",
+        "name_en": "Bardhaman Medical College",
+        "type": "Medical Institution",
+        "est": "1969",
+        "url": "https://purbabardhaman.nic.in/"
+      },
+      {
+        "name_bn": "এম.বি.সি. ইনস্টিটিউট অফ ইঞ্জিনিয়ারিং",
+        "name_en": "M.B.C. Institute of Engineering & Technology",
+        "type": "Polytechnic & Engineering",
+        "est": "1893",
+        "url": "https://polytechnic.wbtetsd.gov.in/mbcinstengg"
+      }
     ]
   }
 }
