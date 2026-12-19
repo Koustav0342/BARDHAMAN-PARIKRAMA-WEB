@@ -4,8 +4,8 @@ services:
     runtime: python
     plan: free
     rootDir: backend
-    buildCommand: pip install -r requirements.txt && alembic upgrade head && python -m app.database.seed
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    buildCommand: pip install -r requirements.txt
+    startCommand: bash render_start.sh
     healthCheckPath: /api/v1/health
     envVars:
       - key: DATABASE_URL
@@ -17,7 +17,7 @@ services:
       - key: ADMIN_DEFAULT_USERNAME
         value: admin
       - key: ADMIN_DEFAULT_PASSWORD
-        generateValue: true
+        sync: false
       - key: GOOGLE_MAPS_API_KEY
         value: ""
       - key: GOOGLE_PLACES_API_KEY

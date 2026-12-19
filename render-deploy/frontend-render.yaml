@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: bardhaman-puja-web
+    runtime: node
+    plan: free
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      - key: NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
+        value: ""
+      - key: NODE_ENV
+        value: production

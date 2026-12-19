@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: bardhaman-puja-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: bash render_start.sh
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bardhaman-puja-db
+          property: connectionString
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: ADMIN_DEFAULT_USERNAME
+        value: admin
+      - key: ADMIN_DEFAULT_PASSWORD
+        sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        value: ""
+      - key: GOOGLE_DIRECTIONS_API_KEY
+        value: ""
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: ENVIRONMENT
+        value: production
+
+databases:
+  - name: bardhaman-puja-db
+    plan: free
+    databaseName: bardhaman_puja_2026
+    user: bardhaman_admin

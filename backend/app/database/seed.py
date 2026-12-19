@@ -409,8 +409,8 @@ async def seed_database(db: Session) -> dict:
             )
 
     # 6.5 Also update Tourist Places count check or keep CORS flexible
-    # 7. Default Admin User
-    if not db.scalar(select(AdminUser).where(AdminUser.username == settings.admin_default_username)):
+    # 7. Default Admin User (only create if no admin user exists yet so owner renames stay exclusive)
+    if db.query(AdminUser).count() == 0:
         db.add(
             AdminUser(
                 username=settings.admin_default_username,
