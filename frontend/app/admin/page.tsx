@@ -18,6 +18,7 @@ import {
   Camera,
   Sparkles,
   Edit3,
+  Briefcase,
 } from "lucide-react";
 import { apiFetch, getApiBase } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
@@ -34,7 +35,33 @@ interface VerificationLog {
   created_at: string;
 }
 
-type AdminTab = "pandals" | "places" | "food" | "gallery" | "quotes" | "security";
+interface CrmItem {
+  id: string;
+  status?: string;
+  verification_status?: string;
+  moderation_status?: string;
+  name?: string;
+  business_name?: string;
+  title?: string;
+  submitter_name?: string;
+  category?: string;
+  phone?: string;
+  email?: string;
+  locality?: string;
+  package_id?: string;
+  enquiry_type?: string;
+  message?: string;
+  created_at?: string;
+}
+
+interface CrmOverview {
+  enquiries: CrmItem[];
+  business_submissions: CrmItem[];
+  career_submissions: CrmItem[];
+  community_submissions: CrmItem[];
+}
+
+type AdminTab = "pandals" | "places" | "food" | "gallery" | "crm" | "quotes" | "security";
 
 export default function AdminDashboardPage() {
   const { t } = useAppState();
@@ -52,6 +79,12 @@ export default function AdminDashboardPage() {
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [quotes, setQuotes] = useState<QuoteItem[]>([]);
   const [logs, setLogs] = useState<VerificationLog[]>([]);
+  const [crmOverview, setCrmOverview] = useState<CrmOverview>({
+    enquiries: [],
+    business_submissions: [],
+    career_submissions: [],
+    community_submissions: [],
+  });
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -163,7 +196,7 @@ export default function AdminDashboardPage() {
   };
 
   const loadData = async (tok: string) => {
-    const [p, tp, r, g, q, l] = await Promise.all([
+    const [p, tp, r, g, q, l, crm] = await Promise.all([
       apiFetch<PandalSummary[]>("/api/v1/pandals"),
       apiFetch<TouristPlace[]>("/api/v1/tourist-places"),
       apiFetch<Restaurant[]>("/api/v1/restaurants"),
@@ -172,6 +205,14 @@ export default function AdminDashboardPage() {
       apiFetch<VerificationLog[]>("/api/v1/admin/verification-logs", {
         headers: { Authorization: `Bearer ${tok}` },
       }).catch(() => []),
+      apiFetch<CrmOverview>("/api/v1/admin/crm-overview", {
+        headers: { Authorization: `Bearer ${tok}` },
+      }).catch(() => ({
+        enquiries: [],
+        business_submissions: [],
+        career_submissions: [],
+        community_submissions: [],
+      })),
     ]);
     setPandals(p);
     setPlaces(tp);
@@ -179,6 +220,7 @@ export default function AdminDashboardPage() {
     setGallery(g);
     setQuotes(q);
     setLogs(l);
+    setCrmOverview(crm);
   };
 
   useEffect(() => {
@@ -529,6 +571,20 @@ export default function AdminDashboardPage() {
     await loadData(token);
   };
 
+  const updateCrmStatus = async (endpoint: string, payload: Record<string, string>, message: string) => {
+    try {
+      await apiFetch(endpoint, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      notify(message);
+      await loadData(token);
+    } catch (err) {
+      notifyErr(err instanceof Error ? err.message : "Failed to update CRM status");
+    }
+  };
+
   const filteredPandals = useMemo(() => {
     if (!filterText.trim()) return pandals;
     const ql = filterText.toLowerCase();
@@ -675,6 +731,12 @@ export default function AdminDashboardPage() {
               { id: "places", bn: `মন্দির ও ভ্রমণ (${places.length})`, en: `Temples & Travel (${places.length})`, icon: Landmark },
               { id: "food", bn: `ভোজন ও ক্যাফে (${restaurants.length})`, en: `Food (${restaurants.length})`, icon: Utensils },
               { id: "gallery", bn: `গ্যালারি (${gallery.length})`, en: `Gallery (${gallery.length})`, icon: Camera },
+              {
+                id: "crm",
+                bn: `CRM ও মডারেশন (${crmOverview.enquiries.length + crmOverview.business_submissions.length + crmOverview.career_submissions.length + crmOverview.community_submissions.length})`,
+                en: `Ecosystem CRM (${crmOverview.enquiries.length + crmOverview.business_submissions.length + crmOverview.career_submissions.length + crmOverview.community_submissions.length})`,
+                icon: Briefcase,
+              },
               { id: "quotes", bn: `পঙক্তি ও লগ`, en: `Quotes & Logs`, icon: Edit3 },
               { id: "security", bn: `পাসওয়ার্ড পরিবর্তন`, en: `Account Security`, icon: KeyRound },
             ] as const
@@ -1117,6 +1179,181 @@ export default function AdminDashboardPage() {
                 </button>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* ECOSYSTEM CRM & MODERATION TAB */}
+      {tab === "crm" && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="alpana-card rounded-2xl p-4">
+              <p className="text-[11px] font-bold uppercase text-[#781525]/70">{t("বিজ্ঞাপন ও ব্যবসার অনুসন্ধান", "Ad & Business Enquiries")}</p>
+              <p className="font-editorial text-2xl font-bold text-[#781525]">{crmOverview.enquiries.length}</p>
+            </div>
+            <div className="alpana-card rounded-2xl p-4">
+              <p className="text-[11px] font-bold uppercase text-[#781525]/70">{t("নতুন ব্যবসা আবেদন", "Business Onboarding")}</p>
+              <p className="font-editorial text-2xl font-bold text-[#781525]">{crmOverview.business_submissions.length}</p>
+            </div>
+            <div className="alpana-card rounded-2xl p-4">
+              <p className="text-[11px] font-bold uppercase text-[#781525]/70">{t("চাকরি / ইন্টার্নশিপ", "Career Submissions")}</p>
+              <p className="font-editorial text-2xl font-bold text-[#781525]">{crmOverview.career_submissions.length}</p>
+            </div>
+            <div className="alpana-card rounded-2xl p-4">
+              <p className="text-[11px] font-bold uppercase text-[#781525]/70">{t("কমিউনিটি আর্কাইভ", "Community Archive")}</p>
+              <p className="font-editorial text-2xl font-bold text-[#781525]">{crmOverview.community_submissions.length}</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Enquiries CRM */}
+            <div className="alpana-card rounded-3xl p-5 space-y-3 text-xs">
+              <h3 className="font-editorial text-lg font-bold text-[#781525]">
+                {t("বিজ্ঞাপন ও লিড অনুসন্ধান (Enquiries)", "Advertiser & Lead Enquiries")}
+              </h3>
+              {crmOverview.enquiries.length === 0 ? (
+                <p className="text-[#30201C]/65">{t("এখনও কোনো অনুসন্ধান জমা পড়েনি।", "No enquiries submitted yet.")}</p>
+              ) : (
+                crmOverview.enquiries.map((e) => (
+                  <div key={e.id} className="p-3 rounded-2xl bg-white/80 border border-[#D7A441]/40 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#781525]">{e.name || e.business_name}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#FFF1D9] text-[#781525] font-bold uppercase text-[10px]">
+                        {e.status || "new"}
+                      </span>
+                    </div>
+                    <p className="text-[#30201C]/75">{e.enquiry_type} {e.package_id ? `• ${e.package_id}` : ""} • {e.phone || e.email}</p>
+                    {e.message && <p className="text-[#30201C]/80">{e.message}</p>}
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {(["new", "contacted", "converted", "archived"] as const).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() => updateCrmStatus(`/api/v1/admin/enquiries/${e.id}`, { status: st }, `Enquiry ${e.id} marked ${st}`)}
+                          className="px-2 py-1 rounded-lg border border-[#D7A441]/50 hover:bg-[#781525] hover:text-white text-[10px] font-bold capitalize"
+                        >
+                          {st}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Business Submissions */}
+            <div className="alpana-card rounded-3xl p-5 space-y-3 text-xs">
+              <h3 className="font-editorial text-lg font-bold text-[#781525]">
+                {t("ব্যবসা নিবন্ধন তালিকা (Businesses)", "Business Onboarding Queue")}
+              </h3>
+              {crmOverview.business_submissions.length === 0 ? (
+                <p className="text-[#30201C]/65">{t("কোনো নতুন ব্যবসার আবেদন নেই।", "No business submissions queued.")}</p>
+              ) : (
+                crmOverview.business_submissions.map((b) => (
+                  <div key={b.id} className="p-3 rounded-2xl bg-white/80 border border-[#D7A441]/40 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#781525]">{b.business_name}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#FFF1D9] text-[#781525] font-bold text-[10px]">
+                        {b.verification_status || "pending_review"}
+                      </span>
+                    </div>
+                    <p className="text-[#30201C]/75">{b.category} • {b.locality} • {b.phone}</p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => updateCrmStatus(`/api/v1/admin/businesses/${b.id}`, { verification_status: "verified" }, `Business ${b.business_name} verified`)}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-bold"
+                      >
+                        Verify
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateCrmStatus(`/api/v1/admin/businesses/${b.id}`, { verification_status: "rejected" }, `Business ${b.business_name} rejected`)}
+                        className="px-2.5 py-1 rounded-lg bg-red-700 text-white text-[10px] font-bold"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Career Submissions */}
+            <div className="alpana-card rounded-3xl p-5 space-y-3 text-xs">
+              <h3 className="font-editorial text-lg font-bold text-[#781525]">
+                {t("চাকরি ও ইন্টার্নশিপ অনুমোদন", "Careers Moderation Queue")}
+              </h3>
+              {crmOverview.career_submissions.length === 0 ? (
+                <p className="text-[#30201C]/65">{t("কোনো চাকরি পোস্ট জমা পড়েনি।", "No career postings queued.")}</p>
+              ) : (
+                crmOverview.career_submissions.map((c) => (
+                  <div key={c.id} className="p-3 rounded-2xl bg-white/80 border border-[#D7A441]/40 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#781525]">{c.title}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#FFF1D9] text-[#781525] font-bold text-[10px]">
+                        {c.moderation_status || "pending_review"}
+                      </span>
+                    </div>
+                    <p className="text-[#30201C]/75">{c.category} • {c.locality}</p>
+                    <div className="flex gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => updateCrmStatus(`/api/v1/admin/careers/${c.id}`, { moderation_status: "approved" }, `Career listing approved`)}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-bold"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateCrmStatus(`/api/v1/admin/careers/${c.id}`, { moderation_status: "rejected" }, `Career listing rejected`)}
+                        className="px-2.5 py-1 rounded-lg bg-red-700 text-white text-[10px] font-bold"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Community Archive Submissions */}
+            <div className="alpana-card rounded-3xl p-5 space-y-3 text-xs">
+              <h3 className="font-editorial text-lg font-bold text-[#781525]">
+                {t("উৎসব কমিউনিটি আর্কাইভ মডারেশন", "Community Cultural Archive")}
+              </h3>
+              {crmOverview.community_submissions.length === 0 ? (
+                <p className="text-[#30201C]/65">{t("কোনো কমিউনিটি স্মৃতি জমা নেই।", "No community submissions queued.")}</p>
+              ) : (
+                crmOverview.community_submissions.map((s) => (
+                  <div key={s.id} className="p-3 rounded-2xl bg-white/80 border border-[#D7A441]/40 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#781525]">{s.title || s.submitter_name}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#FFF1D9] text-[#781525] font-bold text-[10px]">
+                        {s.moderation_status || "pending_verification"}
+                      </span>
+                    </div>
+                    <p className="text-[#30201C]/75">{s.submitter_name} • {s.locality}</p>
+                    <div className="flex gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => updateCrmStatus(`/api/v1/admin/community-submissions/${s.id}`, { moderation_status: "approved" }, `Archive item approved`)}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-bold"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateCrmStatus(`/api/v1/admin/community-submissions/${s.id}`, { moderation_status: "rejected" }, `Archive item rejected`)}
+                        className="px-2.5 py-1 rounded-lg bg-red-700 text-white text-[10px] font-bold"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </div>
       )}

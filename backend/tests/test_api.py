@@ -99,6 +99,30 @@ def test_search_and_schedule_and_food():
         assert sub_resp.status_code == 201
         assert sub_resp.json()["status"] == "queued_for_verification"
 
+        eco = client.get("/api/v1/ecosystem").json()
+        assert eco["brand"]["name"] == "BARDHAMAN ONE"
+        assert len(eco["safety"]["helplines"]) >= 8
+        assert len(eco["businesses"]) >= 6
+
+        dest = client.get("/api/v1/tourist-places/curzon-gate-bijoy-toran").json()
+        assert dest["place"]["slug"] == "curzon-gate-bijoy-toran"
+
+        enq = client.post(
+            "/api/v1/enquiries",
+            json={
+                "name": "Local Shop",
+                "contact": "shop@example.com",
+                "enquiry_type": "advertising",
+                "message": "Interested in Featured Listing",
+                "consent_privacy": True,
+            },
+        )
+        assert enq.status_code == 201
+        assert enq.json()["enquiry_id"].startswith("ENQ-")
+
+        srch_all = client.get("/api/v1/search?q=curzon").json()
+        assert len(srch_all["destinations"]) >= 1
+
 
 def test_route_optimize_and_favourites_and_itinerary():
     with TestClient(app) as client:

@@ -19,10 +19,10 @@ export function Footer() {
               <MaaDurgaEmblem className="w-11 h-11" />
               <div>
                 <h3 className="font-editorial text-xl font-bold text-[#E9C878]">
-                  {t("বর্ধমানের পুজো পরিক্রমা ২০২৬", "Bardhaman Durga Puja Parikrama 2026")}
+                  {t("বর্ধমান ওয়ান • পুজো পরিক্রমা ২০২৬", "BARDHAMAN ONE • Parikrama 2026")}
                 </h3>
                 <p className="text-xs text-[#FFF1D9]/80">
-                  {t("আমাদের শহর, আমাদের উৎসব, আমাদের ভালোবাসা।", "Our City, Our Festival, Our Heritage.")}
+                  {t("এক জেলা, এক সংস্কৃতি, এক ডিজিটাল অভিজ্ঞতা।", "A District. A Culture. A World of Experiences.")}
                 </p>
               </div>
             </div>
@@ -50,6 +50,18 @@ export function Footer() {
               </Link>
               <Link href="/map" className="block hover:text-[#E9C878] transition-colors">
                 {t("লাইভ ম্যাপ", "Live Map")}
+              </Link>
+              <Link href="/safety" className="block text-[#FFD700] font-semibold hover:underline transition-colors">
+                {t("নিরাপত্তা ও জরুরি হেল্পলাইন", "Safety & Nari Suraksha")}
+              </Link>
+              <Link href="/business" className="block hover:text-[#E9C878] transition-colors">
+                {t("ব্যবসা ও স্থানীয় পরিষেবা", "Business Directory")}
+              </Link>
+              <Link href="/advertise" className="block hover:text-[#E9C878] transition-colors">
+                {t("বিজ্ঞাপন ও স্পনসরশিপ", "Advertise With Us")}
+              </Link>
+              <Link href="/careers" className="block hover:text-[#E9C878] transition-colors">
+                {t("চাকরি ও ছাত্র কর্নার", "Careers & Student Hub")}
               </Link>
             </div>
             <div className="space-y-2.5">

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, X, MapPin, Utensils, Clock, Trash2 } from "lucide-react";
+import { Search, X, MapPin, Utensils, Clock, Trash2, Landmark, Sparkles, Users, Building2, ShieldAlert } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
 
@@ -20,6 +20,11 @@ interface SearchResult {
   query: string;
   pandals: SearchHit[];
   restaurants: SearchHit[];
+  destinations?: SearchHit[];
+  utsavs?: SearchHit[];
+  people?: SearchHit[];
+  businesses?: SearchHit[];
+  safety?: SearchHit[];
   localities: SearchHit[];
 }
 
@@ -135,7 +140,7 @@ export function SearchModal() {
             <div className="text-xs text-[#30201C]/70">
               <p className="font-semibold text-[#781525] mb-2">{t("দ্রুত অনুসন্ধান", "Popular Searches")}</p>
               <div className="flex flex-wrap gap-2">
-                {["খোসবাগান", "সবুজ সংঘ", "সর্বমঙ্গলা", "আলমগঞ্জ", "কিরণ সংঘ", "সীতাভোগ"].map((chip) => (
+                {["খোসবাগান", "Curzon Gate", "সীতাভোগ", "বর্ধমান উৎসব", "Moumita", "সর্বমঙ্গলা", "Burdwan Police"].map((chip) => (
                   <button
                     key={chip}
                     type="button"
@@ -153,71 +158,61 @@ export function SearchModal() {
 
           {results && !loading && (
             <div className="space-y-4">
-              {results.pandals.length === 0 && results.restaurants.length === 0 && results.localities.length === 0 && (
+              {results.pandals.length === 0 &&
+                results.restaurants.length === 0 &&
+                (results.destinations?.length ?? 0) === 0 &&
+                (results.utsavs?.length ?? 0) === 0 &&
+                (results.people?.length ?? 0) === 0 &&
+                (results.businesses?.length ?? 0) === 0 &&
+                (results.safety?.length ?? 0) === 0 &&
+                results.localities.length === 0 && (
                 <p className="text-sm text-[#30201C]/70 text-center py-6">
                   {t("কোনো ফলাফল পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।", "No matching results found.")}
                 </p>
               )}
 
-              {results.pandals.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#781525] mb-2">
-                    {t("প্যান্ডেল", "Pandals")}
-                  </h4>
-                  <div className="space-y-1.5">
-                    {results.pandals.map((hit) => (
-                      <Link
-                        key={hit.slug}
-                        href={hit.url}
-                        onClick={() => {
-                          recordSearch(query);
-                          setSearchOpen(false);
-                        }}
-                        className="flex items-center justify-between p-2.5 rounded-xl bg-white/80 hover:bg-[#FFF1D9] border border-[#D7A441]/30 transition-colors"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <MapPin className="w-4 h-4 text-[#C8102E]" />
-                          <div>
-                            <p className="text-sm font-semibold text-[#30201C]">{t(hit.title_bn, hit.title_en)}</p>
-                            <p className="text-xs text-[#30201C]/65">{t(hit.subtitle_bn, hit.subtitle_en)}</p>
-                          </div>
-                        </div>
-                        <span className="text-xs text-[#781525] font-medium">{t("দেখুন", "View")} →</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {results.restaurants.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#781525] mb-2">
-                    {t("খাবার ও মিষ্টি", "Food & Sweets")}
-                  </h4>
-                  <div className="space-y-1.5">
-                    {results.restaurants.map((hit) => (
-                      <Link
-                        key={hit.slug}
-                        href={hit.url}
-                        onClick={() => {
-                          recordSearch(query);
-                          setSearchOpen(false);
-                        }}
-                        className="flex items-center justify-between p-2.5 rounded-xl bg-white/80 hover:bg-[#FFF1D9] border border-[#D7A441]/30 transition-colors"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <Utensils className="w-4 h-4 text-[#D7A441]" />
-                          <div>
-                            <p className="text-sm font-semibold text-[#30201C]">{t(hit.title_bn, hit.title_en)}</p>
-                            <p className="text-xs text-[#30201C]/65">{t(hit.subtitle_bn, hit.subtitle_en)}</p>
-                          </div>
-                        </div>
-                        <span className="text-xs text-[#781525] font-medium">{t("দেখুন", "View")} →</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {[
+                { key: "pandals", labelBn: "পুজো প্যান্ডেল", labelEn: "Puja Pandals", items: results.pandals, icon: MapPin, color: "text-[#C8102E]" },
+                { key: "destinations", labelBn: "ঐতিহ্য ও দর্শনীয় স্থান", labelEn: "Heritage & Places", items: results.destinations || [], icon: Landmark, color: "text-[#781525]" },
+                { key: "restaurants", labelBn: "খাবার, ক্যাফে ও মিষ্টি", labelEn: "Food & Sweets", items: results.restaurants, icon: Utensils, color: "text-[#D7A441]" },
+                { key: "utsavs", labelBn: "উৎসব ও মেলা", labelEn: "Festivals & Melas", items: results.utsavs || [], icon: Sparkles, color: "text-[#B81D24]" },
+                { key: "people", labelBn: "জনপ্রতিনিধি ও প্রশাসন", labelEn: "People & Administration", items: results.people || [], icon: Users, color: "text-[#781525]" },
+                { key: "businesses", labelBn: "ব্যবসা ও পরিষেবা", labelEn: "Local Businesses", items: results.businesses || [], icon: Building2, color: "text-[#0F766E]" },
+                { key: "safety", labelBn: "নিরাপত্তা ও জরুরি সহায়তা", labelEn: "Safety & Helplines", items: results.safety || [], icon: ShieldAlert, color: "text-[#C8102E]" },
+              ]
+                .filter((grp) => grp.items.length > 0)
+                .map((grp) => {
+                  const Icon = grp.icon;
+                  return (
+                    <div key={grp.key}>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#781525] mb-2">
+                        {t(grp.labelBn, grp.labelEn)}
+                      </h4>
+                      <div className="space-y-1.5">
+                        {grp.items.map((hit, idx) => (
+                          <Link
+                            key={`${grp.key}-${hit.slug}-${idx}`}
+                            href={hit.url}
+                            onClick={() => {
+                              recordSearch(query);
+                              setSearchOpen(false);
+                            }}
+                            className="flex items-center justify-between p-2.5 rounded-xl bg-white/80 hover:bg-[#FFF1D9] border border-[#D7A441]/30 transition-colors"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <Icon className={`w-4 h-4 shrink-0 ${grp.color}`} />
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-[#30201C] truncate">{t(hit.title_bn, hit.title_en)}</p>
+                                <p className="text-xs text-[#30201C]/65 truncate">{t(hit.subtitle_bn, hit.subtitle_en)}</p>
+                              </div>
+                            </div>
+                            <span className="text-xs text-[#781525] font-medium shrink-0 ml-2">{t("দেখুন", "View")} →</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
             </div>
           )}
         </div>

@@ -58,15 +58,21 @@ function PlaceCard({ pl, t }: { pl: TouristPlace; t: (bn: string, en: string) =>
         </div>
       </div>
 
-      <div className="p-4 pt-0 flex gap-2">
+      <div className="p-4 pt-0 flex flex-wrap gap-2">
+        <Link
+          href={`/tourist-places/${pl.slug}`}
+          className="flex-1 py-2.5 px-3 rounded-xl bg-[#C8102E] hover:bg-[#781525] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+        >
+          <span>{t("বিস্তারিত দেখুন →", "Explore Heritage →")}</span>
+        </Link>
         <a
           href={`https://www.google.com/maps/dir/?api=1&origin=23.2499126,87.8698352&destination=${pl.latitude},${pl.longitude}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-1 py-2.5 px-3 rounded-xl bg-[#781525] hover:bg-[#420A15] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+          className="py-2.5 px-3 rounded-xl bg-[#781525] hover:bg-[#420A15] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
         >
           <Navigation className="w-3.5 h-3.5" />
-          <span>{t("Google Maps দিকনির্দেশ", "Google Maps Directions")}</span>
+          <span>{t("দিকনির্দেশ", "Directions")}</span>
           <ExternalLink className="w-3 h-3" />
         </a>
       </div>

@@ -857,11 +857,95 @@ def global_search(q: str = Query(..., min_length=1), db: Session = Depends(get_d
         for loc in localities
     ]
 
+    # Multi-category Bardhaman One search across destinations, utsav, people, businesses & safety
+    tp_path = DATA_DIR / "tourist_places" / "places.json"
+    tp_items = json.loads(tp_path.read_text(encoding="utf-8")) if tp_path.exists() else []
+    dest_hits = [
+        {
+            "type": "destination",
+            "slug": pl["slug"],
+            "title_bn": pl["name_bn"],
+            "title_en": pl["name_en"],
+            "subtitle_bn": pl["category_bn"],
+            "subtitle_en": pl["category_en"],
+            "url": f"/tourist-places/{pl['slug']}",
+        }
+        for pl in tp_items
+        if ql in f"{pl.get('name_bn','')} {pl.get('name_en','')} {pl.get('locality_bn','')} {pl.get('locality_en','')} {pl.get('category_bn','')}".lower()
+    ][:6]
+
+    ut_path = DATA_DIR / "utsav" / "utsav_melas.json"
+    ut_events = json.loads(ut_path.read_text(encoding="utf-8")).get("events", []) if ut_path.exists() else []
+    utsav_hits = [
+        {
+            "type": "utsav",
+            "slug": ev["slug"],
+            "title_bn": ev["name_bn"],
+            "title_en": ev["name_en"],
+            "subtitle_bn": f"{ev['month_bn']} • {ev['scope_bn']}",
+            "subtitle_en": f"{ev['month_en']} • {ev['scope_en']}",
+            "url": f"/utsav/{ev['slug']}",
+        }
+        for ev in ut_events
+        if ql in f"{ev.get('name_bn','')} {ev.get('name_en','')} {ev.get('venue_bn','')} {ev.get('venue_en','')}".lower()
+    ][:6]
+
+    pp_path = DATA_DIR / "people" / "people_directory.json"
+    pp_items = json.loads(pp_path.read_text(encoding="utf-8")).get("profiles", []) if pp_path.exists() else []
+    people_hits = [
+        {
+            "type": "people",
+            "slug": p["slug"],
+            "title_bn": p["name_bn"],
+            "title_en": p["name_en"],
+            "subtitle_bn": p["designation_bn"],
+            "subtitle_en": p["designation_en"],
+            "url": f"/people/{p['slug']}",
+        }
+        for p in pp_items
+        if ql in f"{p.get('name_bn','')} {p.get('name_en','')} {p.get('designation_bn','')} {p.get('designation_en','')} {p.get('jurisdiction_bn','')}".lower()
+    ][:6]
+
+    eco_path = DATA_DIR / "ecosystem" / "bardhaman_one.json"
+    eco_data = json.loads(eco_path.read_text(encoding="utf-8")) if eco_path.exists() else {}
+    biz_hits = [
+        {
+            "type": "business",
+            "slug": b["slug"],
+            "title_bn": b["name_bn"],
+            "title_en": b["name_en"],
+            "subtitle_bn": f"{b['category_bn']} • {b['locality_bn']}",
+            "subtitle_en": f"{b['category_en']} • {b['locality_en']}",
+            "url": f"/business?q={b['slug']}",
+        }
+        for b in eco_data.get("businesses", [])
+        if ql in f"{b.get('name_bn','')} {b.get('name_en','')} {b.get('category_bn','')} {b.get('locality_bn','')}".lower()
+    ][:6]
+
+    safety_hits = [
+        {
+            "type": "safety",
+            "slug": h["slug"],
+            "title_bn": f"{h['title_bn']} — {h['number']}",
+            "title_en": f"{h['title_en']} — {h['number']}",
+            "subtitle_bn": h.get("verified_source", ""),
+            "subtitle_en": h.get("verified_source", ""),
+            "url": "/safety",
+        }
+        for h in eco_data.get("safety", {}).get("helplines", [])
+        if ql in f"{h.get('title_bn','')} {h.get('title_en','')} {h.get('number','')} {h.get('category','')}".lower()
+    ][:5]
+
     return {
         "query": q,
         "pandals": pandal_hits[:10],
         "restaurants": food_hits[:8],
         "localities": loc_hits[:5],
+        "destinations": dest_hits,
+        "utsavs": utsav_hits,
+        "people": people_hits,
+        "businesses": biz_hits,
+        "safety": safety_hits,
     }
 
 
@@ -1232,4 +1316,201 @@ def get_person_detail(slug: str):
         "featured_detail": featured,
         "disclaimer_bn": data.get("disclaimer_bn"),
         "disclaimer_en": data.get("disclaimer_en"),
+    }
+
+
+def _crm_store(name: str):
+    p = DATA_DIR / "ecosystem" / name
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+@router.get("/tourist-places/{slug}")
+def get_tourist_place_detail(slug: str, db: Session = Depends(get_db)):
+    places = json.loads((DATA_DIR / "tourist_places" / "places.json").read_text(encoding="utf-8"))
+    pl = next((x for x in places if x["slug"] == slug), None)
+    if not pl:
+        raise HTTPException(status_code=404, detail="Destination not found")
+    sources = {s.id: s for s in db.scalars(select(SourceReference)).all()}
+    src = sources.get(pl.get("source_id"))
+    pl_out = {
+        **pl,
+        "source_title": src.title if src else "Purba Bardhaman Heritage Archive",
+        "source_url": src.url if src else "https://purbabardhaman.nic.in/",
+        "road_distance_km": round(
+            haversine_km(STATION_ORIGIN["latitude"], STATION_ORIGIN["longitude"], pl["latitude"], pl["longitude"]) * 1.25,
+            2,
+        ),
+    }
+    nearby_places = sorted(
+        [o for o in places if o["slug"] != slug],
+        key=lambda x: haversine_km(pl["latitude"], pl["longitude"], x["latitude"], x["longitude"]),
+    )[:4]
+    rests = (
+        db.scalars(
+            select(Restaurant).options(
+                joinedload(Restaurant.category),
+                joinedload(Restaurant.locality),
+                joinedload(Restaurant.coordinate),
+                joinedload(Restaurant.images),
+            )
+        )
+        .unique()
+        .all()
+    )
+    nearby_restaurants = [
+        serialize_restaurant(r).model_dump()
+        for r in sorted(
+            rests,
+            key=lambda x: haversine_km(pl["latitude"], pl["longitude"], x.coordinate.latitude, x.coordinate.longitude),
+        )[:4]
+    ]
+    return {"place": pl_out, "nearby_places": nearby_places, "nearby_restaurants": nearby_restaurants}
+
+
+@router.get("/ecosystem")
+def get_bardhaman_one_ecosystem():
+    import os
+
+    eco = json.loads((DATA_DIR / "ecosystem" / "bardhaman_one.json").read_text(encoding="utf-8"))
+    sub_b_path = _crm_store("business_submissions.json")
+    approved_biz = []
+    if sub_b_path.exists():
+        all_b = json.loads(sub_b_path.read_text(encoding="utf-8"))
+        approved_biz = [b for b in all_b if b.get("verification_status") == "verified"]
+
+    sub_j_path = _crm_store("career_submissions.json")
+    approved_jobs = []
+    if sub_j_path.exists():
+        all_j = json.loads(sub_j_path.read_text(encoding="utf-8"))
+        approved_jobs = [j for j in all_j if j.get("moderation_status") == "approved"]
+
+    return {
+        **eco,
+        "businesses": eco.get("businesses", []) + approved_biz,
+        "community_jobs": approved_jobs,
+        "payment_gateway": {
+            "provider": "razorpay",
+            "configured": bool(os.getenv("RAZORPAY_KEY_ID") and os.getenv("RAZORPAY_KEY_SECRET")),
+            "mode": "live_or_test_configured" if os.getenv("RAZORPAY_KEY_ID") else "crm_invoice_request",
+        },
+    }
+
+
+@router.post("/businesses/submit", status_code=201)
+def submit_business_listing(payload: dict):
+    import uuid
+    from datetime import datetime, timezone
+
+    name_en = str(payload.get("name_en") or "").strip()
+    category = str(payload.get("category") or "restaurants").strip()
+    locality_en = str(payload.get("locality_en") or "").strip()
+    contact = str(payload.get("contact") or "").strip()
+    if len(name_en) < 2 or not locality_en or not payload.get("consent_accurate"):
+        raise HTTPException(status_code=400, detail="Business name, locality, and accuracy confirmation are required.")
+
+    p = _crm_store("business_submissions.json")
+    items = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+    slug = f"biz-{uuid.uuid4().hex[:8]}"
+    entry = {
+        "id": slug,
+        "slug": slug,
+        "name_bn": str(payload.get("name_bn") or name_en),
+        "name_en": name_en,
+        "category": category,
+        "category_bn": category,
+        "category_en": category,
+        "locality_bn": str(payload.get("locality_bn") or locality_en),
+        "locality_en": locality_en,
+        "description_bn": str(payload.get("description") or ""),
+        "description_en": str(payload.get("description") or ""),
+        "contact": contact,
+        "website_url": str(payload.get("website_url") or ""),
+        "listing_tier": str(payload.get("listing_tier") or "free"),
+        "verification_status": "pending_verification",
+        "submitted_at": datetime.now(timezone.utc).isoformat(),
+    }
+    items.insert(0, entry)
+    p.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {
+        "id": slug,
+        "verification_status": "pending_verification",
+        "message_bn": "আপনার ব্যবসার আবেদনটি যাচাইকরণের জন্য জমা হয়েছে; অনুমোদনের পর ডিরেক্টরিতে যুক্ত হবে।",
+        "message_en": "Business listing submitted for owner verification before public directory listing.",
+    }
+
+
+@router.post("/enquiries", status_code=201)
+def submit_crm_enquiry(payload: dict):
+    import os
+    import uuid
+    from datetime import datetime, timezone
+
+    name = str(payload.get("name") or "").strip()
+    phone_or_email = str(payload.get("contact") or "").strip()
+    enquiry_type = str(payload.get("enquiry_type") or "business").strip()
+    message = str(payload.get("message") or "").strip()
+    if not name or not phone_or_email or not message or not payload.get("consent_privacy"):
+        raise HTTPException(status_code=400, detail="Name, contact, enquiry details, and privacy consent are required.")
+
+    p = _crm_store("enquiries_crm.json")
+    items = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+    enq_id = f"ENQ-{uuid.uuid4().hex[:6].upper()}"
+    razorpay_ready = bool(os.getenv("RAZORPAY_KEY_ID") and os.getenv("RAZORPAY_KEY_SECRET"))
+    entry = {
+        "id": enq_id,
+        "name": name,
+        "contact": phone_or_email,
+        "business_or_package": str(payload.get("target") or "General"),
+        "enquiry_type": enquiry_type,
+        "budget": str(payload.get("budget") or "Custom Quote"),
+        "message": message,
+        "status": "new",
+        "payment_status": "awaiting_gateway_config" if not razorpay_ready else "pending_checkout",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    items.insert(0, entry)
+    p.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {
+        "enquiry_id": enq_id,
+        "status": "new",
+        "razorpay_configured": razorpay_ready,
+        "message_bn": f"আপনার এনকোয়ারি ({enq_id}) CRM-এ নথিভুক্ত হয়েছে। আমাদের টিম যাচাই করে যোগাযোগ করবে।",
+        "message_en": f"Enquiry {enq_id} logged cleanly in Bardhaman One CRM.",
+    }
+
+
+@router.post("/careers/submit", status_code=201)
+def submit_career_opportunity(payload: dict):
+    import uuid
+    from datetime import datetime, timezone
+
+    title = str(payload.get("title") or "").strip()
+    org = str(payload.get("organization") or "").strip()
+    source_url = str(payload.get("source_url") or "").strip()
+    if len(title) < 3 or not org or not source_url:
+        raise HTTPException(status_code=400, detail="Title, organization, and verifiable source URL are required.")
+
+    p = _crm_store("career_submissions.json")
+    items = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+    jid = f"JOB-{uuid.uuid4().hex[:6].upper()}"
+    items.insert(
+        0,
+        {
+            "id": jid,
+            "title": title,
+            "organization": org,
+            "category": str(payload.get("category") or "Local Opportunity"),
+            "deadline": str(payload.get("deadline") or "See official link"),
+            "source_url": source_url,
+            "moderation_status": "pending_verification",
+            "submitted_at": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+    p.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {
+        "id": jid,
+        "moderation_status": "pending_verification",
+        "message_bn": "সুযোগটি জালিয়াতি-প্রতিরোধ যাচাইয়ের সারিতে জমা হয়েছে।",
+        "message_en": "Submitted for anti-fraud & source verification before listing.",
     }

@@ -10,6 +10,7 @@ import storiesRaw from "@/data/stories/stories.json";
 import placesRaw from "@/data/tourist_places/places.json";
 import utsavRaw from "@/data/utsav/utsav_melas.json";
 import peopleRaw from "@/data/people/people_directory.json";
+import bardhamanOneRaw from "@/data/ecosystem/bardhaman_one.json";
 
 const STATION_ORIGIN = {
   id: "burdwan-station",
@@ -503,6 +504,39 @@ export async function handleServerlessApi(
   }
 
   if (endpoint === "tourist-places") {
+    if (sub) {
+      const pl = placesRaw.find((x) => x.slug === sub);
+      if (!pl) return NextResponse.json({ detail: "Destination not found" }, { status: 404 });
+      const src = SOURCES_MAP.get(pl.source_id);
+      const nearbyPlaces = placesRaw
+        .filter((o) => o.slug !== sub)
+        .sort(
+          (a, b) =>
+            haversineKm(pl.latitude, pl.longitude, a.latitude, a.longitude) -
+            haversineKm(pl.latitude, pl.longitude, b.latitude, b.longitude)
+        )
+        .slice(0, 4);
+      const nearbyRestaurants = serializeRestaurants()
+        .sort(
+          (a, b) =>
+            haversineKm(pl.latitude, pl.longitude, a.latitude, a.longitude) -
+            haversineKm(pl.latitude, pl.longitude, b.latitude, b.longitude)
+        )
+        .slice(0, 4);
+      return NextResponse.json({
+        place: {
+          ...pl,
+          source_title: src?.title ?? "Purba Bardhaman Heritage Archive",
+          source_url: src?.url ?? "https://purbabardhaman.nic.in/",
+          road_distance_km:
+            Math.round(
+              haversineKm(STATION_ORIGIN.latitude, STATION_ORIGIN.longitude, pl.latitude, pl.longitude) * 1.25 * 100
+            ) / 100,
+        },
+        nearby_places: nearbyPlaces,
+        nearby_restaurants: nearbyRestaurants,
+      });
+    }
     return NextResponse.json(
       placesRaw.map((pl) => {
         const src = SOURCES_MAP.get(pl.source_id);
@@ -879,11 +913,81 @@ export async function handleServerlessApi(
       }
     }
 
+    const destHits = placesRaw
+      .filter((pl) => `${pl.name_bn} ${pl.name_en} ${pl.locality_bn} ${pl.category_bn}`.toLowerCase().includes(q))
+      .slice(0, 6)
+      .map((pl) => ({
+        type: "destination",
+        slug: pl.slug,
+        title_bn: pl.name_bn,
+        title_en: pl.name_en,
+        subtitle_bn: pl.category_bn,
+        subtitle_en: pl.category_en,
+        url: `/tourist-places/${pl.slug}`,
+      }));
+
+    const utsavHits = utsavRaw.events
+      .filter((ev) => `${ev.name_bn} ${ev.name_en} ${ev.venue_bn}`.toLowerCase().includes(q))
+      .slice(0, 6)
+      .map((ev) => ({
+        type: "utsav",
+        slug: ev.slug,
+        title_bn: ev.name_bn,
+        title_en: ev.name_en,
+        subtitle_bn: ev.month_bn,
+        subtitle_en: ev.month_en,
+        url: `/utsav/${ev.slug}`,
+      }));
+
+    const peopleHits = peopleRaw.profiles
+      .filter((p) => `${p.name_bn} ${p.name_en} ${p.designation_bn} ${p.jurisdiction_bn}`.toLowerCase().includes(q))
+      .slice(0, 6)
+      .map((p) => ({
+        type: "people",
+        slug: p.slug,
+        title_bn: p.name_bn,
+        title_en: p.name_en,
+        subtitle_bn: p.designation_bn,
+        subtitle_en: p.designation_en,
+        url: `/people/${p.slug}`,
+      }));
+
+    const bizHits = bardhamanOneRaw.businesses
+      .filter((b) => `${b.name_bn} ${b.name_en} ${b.category_bn} ${b.locality_bn}`.toLowerCase().includes(q))
+      .slice(0, 6)
+      .map((b) => ({
+        type: "business",
+        slug: b.slug,
+        title_bn: b.name_bn,
+        title_en: b.name_en,
+        subtitle_bn: `${b.category_bn} • ${b.locality_bn}`,
+        subtitle_en: `${b.category_en} • ${b.locality_en}`,
+        url: `/business?q=${b.slug}`,
+      }));
+
+    const safetyHits = bardhamanOneRaw.safety.helplines
+      .filter((h) => `${h.title_bn} ${h.title_en} ${h.number}`.toLowerCase().includes(q))
+      .slice(0, 5)
+      .map((h) => ({
+        type: "safety",
+        slug: h.slug,
+        title_bn: `${h.title_bn} — ${h.number}`,
+        title_en: `${h.title_en} — ${h.number}`,
+        subtitle_bn: h.verified_source,
+        subtitle_en: h.verified_source,
+        url: "/safety",
+      }));
+
     return NextResponse.json({
       query: q,
       pandals: pandalHits,
       restaurants: foodHits,
       localities: locHits.slice(0, 5),
+      destinations: destHits,
+      utsavs: utsavHits,
+      people: peopleHits,
+      businesses: bizHits,
+      safety: safetyHits,
     });
   }
 
@@ -1085,6 +1189,64 @@ export async function handleServerlessApi(
           "অ্যাডমিন এডিট শুধুমাত্র FastAPI ব্যাকএন্ড (Render / লোকাল সার্ভার) সংযুক্ত থাকলে কাজ করবে। Vercel পরিবেশে INTERNAL_API_URL সেট করুন।",
       },
       { status: 503 }
+    );
+  }
+
+  if (endpoint === "ecosystem") {
+    return NextResponse.json({
+      ...bardhamanOneRaw,
+      community_jobs: [],
+      payment_gateway: { provider: "razorpay", configured: false, mode: "crm_invoice_request" },
+    });
+  }
+
+  if (endpoint === "businesses" && sub === "submit" && method === "POST") {
+    const body = await readJson();
+    if (!body.name_en || !body.locality_en || !body.consent_accurate) {
+      return NextResponse.json({ detail: "Name, locality & accuracy consent required." }, { status: 400 });
+    }
+    return NextResponse.json(
+      {
+        id: "biz-" + Date.now().toString(36),
+        verification_status: "pending_verification",
+        message_bn: "ব্যবসার আবেদন গৃহীত হয়েছে; অ্যাডমিন যাচাইয়ের পর প্রকাশিত হবে।",
+        message_en: "Submitted for verification before public listing.",
+      },
+      { status: 201 }
+    );
+  }
+
+  if (endpoint === "enquiries" && method === "POST") {
+    const body = await readJson();
+    if (!body.name || !body.contact || !body.message || !body.consent_privacy) {
+      return NextResponse.json({ detail: "All enquiry fields & privacy consent required." }, { status: 400 });
+    }
+    const enqId = "ENQ-" + Date.now().toString(36).toUpperCase().slice(-6);
+    return NextResponse.json(
+      {
+        enquiry_id: enqId,
+        status: "new",
+        razorpay_configured: false,
+        message_bn: `আপনার এনকোয়ারি (${enqId}) নথিভুক্ত হয়েছে।`,
+        message_en: `Enquiry ${enqId} received safely.`,
+      },
+      { status: 201 }
+    );
+  }
+
+  if (endpoint === "careers" && sub === "submit" && method === "POST") {
+    const body = await readJson();
+    if (!body.title || !body.organization || !body.source_url) {
+      return NextResponse.json({ detail: "Title, organization & source URL required." }, { status: 400 });
+    }
+    return NextResponse.json(
+      {
+        id: "JOB-" + Date.now().toString(36).toUpperCase().slice(-6),
+        moderation_status: "pending_verification",
+        message_bn: "যাচাইয়ের জন্য গৃহীত হয়েছে।",
+        message_en: "Submitted for anti-fraud review.",
+      },
+      { status: 201 }
     );
   }
 

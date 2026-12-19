@@ -7,7 +7,7 @@ import { useAppState } from "@/lib/i18n";
 import { AlponaMandalaWatermark } from "@/components/Motifs";
 import type { QuoteItem } from "@/types";
 
-type CardTheme = "velvet" | "ivory" | "sindoor";
+type CardTheme = "velvet" | "ivory" | "sindoor" | "heritage_poster" | "i_love_bdn";
 
 const THEMES: Record<
   CardTheme,
@@ -42,6 +42,26 @@ const THEMES: Record<
     title: "#FFF7E8",
     body: "#FFF1D9",
     accent: "#F3D786",
+  },
+  heritage_poster: {
+    name_bn: "কার্জন গেট ঐতিহ্য পোস্টার",
+    name_en: "Heritage Explorer — Curzon Gate",
+    bg1: "#1E1B18",
+    bg2: "#3B1C12",
+    border: "#E9C878",
+    title: "#E9C878",
+    body: "#FFF7E8",
+    accent: "#D7A441",
+  },
+  i_love_bdn: {
+    name_bn: "I ♥ Bardhaman পোস্টার",
+    name_en: "I ♥ Bardhaman",
+    bg1: "#0F3D3E",
+    bg2: "#082024",
+    border: "#F3D786",
+    title: "#FFE082",
+    body: "#F7F3E9",
+    accent: "#FF6B6B",
   },
 };
 
@@ -100,12 +120,34 @@ export default function GreetingCardPage() {
     ctx.fillStyle = th.accent;
     ctx.font = "bold 22px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(lang === "en" ? "SHUBHO SHARADIYA 1433 • 2026" : "শুভ শারদীয়া ১৪৩৩ বঙ্গাব্দ • ২০২৬", W / 2, 130);
+    const crestText =
+      theme === "heritage_poster"
+        ? lang === "en"
+          ? "BARDHAMAN ONE • ROYAL HERITAGE ARCHIVE"
+          : "বর্ধমান ওয়ান • ঐতিহ্যবাহী বিজয় তোরণ"
+        : theme === "i_love_bdn"
+        ? lang === "en"
+          ? "BARDHAMAN ONE • THE DIGITAL SOUL OF BENGAL"
+          : "বর্ধমান ওয়ান • প্রিয় শহর, প্রিয় স্মৃতি"
+        : lang === "en"
+        ? "SHUBHO SHARADIYA 1433 • 2026"
+        : "শুভ শারদীয়া ১৪৩৩ বঙ্গাব্দ • ২০২৬";
+    ctx.fillText(crestText, W / 2, 130);
 
     // Main Headline
     ctx.fillStyle = th.title;
-    ctx.font = "bold 56px serif";
-    ctx.fillText(lang === "en" ? "Shubho Sharadiya!" : "শারদীয়ার প্রীতি ও শুভেচ্ছা", W / 2, 230);
+    ctx.font = "bold 54px serif";
+    const mainHeadline =
+      theme === "heritage_poster"
+        ? lang === "en"
+          ? "Heritage of Bardhaman"
+          : "ঐতিহ্যের বর্ধমান পরিক্রমা"
+        : theme === "i_love_bdn"
+        ? "I ♥ Bardhaman"
+        : lang === "en"
+        ? "Shubho Sharadiya!"
+        : "শারদীয়ার প্রীতি ও শুভেচ্ছা";
+    ctx.fillText(mainHeadline, W / 2, 230);
 
     // Decorative Divider Line
     ctx.strokeStyle = th.accent;

@@ -722,3 +722,58 @@ def admin_update_person_profile(
     )
     db.commit()
     return prof
+
+
+def _read_eco_list(filename: str) -> list:
+    p = DATA_DIR / "ecosystem" / filename
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+
+
+@router.get("/crm-overview")
+def admin_crm_overview(admin: dict = Depends(require_admin)):
+    return {
+        "enquiries": _read_eco_list("enquiries_crm.json"),
+        "business_submissions": _read_eco_list("business_submissions.json"),
+        "career_submissions": _read_eco_list("career_submissions.json"),
+        "community_submissions": json.loads(
+            (DATA_DIR / "utsav" / "community_submissions.json").read_text(encoding="utf-8")
+        )
+        if (DATA_DIR / "utsav" / "community_submissions.json").exists()
+        else [],
+    }
+
+
+@router.patch("/enquiries/{enq_id}")
+def admin_update_enquiry(enq_id: str, payload: dict, admin: dict = Depends(require_admin)):
+    p = DATA_DIR / "ecosystem" / "enquiries_crm.json"
+    items = _read_eco_list("enquiries_crm.json")
+    row = next((x for x in items if x.get("id") == enq_id), None)
+    if not row:
+        raise HTTPException(status_code=404, detail="Enquiry not found")
+    row["status"] = str(payload.get("status") or row["status"])
+    p.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    return row
+
+
+@router.patch("/businesses/{sub_id}")
+def admin_moderate_business(sub_id: str, payload: dict, admin: dict = Depends(require_admin)):
+    p = DATA_DIR / "ecosystem" / "business_submissions.json"
+    items = _read_eco_list("business_submissions.json")
+    row = next((x for x in items if x.get("id") == sub_id), None)
+    if not row:
+        raise HTTPException(status_code=404, detail="Business submission not found")
+    row["verification_status"] = str(payload.get("verification_status") or "verified")
+    p.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    return row
+
+
+@router.patch("/careers/{job_id}")
+def admin_moderate_career(job_id: str, payload: dict, admin: dict = Depends(require_admin)):
+    p = DATA_DIR / "ecosystem" / "career_submissions.json"
+    items = _read_eco_list("career_submissions.json")
+    row = next((x for x in items if x.get("id") == job_id), None)
+    if not row:
+        raise HTTPException(status_code=404, detail="Career submission not found")
+    row["moderation_status"] = str(payload.get("moderation_status") or "approved")
+    p.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    return row

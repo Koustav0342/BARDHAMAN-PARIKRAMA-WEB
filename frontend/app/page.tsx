@@ -15,6 +15,11 @@ import {
   Sparkles,
   Landmark,
   Volume2,
+  Search,
+  ShieldAlert,
+  Building2,
+  Megaphone,
+  GraduationCap,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
@@ -37,7 +42,7 @@ interface StatsResponse {
 }
 
 export default function HomePage() {
-  const { t, visitedPandalIds, favouritePandalIds, setFavDrawerOpen, setCompanionOpen } = useAppState();
+  const { t, visitedPandalIds, favouritePandalIds, setFavDrawerOpen, setCompanionOpen, setSearchOpen } = useAppState();
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [pandals, setPandals] = useState<PandalSummary[]>([]);
   const [circuits, setCircuits] = useState<CuratedRoute[]>([]);
@@ -64,10 +69,9 @@ export default function HomePage() {
       <section className="relative overflow-hidden hero-velvet text-[#FFF7E8] border-b-2 border-[#D7A441]">
         {/* Authentic Curzon Gate / Bardhaman festival backdrop */}
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-luminosity"
+          className="absolute inset-0 bg-cover bg-center opacity-30"
           style={{
-            backgroundImage:
-              "url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Lord_Curzon_Gate_alias_Bijoy_Toran_at_Bardhaman_town_in_Purba_Bardhaman_district_in_West_Bengal_08.jpg/1280px-Lord_Curzon_Gate_alias_Bijoy_Toran_at_Bardhaman_town_in_Purba_Bardhaman_district_in_West_Bengal_08.jpg')",
+            backgroundImage: "url('/images/places/curzon-gate-bijoy-toran.jpg')",
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#24040B]/95 via-[#440814]/82 to-[#24040B]/90" />
@@ -87,25 +91,45 @@ export default function HomePage() {
               <Sparkles className="w-3.5 h-3.5" />
               <span>
                 {t(
-                  "শহরের অলিগলি, আলোর মেলা, ঢাকের তালে মায়ের আগমনী",
-                  "Bardhaman Durga Puja Parikrama • Edition 2026 (1433 BS)"
+                  "বর্ধমান ওয়ান • শহরের অলিগলি, আলোর মেলা, ঢাকের তালে মায়ের আগমনী",
+                  "BARDHAMAN ONE • The Digital Soul of Bengal • Edition 2026"
                 )}
               </span>
             </div>
 
             <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-[#FFF7E8] tracking-tight">
-              {t("এই শরতে, আবিষ্কার করুন", "This Autumn, Discover")}
+              {t("এই শরতে, আবিষ্কার করুন", "The Soul of Bengal,")}
               <span className="block gold-shimmer-text mt-1 pb-1">
-                {t("বর্ধমানের উৎসব।", "Bardhaman's Festival.")}
+                {t("বর্ধমানের উৎসব ও ঐতিহ্য।", "Bardhaman Discovered.")}
               </span>
             </h1>
 
             <p className="text-base sm:text-lg text-[#FFF1D9]/90 leading-relaxed max-w-2xl">
               {t(
-                "৩০টি নির্বাচিত পুজো। অসংখ্য গল্প। এক শহরের অগণিত আবেগ — বর্ধমান স্টেশন থেকে স্মার্ট রুট, লাইভ ম্যাপ, সীতাভোগ-মিহিদানা ও ২৫০০ বছরের ইতিহাস এক ঠিকানায়।",
-                "30 curated Durga Pujas. Countless stories. One city's living emotion — road routes from Burdwan Junction, live GIS map, local food, and 2,500-year heritage."
+                "৩০টি নির্বাচিত দুর্গাপুজো, ঐতিহাসিক কার্জন গেট ও রাজবাড়ি, স্মার্ট রুট, সীতাভোগ-মিহিদানা, সারা বছরের মেলা এবং নাগরিক সহায়তা — সবকিছু এক প্ল্যাটফর্মে।",
+                "From 30 curated Durga Pujas and timeless Curzon Gate heritage to smart road routes, Sitabhog culinary hubs, year-round melas, business directory, and citizen safety."
               )}
             </p>
+
+            {/* Unified Signature Search Bar */}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="w-full max-w-xl flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#FFF7E8]/95 hover:bg-white text-[#2B1B17] border-2 border-[#C9983A] shadow-xl text-left transition-all"
+            >
+              <span className="flex items-center gap-2.5 text-xs sm:text-sm text-[#30201C]/75 truncate">
+                <Search className="w-4 h-4 text-[#C8102E] shrink-0" />
+                <span className="truncate">
+                  {t(
+                    "খুঁজুন: প্যান্ডেল, দর্শনীয় স্থান, সীতাভোগ, উৎসব বা জরুরি হেল্পলাইন...",
+                    "Search pandals, Curzon Gate, Sitabhog, melas, businesses, or helplines..."
+                  )}
+                </span>
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-[#781525] text-[#FFF7E8] text-[11px] font-bold shrink-0">
+                {t("খুঁজুন", "Search")}
+              </span>
+            </button>
 
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
@@ -676,7 +700,7 @@ export default function HomePage() {
                 .map((pl) => (
                   <Link
                     key={pl.slug}
-                    href="/tourist-places"
+                    href={`/tourist-places/${pl.slug}`}
                     className="alpana-card rounded-3xl overflow-hidden group hover:-translate-y-1 transition-all flex flex-col justify-between"
                   >
                     <div>
@@ -729,7 +753,7 @@ export default function HomePage() {
                 .map((pl) => (
                   <Link
                     key={pl.slug}
-                    href="/tourist-places"
+                    href={`/tourist-places/${pl.slug}`}
                     className="alpana-card rounded-3xl overflow-hidden group hover:-translate-y-1 transition-all flex flex-col justify-between"
                   >
                     <div>
@@ -851,6 +875,124 @@ export default function HomePage() {
             {t("জনপ্রতিনিধি ও প্রশাসন ডিরেক্টরি →", "Open People & Admin Directory →")}
           </span>
         </Link>
+      </section>
+
+      {/* BARDHAMAN ONE ECOSYSTEM: SAFETY, BUSINESS, ADVERTISE & CAREERS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#B81D24]">
+              {t("বর্ধমান ওয়ান • নাগরিক ও বাণিজ্যিক ইকোসিস্টেম", "BARDHAMAN ONE • CIVIC & COMMERCE ECOSYSTEM")}
+            </span>
+            <h2 className="font-editorial text-2xl sm:text-4xl font-bold text-[#781525] mt-1">
+              {t("উৎসবের বাইরেও সারা বছরের বর্ধমান", "Beyond the Festival: Year-Round Bardhaman")}
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-[#30201C]/75 max-w-md">
+            {t(
+              "যাচাইকৃত জরুরি সহায়তা ও নারী সুরক্ষা, স্থানীয় ব্যবসা ও বিজ্ঞাপন এবং ছাত্র-যুবকদের চাকরির নির্দেশিকা — স্বচ্ছ ও দায়িত্বশীল ডিজিটাল মাধ্যম।",
+              "Verified ad-free citizen safety, transparent local business discovery, ethical sponsorships, and career portals."
+            )}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <Link
+            href="/safety"
+            className="rounded-3xl p-6 bg-[#220309] text-[#FFF7E8] border-2 border-[#C8102E] hover:-translate-y-1 transition-all flex flex-col justify-between gap-4 shadow-lg"
+          >
+            <div className="space-y-2.5">
+              <div className="w-10 h-10 rounded-xl bg-[#C8102E] text-white flex items-center justify-center">
+                <ShieldAlert className="w-5 h-5" />
+              </div>
+              <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-[#E9C878]">
+                {t("বিজ্ঞাপন-মুক্ত ও জরুরি", "Ad-Free • 24×7 Verified")}
+              </span>
+              <h3 className="font-editorial text-xl font-bold">
+                {t("নিরাপত্তা ও নারী সুরক্ষা", "Safety & Nari Suraksha")}
+              </h3>
+              <p className="text-xs text-[#FFF1D9]/80 leading-relaxed">
+                {t(
+                  "১১২, ১০০, ১০৯১ ও সাইবার ক্রাইম ১৯৩০, সরকারি হাসপাতাল এবং বর্ধমানের থানা ও পিংক হেল্পডেস্ক।",
+                  "One-tap 112, 100, 1091, Cyber 1930, hospitals, and verified Purba Bardhaman police contacts."
+                )}
+              </p>
+            </div>
+            <span className="text-xs font-bold text-[#E9C878]">{t("জরুরি ডিরেক্টরি খুলুন →", "Open Emergency Desk →")}</span>
+          </Link>
+
+          <Link
+            href="/business"
+            className="alpana-card rounded-3xl p-6 hover:-translate-y-1 transition-all flex flex-col justify-between gap-4"
+          >
+            <div className="space-y-2.5">
+              <div className="w-10 h-10 rounded-xl bg-[#781525] text-[#E9C878] flex items-center justify-center">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-[#781525]/70">
+                {t("স্থানীয় বাণিজ্য ডিরেক্টরি", "Verified Local Commerce")}
+              </span>
+              <h3 className="font-editorial text-xl font-bold text-[#781525]">
+                {t("বর্ধমানের ব্যবসা ও পরিষেবা", "Business & Local Markets")}
+              </h3>
+              <p className="text-xs text-[#30201C]/80 leading-relaxed">
+                {t(
+                  "বর্ধমানের ঐতিহ্যবাহী মিষ্টান্ন, ক্যাফে, হোটেল, দোকান ও স্থানীয় উদ্যোগের তালিকা ও সরাসরি অনুসন্ধান।",
+                  "Explore Sitabhog heritage sweet shops, cafes, hotels, markets, and submit your local business."
+                )}
+              </p>
+            </div>
+            <span className="text-xs font-bold text-[#B81D24]">{t("ব্যবসা হাব দেখুন →", "Browse Businesses →")}</span>
+          </Link>
+
+          <Link
+            href="/advertise"
+            className="alpana-card rounded-3xl p-6 hover:-translate-y-1 transition-all flex flex-col justify-between gap-4"
+          >
+            <div className="space-y-2.5">
+              <div className="w-10 h-10 rounded-xl bg-[#B81D24] text-white flex items-center justify-center">
+                <Megaphone className="w-5 h-5" />
+              </div>
+              <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-[#B81D24]">
+                {t("স্বচ্ছ স্পনসরশিপ", "Commercial Partnerships")}
+              </span>
+              <h3 className="font-editorial text-xl font-bold text-[#781525]">
+                {t("বিজ্ঞাপন ও ব্র্যান্ড অংশীদার", "Advertise With Us")}
+              </h3>
+              <p className="text-xs text-[#30201C]/80 leading-relaxed">
+                {t(
+                  "পুজোর দর্শনার্থী ও স্থানীয় নাগরিকদের কাছে পৌঁছাতে স্বচ্ছ 'Sponsored' ট্যাগযুক্ত প্রচার প্যাকেজ ও CRM অনুরোধ।",
+                  "Transparently disclosed sponsored placements & festival partner campaigns routed to Owner CRM."
+                )}
+              </p>
+            </div>
+            <span className="text-xs font-bold text-[#B81D24]">{t("প্যাকেজ ও অনুরোধ দেখুন →", "Partner & Advertise →")}</span>
+          </Link>
+
+          <Link
+            href="/careers"
+            className="alpana-card rounded-3xl p-6 hover:-translate-y-1 transition-all flex flex-col justify-between gap-4"
+          >
+            <div className="space-y-2.5">
+              <div className="w-10 h-10 rounded-xl bg-[#0F766E] text-white flex items-center justify-center">
+                <GraduationCap className="w-5 h-5" />
+              </div>
+              <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-[#0F766E]">
+                {t("শিক্ষা ও কর্মসংস্থান", "Youth & Education Hub")}
+              </span>
+              <h3 className="font-editorial text-xl font-bold text-[#781525]">
+                {t("চাকরি ও ছাত্র কর্নার", "Careers & Student Hub")}
+              </h3>
+              <p className="text-xs text-[#30201C]/80 leading-relaxed">
+                {t(
+                  "অফিশিয়াল সরকারি চাকরির পোর্টাল, বর্ধমান বিশ্ববিদ্যালয় ও প্রধান কলেজ তথ্য ও প্রতারণা-মুক্ত সতর্কীকরণ।",
+                  "Verified government portals, University of Burdwan & local colleges, plus moderated local hiring."
+                )}
+              </p>
+            </div>
+            <span className="text-xs font-bold text-[#0F766E]">{t("পোর্টাল খুলুন →", "Open Careers Hub →")}</span>
+          </Link>
+        </div>
       </section>
 
       {/* QUOTE CAROUSEL */}

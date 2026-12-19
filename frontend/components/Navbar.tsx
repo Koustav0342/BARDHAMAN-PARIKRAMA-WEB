@@ -96,14 +96,14 @@ export function Navbar({ onToggleAudioDrawer }: { onToggleAudioDrawer?: () => vo
                 isHomeHero ? "text-[#FFF7E8]" : "text-[#781525]"
               }`}
             >
-              {t("বর্ধমানের পুজো পরিক্রমা", "Bardhaman Parikrama")}
+              {t("বর্ধমান ওয়ান", "BARDHAMAN ONE")}
             </span>
             <span
               className={`block text-[10px] uppercase tracking-widest font-semibold truncate ${
                 isHomeHero ? "text-[#E9C878]" : "text-[#781525]/70"
               }`}
             >
-              {t("শারদীয়া ২০২৬", "Edition 2026")}
+              {t("পুজো পরিক্রমা ২০২৬", "Puja & City Ecosystem")}
             </span>
           </div>
         </Link>
@@ -260,6 +260,34 @@ export function Navbar({ onToggleAudioDrawer }: { onToggleAudioDrawer?: () => vo
             })}
           </div>
           <div className="flex flex-wrap gap-2 pt-1">
+            <Link
+              href="/safety"
+              onClick={() => setMobileOpen(false)}
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-[#C8102E] text-white"
+            >
+              {t("জরুরি সহায়তা (SOS)", "Safety & SOS")}
+            </Link>
+            <Link
+              href="/business"
+              onClick={() => setMobileOpen(false)}
+              className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#781525] text-[#FFF7E8]"
+            >
+              {t("ব্যবসা হাব", "Business Hub")}
+            </Link>
+            <Link
+              href="/advertise"
+              onClick={() => setMobileOpen(false)}
+              className="px-3 py-2 rounded-xl text-xs font-semibold border border-[#C9983A] text-[#781525]"
+            >
+              {t("বিজ্ঞাপন দিন", "Advertise")}
+            </Link>
+            <Link
+              href="/careers"
+              onClick={() => setMobileOpen(false)}
+              className="px-3 py-2 rounded-xl text-xs font-semibold border border-[#C9983A]/50 bg-[#FFF1D9] text-[#781525]"
+            >
+              {t("চাকরি ও ছাত্র", "Careers")}
+            </Link>
             <button
               type="button"
               onClick={toggleFestivalMode}
