@@ -39,7 +39,7 @@ export function CinematicIntro() {
           role="dialog"
           aria-label="Bardhaman Parikrama Welcome"
         >
-          <AlponaMandalaWatermark className="w-[520px] h-[520px] text-[#E9C878] opacity-15 animate-mandala-slow" />
+          <AlponaMandalaWatermark className="w-[520px] h-[520px] absolute inset-0 m-auto text-[#E9C878] opacity-15 pointer-events-none animate-mandala-slow" />
           <div className="relative z-10 text-center max-w-xl space-y-5">
             <motion.div
               initial={{ scale: 0.85, opacity: 0 }}

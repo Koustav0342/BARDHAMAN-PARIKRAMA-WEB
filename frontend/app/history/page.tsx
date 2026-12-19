@@ -163,8 +163,8 @@ export default function HistoryPage() {
     <div className="space-y-12 pb-12">
       {/* Regal Museum Header + Photo Collage */}
       <section className="hero-velvet text-[#FFF7E8] relative overflow-hidden">
-        <AlponaMandalaWatermark className="w-[460px] h-[460px] -right-24 -top-24 text-[#E9C878] opacity-15" />
-        <AlponaMandalaWatermark className="w-[340px] h-[340px] -left-24 -bottom-24 text-[#E9C878] opacity-10" />
+        <AlponaMandalaWatermark className="w-[460px] h-[460px] absolute -right-24 -top-24 text-[#E9C878] opacity-15 pointer-events-none" />
+        <AlponaMandalaWatermark className="w-[340px] h-[340px] absolute -left-24 -bottom-24 text-[#E9C878] opacity-10 pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <motion.div
@@ -356,15 +356,11 @@ export default function HistoryPage() {
 
           <div className="space-y-8">
             {data.chapters.map((ch, idx) => (
-              <motion.article
+              <article
                 key={ch.id}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.4 }}
                 className="royal-plaque rounded-[28px] overflow-hidden grid grid-cols-1 lg:grid-cols-12 relative"
               >
-                <CornerAlpona className="w-14 h-14 top-2 right-2 text-[#D7A441] opacity-30 pointer-events-none" />
+                <CornerAlpona className="w-14 h-14 absolute top-2 right-2 text-[#D7A441] opacity-30 pointer-events-none" />
                 <div
                   className={`lg:col-span-5 relative min-h-[270px] sm:min-h-[340px] group cursor-pointer ${
                     idx % 2 === 1 ? "lg:order-2" : ""
@@ -381,7 +377,6 @@ export default function HistoryPage() {
                     src={ch.image_url}
                     alt={lang === "bn" ? ch.title_bn : ch.title_en}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#420A15]/90 via-black/15 to-transparent" />
                   <div className="absolute top-4 left-4 flex flex-wrap gap-2">
@@ -436,7 +431,7 @@ export default function HistoryPage() {
                     </a>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
         </section>
@@ -446,7 +441,7 @@ export default function HistoryPage() {
       {showDynasty && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
           <div className="rounded-[32px] bg-gradient-to-br from-[#420A15] via-[#5A0E1C] to-[#781525] text-[#FFF7E8] p-6 sm:p-10 border border-[#D7A441]/50 shadow-xl relative overflow-hidden">
-            <AlponaMandalaWatermark className="w-72 h-72 -right-12 -bottom-12 text-[#E9C878] opacity-15" />
+            <AlponaMandalaWatermark className="w-72 h-72 absolute -right-12 -bottom-12 text-[#E9C878] opacity-15 pointer-events-none" />
             <div className="relative z-10 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div>
