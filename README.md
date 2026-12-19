@@ -1,54 +1,71 @@
-# বর্ধমানের পুজো পরিক্রমা ২০২৬ — Bardhaman Durga Puja Parikrama 2026
+<div align="center">
 
-> **"শহরের অলিগলি, আলোর মেলা, ঢাকের তালে মায়ের আগমনী।"**  
-> A full-stack Bengali-first (with English toggle) digital festival guide, pandal discovery platform, smart road-route planner, GIS map, food & cafe directory, tourist sightseeing guide, 2026 Panjika calendar, and verification-backed admin CMS for **Bardhaman (Burdwan), Purba Bardhaman, West Bengal**.
+# বর্ধমানের পুজো পরিক্রমা ২০২৬
+### *Bardhaman Durga Puja Parikrama 2026*
+
+> **"শহরের অলিগলি, আলোর মেলা, ঢাকের তালে মায়ের আগমনী।"**
+
+[![Live Website](https://img.shields.io/badge/Live_Website-Vercel-C8102E?style=for-the-badge&logo=vercel&logoColor=white)](https://bardhaman-parikrama-web.vercel.app/)
+[![GitHub Repo](https://img.shields.io/badge/GitHub-BARDHAMAN--PARIKRAMA--WEB-781525?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Koustav0342/BARDHAMAN-PARIKRAMA-WEB)
+[![Next.js 15](https://img.shields.io/badge/Frontend-Next.js_15_%7C_React_19-420A15?style=for-the-badge)](https://nextjs.org/)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI_%7C_SQLAlchemy-D7A441?style=for-the-badge)](https://fastapi.tiangolo.com/)
+
+বাংলা ভাষাভিত্তিক (ইংরেজি টগলসহ) একটি আধুনিক, সম্পূর্ণ ফুল-স্ট্যাক **শারদোৎসব ডিজিটাল ম্যাগাজিন, প্যান্ডেল ডিরেক্টরি, স্মার্ট GPS শর্ট-রুট প্ল্যানার, মন্দির-ভ্রমণ গাইড ও প্রাইভেট অ্যাডমিন সি.এম.এস.** — পূর্ব বর্ধমান শহরের দুর্গাপুজো ও ঐতিহ্য ভ্রমণের পূর্ণাঙ্গ ডিজিটাল সঙ্গী।
+
+</div>
 
 ---
 
-## Live Deployment & Links
+## লাইভ ওয়েবসাইট ও প্রোজেক্ট লিংক
 
-- **Live Website (Hosted on Render):** [https://eduvance-web.onrender.com](https://eduvance-web.onrender.com)
-- **Local Web App (Next.js):** `http://localhost:3000`
-- **Local API Server (FastAPI + Swagger Docs):** `http://127.0.0.1:8000` • `http://127.0.0.1:8000/docs`
-
----
-
-## Core Features
-
-| Module | Route | Highlights |
+| প্ল্যাটফর্ম | লিংক | বিবরণ |
 | :--- | :--- | :--- |
-| **Editorial Homepage** | `/` | Luxury Sharodotsav collector-edition parchment & royal velvet theme, rotating Alpona mandala, live DB metrics, interactive **1433 BS Bengali Calendar**, curated circuit modals, unified temples/travel spotlight, Sitabhog/Mihidana showcase, 16-quote Sharadiya carousel, and continuous Dhak audio player. |
-| **Top 30 Bardhaman Pandals** | `/pandals`, `/pandals/[slug]` | 30 distinct Bardhaman-town committees with OpenStreetMap Nominatim locality coordinates, road distances from Burdwan Railway Station (`BWN`), verification badges, and honest fallbacks for unverified 2026 themes/photos. |
-| **Smart GPS Short-Route Studio** | `/routes` | Choose starting point via **GPS**, **Click Anywhere on Map**, or Bardhaman presets; browse **Pujo Pandals** and **Tour Places/Temples** separately sorted by distance; optimize shortest road sequences across 5 modes, insert food breaks, print timelines, or launch multi-stop **Google Maps** navigation. |
-| **Full Bardhaman GIS Map** | `/map` | GPS & map-click origin picker, separated nearby Pandals & Tour Places checklists with one-click shortest-route calculation, complete 30-pandal parikrama overlay, toggleable layers for **24 Food/Cafe/Sweet spots (`🍽`)** and **13 Temples & Travel Places (`🏛`)**, with Google Maps JS & Leaflet OpenStreetMap parity. |
-| **Food, Cafes & Sweets** | `/food` | Verified Bardhaman sweet shops (GI-tagged **Sitabhog & Mihidana** since 1904 — Ganesh, Bhairab, Deshbandhu, Soudamini, Radhaballav), famous cafes (Gol Table, Cafellery, 7th Heaven, Just Baked, Dui Prithibi, Bakechapters), biryani, and street food with one-click `"Add Food Stop"` route integration. |
-| **Temples, Thakur Baris & Travel** | `/tourist-places` | Unified directory with filter tabs grouping **7 Historic Temples & Thakur Baris** (Sarbamangala Mata Bari, 108 Shiva Temples, Rajbari Lakshminarayan Jiu, Radhaballav & Shyam Sundar, Kankaleshwari, Kamalakanta Kalibari, Bardhamaneshwar) and **6 Sightseeing Places** (Curzon Gate, Krishnasayar Eco Park, Ramnabagan, Golapbag, Science Centre, Sher Afghan Tomb). |
-| **2026 Puja Schedule** | `/schedule` | Verified Bisuddha Siddhanta Panjika 2026 (1433 BS) dates & tithi timings from Mahalaya (Oct 10) through Vijaya Dashami (Oct 21), including Sandhi Puja (`10:28 AM – 11:16 AM IST`). |
-| **Gallery & Cultural Stories** | `/gallery`, `/stories` | CC-licensed Wikimedia Commons photography with attribution & lightbox, plus cited essays on Bardhaman's royal and barowari Puja heritage. |
-| **Travel Guide & Search** | `/travel-guide`, Global Search | Burdwan Junction arrival/toto/walking guidance and instant Bengali + English autocomplete search across pandals, localities, themes, and food. |
-| **Continuous Dhak Audio Player** | Floating (`শুনুন পুজোর সুর`) | Persistent loop playback across navigation with Wikimedia Commons CC-licensed Dhak/Shankha recordings and multi-layered Web Audio API Dhak+Kansor synthesis fallback. |
-| **Admin Verification CMS** | `/admin` | Protected by PBKDF2-SHA256 + HMAC-signed sessions; full CRUD for pandals, restaurants, quotes, verification statuses (`verified`, `partially_verified`, `unverified`, `archived`), audit logs, and direct image uploads. |
+| **লাইভ ওয়েবসাইট (Vercel)** | **[https://bardhaman-parikrama-web.vercel.app/](https://bardhaman-parikrama-web.vercel.app/)** | প্রোডাকশন ফ্রন্টএন্ড (গ্লোবাল CDN) |
+| **GitHub রিপোজিটরি** | **[https://github.com/Koustav0342/BARDHAMAN-PARIKRAMA-WEB](https://github.com/Koustav0342/BARDHAMAN-PARIKRAMA-WEB)** | সম্পূর্ণ সোর্স কোড ও ব্লুপ্রিন্ট |
+| **লোকাল ফ্রন্টএন্ড** | `http://localhost:3000` | Next.js ডেভ/প্রোডাকশন সার্ভার |
+| **লোকাল ব্যাকএন্ড ও API ডকস** | `http://127.0.0.1:8000` • `http://127.0.0.1:8000/docs` | FastAPI + Swagger UI |
 
 ---
 
-## Architecture & Tech Stack
+## মূল বৈশিষ্ট্যসমূহ (Core Features)
 
-```
+| মডিউল | রুট | বিশেষত্ব |
+| :--- | :--- | :--- |
+| **কালেক্টর-এডিশন হোমপেজ** | `/` | রয়্যাল বারগান্ডি ও স্বর্ণালপনা থিম, লাইভ **১৪৩৩ বঙ্গাব্দের বাংলা ক্যালেন্ডার**, **মহাষষ্ঠী কাউন্টডাউন**, সাজানো পরিক্রমা সার্কিট, ১৬টি শারদ পঙক্তি ক্যারোসেল ও নিরবচ্ছিন্ন ঢাক-আগমনী অডিও। |
+| **সেরা ৩০টি দুর্গাপুজো ও ভিজিট ট্র্যাকার** | `/pandals`, `/pandals/[slug]` | বর্ধমান শহরের ৩০টি পুজো কমিটির যাচাইকৃত ঠিকানা, বর্ধমান স্টেশন থেকে সড়ক দূরত্ব, ২০২৬ থিম-যাচাই অবস্থা এবং **"দেখা হয়েছে ✓"** প্রগ্রেস ট্র্যাকার। |
+| **স্মার্ট GPS ও ম্যাপ শর্ট-রুট স্টুডিও** | `/routes` | বর্তমান **GPS লোকেশন**, **ম্যাপে ক্লিক**, বা স্টেশন/কার্জন গেট/খোসবাগান থেকে শুরু করে **পুজো প্যান্ডেল** ও **মন্দির-ভ্রমণ স্থান আলাদাভাবে** বাছাই করে সবচেয়ে কম সময়ের রুট ও Google Maps নেভিগেশন। |
+| **সম্পূর্ণ বর্ধমান লাইভ GIS ম্যাপ** | `/map` | ৩০টি প্যান্ডেল, ২৪টি খাবার/ক্যাফে (`🍽`) এবং ১৩টি মন্দির ও দর্শনীয় স্থান (`🏛`) একই মানচিত্রে — OpenStreetMap + OSRM সড়ক নেটওয়ার্ক এবং Google Maps JS API সাপোর্টসহ। |
+| **মন্দির, ঠাকুরবাড়ি ও ভ্রমণের স্থান** | `/tourist-places` | আলাদা ট্যাবে **৭টি ঐতিহাসিক মন্দির ও ঠাকুরবাড়ি** (সর্বমঙ্গলা, ১০৮ শিব মন্দির, রাজবাড়ি, কঙ্কালেশ্বরী, কমলাকান্ত কালীবাড়ি, বর্ধমানেশ্বর, রাধাবল্লভ) ও **৬টি দর্শনীয় স্থান** (কার্জন গেট, কৃষ্ণসায়র, রমনা বাগান, সায়েন্স সেন্টার, সদরঘাট, শের আফগান সমাধি)। |
+| **ভোজন, ক্যাফে ও সীতাভোগ-মিহিদানা** | `/food` | ১৯০৪ সালের জি.আই. ট্যাগপ্রাপ্ত সীতাভোগ-মিহিদানার ঐতিহাসিক মিষ্টির দোকান (গণেশ, ভৈরব, দেশবন্ধু, সৌদামিনী), জনপ্রিয় ক্যাফে, বিরিয়ানি ও স্ট্রিট ফুড — এক ক্লিকে রুটে যোগ করার সুবিধা। |
+| **পুজোর সময়সূচি ও পঞ্জিকা ২০২৬** | `/schedule` | বিশুদ্ধ সিদ্ধান্ত পঞ্জিকা অনুযায়ী ১৪৩৩ বঙ্গাব্দের মহালয়া (১০ অক্টোবর) থেকে বিজয়া দশমী (২১ অক্টোবর ২০২৬)-এর তিথি, সন্ধিপুজো ও আরতির সময়সূচি। |
+| **ডিজিটাল শুভেচ্ছা কার্ড স্টুডিও** | `/greeting-card` | নিজের ও প্রাপকের নাম এবং ১৬টি বাংলা পঙক্তি দিয়ে কাস্টম **PNG শারদীয়া শুভেচ্ছা কার্ড** তৈরি ও ডাউনলোডের সুবিধা। |
+| **পুজোর গ্যালারি ও বর্ধমানের গল্প** | `/gallery`, `/stories` | ক্রিয়েটিভ কমন্স (Wikimedia Commons) ছবি ও বর্ধমানের রাজবাড়ি-বারোয়ারি পুজোর প্রামাণ্য ইতিহাস। |
+| **স্টেশন গাইড ও হেল্পলাইন** | `/travel-guide` | বর্ধমান জংশন (BWN) থেকে যাতায়াত নির্দেশিকা, সরকারি জরুরি হেল্পলাইন (`112`, `100`, `108`, `139`) ও সেভযোগ্য প্যাকিং চেকলিস্ট। |
+| **প্রাইভেট ওনার সি.এম.এস. স্টুডিও** | `/admin` | PBKDF2-SHA256 + HMAC সেশন সুরক্ষিত অ্যাডমিন প্যানেল — ইউজারনেম ও পাসওয়ার্ড দিয়ে লগইন করে প্যান্ডেল, থিম, ছবি আপলোড, মন্দির, ক্যাফে, গ্যালারি, পঙক্তি ও নিজের পাসওয়ার্ড আপডেট। |
+
+---
+
+## প্রোজেক্ট কাঠামো (Architecture)
+
+```text
 bardhaman-durga-puja-parikrama/
-├── frontend/          # Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion, Leaflet
-├── backend/           # FastAPI (Python 3.14), SQLAlchemy 2.x, Alembic Migrations (23 tables), Pydantic v2
-├── data/              # Researched JSON datasets (pandals, restaurants, routes, schedules, tourist_places, stories, sources)
-├── docs/              # API reference (docs/API.md) & Deployment guide (docs/DEPLOYMENT.md)
-├── scripts/           # Local Windows launcher (scripts/start_local.ps1)
-├── render.yaml        # Render Free Tier Blueprint (API + Web + PostgreSQL)
-└── .env.example       # Environment variable template
+├── frontend/                   # Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Leaflet
+│   ├── app/api/[...path]/      # Render/Vercel প্রোডাকশনের জন্য রানটাইম ব্যাকএন্ড প্রক্সি
+│   └── public/images/places/   # যাচাইকৃত Wikimedia Commons স্থানীয় ছবি
+├── backend/                    # FastAPI (Python 3.12+), SQLAlchemy 2.x (২৩টি টেবিল), Alembic, Pytest
+│   ├── render_start.sh         # অটো মাইগ্রেশন, সিড ও Uvicorn স্টার্ট স্ক্রিপ্ট
+│   └── tests/                  # API ও অথেনটিকেশন অটোমেটেড টেস্ট স্যুট
+├── data/                       # প্যান্ডেল, রেস্তোরাঁ, রুট সার্কিট, সময়সূচি, মন্দির ও গল্পের JSON ডেটা
+├── render-deploy/              # Render-এর জন্য আলাদা Backend / Frontend ব্লুপ্রিন্ট ও ম্যানুয়াল গাইড
+├── render.yaml                 # Render ওয়ান-ক্লিক ব্লুপ্রিন্ট
+└── README.md
 ```
 
 ---
 
-## Local Development Setup
+## লোকাল সেটআপ নির্দেশিকা
 
-### 1. Backend (FastAPI + SQLite / PostgreSQL)
+### ১. ব্যাকএন্ড (`FastAPI`)
 ```bash
 cd backend
 python -m venv .venv
@@ -59,50 +76,34 @@ alembic upgrade head
 python -m app.database.seed
 uvicorn app.main:app --reload --port 8000
 ```
-Run backend tests:
+টেস্ট চালানোর জন্য:
 ```bash
 pytest -v
 ```
 
-### 2. Frontend (Next.js)
+### ২. ফ্রন্টএন্ড (`Next.js`)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:3000`.
-
-> **Quick Start (Windows):** Run `scripts\start_local.ps1` after setup to launch both `http://127.0.0.1:8000` and `http://localhost:3000`.
+ব্রাউজারে খুলুন: `http://localhost:3000` (উইন্ডোজে এক ক্লিকে চালাতে `scripts\start_local.ps1` ব্যবহার করুন)।
 
 ---
 
-## Environment Configuration (`.env.example`)
+## ক্লাউড হোস্টিং (Vercel + Render / Koyeb)
 
-- `DATABASE_URL` — Defaults locally to SQLite; automatically receives Render PostgreSQL connection string in production.
-- `AUTH_SECRET`, `ADMIN_DEFAULT_USERNAME`, `ADMIN_DEFAULT_PASSWORD` — Admin authentication settings.
-- `GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `GOOGLE_DIRECTIONS_API_KEY`, `GOOGLE_PLACES_API_KEY` — Optional Google Maps Platform keys. When omitted, the app transparently runs interactive OpenStreetMap + Leaflet GIS and OSRM road routing.
-
----
-
-## Render Deployment (`render.yaml`) & Git Upload
-
-1. Initialize or link your GitHub repository and push the `main` branch:
-   ```bash
-   git remote add origin https://github.com/<your-username>/<your-repo>.git
-   git push -u origin main
-   ```
-2. In the [Render Dashboard](https://dashboard.render.com/), click **New → Blueprint** and select your GitHub repository.
-3. Render automatically creates and connects:
-   - `bardhaman-puja-db` (PostgreSQL Free Tier)
-   - `bardhaman-puja-api` (FastAPI Python service — runs `pip install -r requirements.txt && alembic upgrade head && python -m app.database.seed`)
-   - `bardhaman-puja-web` (Next.js frontend — `NEXT_PUBLIC_API_URL` is auto-wired to `bardhaman-puja-api`)
-4. *(Optional)* In Render Environment Variables, add `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (on `bardhaman-puja-web`) and `GOOGLE_MAPS_API_KEY` / `GOOGLE_DIRECTIONS_API_KEY` (on `bardhaman-puja-api`) to switch on Google Maps JS API & Directions API.
-5. Sign in at `/admin` and open **Account Security** to set your personal owner username & password.
+1. **ফ্রন্টএন্ড (Vercel):** [https://bardhaman-parikrama-web.vercel.app/](https://bardhaman-parikrama-web.vercel.app/)
+   - `Root Directory` = `frontend` সেট করে ডিপ্লয় করা হয়েছে।
+   - Vercel Project Settings → Environment Variables-এ `INTERNAL_API_URL` হিসেবে আপনার লাইভ ব্যাকএন্ড URL (`https://bardhaman-puja-api.onrender.com` বা Koyeb URL) যোগ করে **Redeploy** করুন।
+2. **ব্যাকএন্ড (Render বা Koyeb):**
+   - `Root Directory` = `backend`, Build Command = `pip install -r requirements.txt`, Start Command = `bash render_start.sh`।
+   - সম্পূর্ণ ধাপ জানতে দেখুন [RENDER_MANUAL_SETUP.md](render-deploy/RENDER_MANUAL_SETUP.md) এবং [render.yaml](render.yaml)।
 
 ---
 
-## License & Attribution
+## লাইসেন্স ও কৃতজ্ঞতা স্বীকার
 
-- Source code licensed under the [MIT License](LICENSE).
-- Geographic data & road routing powered by OpenStreetMap / Nominatim / OSRM and Google Maps Platform.
-- Cultural media & audio sourced from Wikimedia Commons under Creative Commons (`CC BY` / `CC BY-SA`) licenses with full attribution.
+- সোর্স কোড [MIT License](LICENSE)-এর অধীনে উন্মুক্ত।
+- মানচিত্র ও সড়ক দূরত্ব: **OpenStreetMap / Nominatim / OSRM** এবং **Google Maps Platform**।
+- ঐতিহ্যবাহী ছবি ও মাধ্যম: **Wikimedia Commons** (Creative Commons `CC BY` / `CC BY-SA` / Public Domain লাইসেন্স ও আলোকচিত্রীর সম্পূর্ণ স্বীকৃতিসহ)।
