@@ -747,6 +747,11 @@ def list_stories(db: Session = Depends(get_db)):
     return stories
 
 
+@router.get("/history")
+def get_bardhaman_history():
+    return json.loads((DATA_DIR / "stories" / "bardhaman_history_a2z.json").read_text(encoding="utf-8"))
+
+
 @router.get("/tourist-places")
 async def list_tourist_places(db: Session = Depends(get_db)):
     places = json.loads((DATA_DIR / "tourist_places" / "places.json").read_text(encoding="utf-8"))

@@ -25,6 +25,7 @@ const NAV_ITEMS = [
   { href: "/schedule", bn: "সময়সূচি", en: "Schedule" },
   { href: "/gallery", bn: "গ্যালারি", en: "Gallery" },
   { href: "/stories", bn: "গল্প", en: "Stories" },
+  { href: "/history", bn: "ইতিহাস", en: "History" },
 ];
 
 export function Navbar({ onToggleAudioDrawer }: { onToggleAudioDrawer?: () => void }) {

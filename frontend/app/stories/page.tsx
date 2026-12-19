@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { BookOpen, ExternalLink } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
@@ -85,6 +86,23 @@ export default function StoriesPage() {
             </article>
           );
         })}
+      </div>
+
+      <div className="royal-plaque rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-gradient-to-r from-[#420A15] to-[#781525] text-[#FFF7E8]">
+        <div className="space-y-1">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#E9C878]">
+            {t("বর্ধমান আর্কাইভ • A–Z", "Collector's Chronicle • A–Z")}
+          </p>
+          <h3 className="font-editorial text-xl sm:text-2xl font-bold">
+            {t("বর্ধমানের ২৫০০ বছরের সম্পূর্ণ A–Z ইতিহাস পড়ুন", "Explore 2,500+ Years of Bardhaman History (A–Z)")}
+          </h3>
+        </div>
+        <Link
+          href="/history"
+          className="shrink-0 px-5 py-2.5 rounded-xl bg-[#D7A441] text-[#420A15] text-sm font-bold hover:bg-[#E9C878] transition-colors"
+        >
+          {t("সম্পূর্ণ ইতিহাস খুলুন →", "Open A–Z History →")}
+        </Link>
       </div>
 
       <AlpanaDivider />

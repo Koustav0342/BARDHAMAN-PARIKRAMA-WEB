@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/schedule",
     "/gallery",
     "/stories",
+    "/history",
     "/greeting-card",
     "/travel-guide",
   ];

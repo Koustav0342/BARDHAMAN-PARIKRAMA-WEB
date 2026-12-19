@@ -154,6 +154,13 @@ export default function HomePage() {
                 <Sparkles className="w-3.5 h-3.5 text-[#E9C878]" />
                 <span>{t("শারদীয়া শুভেচ্ছা কার্ড বানান", "Create Puja E-Card")}</span>
               </Link>
+              <Link
+                href="/history"
+                className="px-3 py-1.5 rounded-full bg-[#D7A441]/25 hover:bg-[#D7A441]/40 border border-[#E9C878]/60 inline-flex items-center gap-1.5 transition-colors font-semibold"
+              >
+                <Landmark className="w-3.5 h-3.5 text-[#E9C878]" />
+                <span>{t("বর্ধমানের ২৫০০ বছরের A–Z ইতিহাস", "Bardhaman A–Z History")}</span>
+              </Link>
             </div>
           </motion.div>
 
@@ -287,6 +294,12 @@ export default function HomePage() {
               )}
             </p>
             <div className="pt-2 flex flex-wrap gap-3">
+              <Link
+                href="/history"
+                className="px-5 py-2.5 rounded-xl bg-[#C8102E] text-[#FFF7E8] text-sm font-semibold hover:bg-[#9B0B22] transition-colors"
+              >
+                {t("বর্ধমানের ২৫০০ বছরের A–Z ইতিহাস পড়ুন →", "Read Bardhaman A–Z History →")}
+              </Link>
               <Link
                 href="/stories"
                 className="px-5 py-2.5 rounded-xl bg-[#781525] text-[#FFF7E8] text-sm font-semibold hover:bg-[#420A15] transition-colors"
