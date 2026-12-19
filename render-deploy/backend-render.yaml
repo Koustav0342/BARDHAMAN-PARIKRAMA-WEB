@@ -9,9 +9,7 @@ services:
     healthCheckPath: /api/v1/health
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: bardhaman-puja-db
-          property: connectionString
+        value: sqlite:///./bardhaman_puja_2026.db
       - key: AUTH_SECRET
         generateValue: true
       - key: ADMIN_DEFAULT_USERNAME
@@ -26,9 +24,3 @@ services:
         value: "*"
       - key: ENVIRONMENT
         value: production
-
-databases:
-  - name: bardhaman-puja-db
-    plan: free
-    databaseName: bardhaman_puja_2026
-    user: bardhaman_admin
