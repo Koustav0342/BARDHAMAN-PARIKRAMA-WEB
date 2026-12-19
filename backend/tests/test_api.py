@@ -75,6 +75,30 @@ def test_search_and_schedule_and_food():
         comp = client.post("/api/v1/companion", json={"query": "স্টেশনের কাছের প্যান্ডেল", "lang": "bn"}).json()
         assert "reply_bn" in comp and len(comp["suggestions"]) >= 3
 
+        utsav = client.get("/api/v1/utsav").json()
+        assert len(utsav["events"]) >= 17
+        assert len(utsav["folk_culture"]) == 6
+        utsav_detail = client.get("/api/v1/utsav/burdwan-utsav-parbirhata").json()
+        assert utsav_detail["event"]["slug"] == "burdwan-utsav-parbirhata"
+
+        people = client.get("/api/v1/people").json()
+        assert people["featured_mla_development"]["slug"] == "moumita-biswas-misra"
+        assert len(people["profiles"]) >= 45
+        bhatar = client.get("/api/v1/people/soumen-karfa").json()
+        assert bhatar["profile"]["name_en"] == "Soumen Karfa"
+
+        sub_resp = client.post(
+            "/api/v1/community-archive",
+            json={
+                "title": "Puraton Mela Memory",
+                "story": "Memories of winter fair in Burdwan town.",
+                "contributor_name": "Test Resident",
+                "consent_copyright": True,
+            },
+        )
+        assert sub_resp.status_code == 201
+        assert sub_resp.json()["status"] == "queued_for_verification"
+
 
 def test_route_optimize_and_favourites_and_itinerary():
     with TestClient(app) as client:

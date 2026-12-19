@@ -8,6 +8,8 @@ import sourcesRaw from "@/data/sources/sources.json";
 import historyRaw from "@/data/stories/bardhaman_history_a2z.json";
 import storiesRaw from "@/data/stories/stories.json";
 import placesRaw from "@/data/tourist_places/places.json";
+import utsavRaw from "@/data/utsav/utsav_melas.json";
+import peopleRaw from "@/data/people/people_directory.json";
 
 const STATION_ORIGIN = {
   id: "burdwan-station",
@@ -898,6 +900,79 @@ export async function handleServerlessApi(
       message_en: "GOOGLE_PLACES_API_KEY is not configured on the server.",
       results: [],
     });
+  }
+
+  if (endpoint === "utsav") {
+    const eventsWithDist = utsavRaw.events.map((ev) => ({
+      ...ev,
+      distance_from_station_km:
+        Math.round(
+          haversineKm(STATION_ORIGIN.latitude, STATION_ORIGIN.longitude, ev.latitude, ev.longitude) * 1.25 * 100
+        ) / 100,
+    }));
+    if (sub) {
+      const ev = eventsWithDist.find((x) => x.slug === sub);
+      if (!ev) return NextResponse.json({ detail: "Utsav or Mela not found" }, { status: 404 });
+      const nearbyFoods = serializeRestaurants()
+        .sort(
+          (a, b) =>
+            haversineKm(ev.latitude, ev.longitude, a.latitude, a.longitude) -
+            haversineKm(ev.latitude, ev.longitude, b.latitude, b.longitude)
+        )
+        .slice(0, 4);
+      return NextResponse.json({ event: ev, nearby_restaurants: nearbyFoods });
+    }
+    return NextResponse.json({ ...utsavRaw, events: eventsWithDist, community_approved: [] });
+  }
+
+  if (endpoint === "community-archive") {
+    if (method === "GET") return NextResponse.json([]);
+    if (method === "POST") {
+      const body = await readJson();
+      if (!body.consent_copyright) {
+        return NextResponse.json({ detail: "Copyright consent required." }, { status: 400 });
+      }
+      return NextResponse.json(
+        {
+          status: "queued_for_verification",
+          id: "vercel-" + Date.now().toString(36),
+          message_bn:
+            "আপনার স্মৃতি/তথ্য জমা গৃহীত হয়েছে (যাচাইকরণের আগে স্বয়ংক্রিয়ভাবে প্রকাশিত হয় না)।",
+          message_en: "Received for moderation queue; never auto-published before verification.",
+        },
+        { status: 201 }
+      );
+    }
+  }
+
+  if (endpoint === "people") {
+    if (sub) {
+      const profile = peopleRaw.profiles.find((p) => p.slug === sub);
+      if (!profile) return NextResponse.json({ detail: "Profile not found" }, { status: 404 });
+      const featured =
+        peopleRaw.featured_mla_development.slug === sub ? peopleRaw.featured_mla_development : null;
+      return NextResponse.json({
+        profile,
+        featured_detail: featured,
+        disclaimer_bn: peopleRaw.disclaimer_bn,
+        disclaimer_en: peopleRaw.disclaimer_en,
+      });
+    }
+    const category = sp.get("category");
+    const party = sp.get("party");
+    const q = (sp.get("q") || "").trim().toLowerCase();
+    const filtered = peopleRaw.profiles.filter((p) => {
+      if (category && category !== "all" && p.category !== category) return false;
+      if (party && party !== "all" && ((p as { party?: string }).party || "").toLowerCase() !== party.toLowerCase()) {
+        return false;
+      }
+      if (q) {
+        const hay = `${p.name_bn} ${p.name_en} ${p.designation_bn} ${p.designation_en} ${p.jurisdiction_bn} ${p.jurisdiction_en}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    return NextResponse.json({ ...peopleRaw, profiles: filtered, total_count: peopleRaw.profiles.length });
   }
 
   if (endpoint === "companion" && method === "POST") {

@@ -62,6 +62,12 @@ export function Footer() {
               <Link href="/tourist-places" className="block hover:text-[#E9C878] transition-colors">
                 {t("বর্ধমানের দর্শনীয় স্থান", "Tourist Places")}
               </Link>
+              <Link href="/utsav" className="block hover:text-[#E9C878] transition-colors">
+                {t("বর্ধমানের উৎসব ও মেলা", "Utsav & Rural Melas")}
+              </Link>
+              <Link href="/people" className="block hover:text-[#E9C878] transition-colors">
+                {t("বর্ধমানের মানুষ ও প্রশাসন", "People & Public Directory")}
+              </Link>
               <Link href="/schedule" className="block hover:text-[#E9C878] transition-colors">
                 {t("পুজোর সময়সূচি", "Puja Calendar")}
               </Link>

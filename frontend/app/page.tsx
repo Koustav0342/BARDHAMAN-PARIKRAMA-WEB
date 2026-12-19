@@ -804,6 +804,55 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* UTSAV & PEOPLE SHOWCASE */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Link
+          href="/utsav"
+          className="royal-plaque rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-4 hover:-translate-y-1 transition-all group"
+        >
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#B81D24]">
+              {t("সারা বছরের মেলা ও লোকঐতিহ্য", "Year-Round Cultural Archive")}
+            </span>
+            <h3 className="font-editorial text-2xl font-bold text-[#781525] group-hover:text-[#B81D24] transition-colors">
+              {t("বর্ধমানের উৎসব, মেলা ও ঐতিহ্য", "Bardhaman Utsav, Mela & Oitihya")}
+            </h3>
+            <p className="text-sm text-[#2B1B17]/85 leading-relaxed">
+              {t(
+                "বর্ধমান উৎসব, কৃষ্ণসায়র ফুল মেলা, মাটি উৎসব, শ্রাবণী মেলা থেকে জেলার দধিয়া, বাবলাডিহি, বৈদ্যপুর ও সীতাহাটীর গ্রামীণ মেলা ও লোকসংস্কৃতি।",
+                "From Burdwan Utsav, Krishnasayar Flower Fair, and Mati Utsav to district fairs in Dadhia, Babladihi, Baidyapur & Sitahati."
+              )}
+            </p>
+          </div>
+          <span className="text-xs font-bold text-[#B81D24]">
+            {t("উৎসব, মেলা ও ক্যালেন্ডার খুলুন →", "Explore Utsav & Fairs →")}
+          </span>
+        </Link>
+
+        <Link
+          href="/people"
+          className="royal-plaque rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-4 hover:-translate-y-1 transition-all group"
+        >
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#B81D24]">
+              {t("স্বাধীন নাগরিক ও প্রশাসনিক নির্দেশিকা", "Public Representatives & Administration")}
+            </span>
+            <h3 className="font-editorial text-2xl font-bold text-[#781525] group-hover:text-[#B81D24] transition-colors">
+              {t("বর্ধমানের মানুষ ও প্রশাসন", "People of Bardhaman")}
+            </h3>
+            <p className="text-sm text-[#2B1B17]/85 leading-relaxed">
+              {t(
+                "বর্ধমান দক্ষিণ বিধায়ক মৌমিতা বিশ্বাস মিশ্র ও ভাতার বিধায়ক সৌমেন কর্ফা সহ ১৬ বিধানসভা প্রতিনিধি, জেলাশাসক, পুলিশ সুপার ও ২৩টি ব্লক (BDO) ডিরেক্টরি।",
+                "Verified profiles of all 16 MLAs, MPs, District Magistrate, Purba Bardhaman Police, and all 23 CD Block BDO headquarters."
+              )}
+            </p>
+          </div>
+          <span className="text-xs font-bold text-[#B81D24]">
+            {t("জনপ্রতিনিধি ও প্রশাসন ডিরেক্টরি →", "Open People & Admin Directory →")}
+          </span>
+        </Link>
+      </section>
+
       {/* QUOTE CAROUSEL */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6">
         <QuoteCarousel />

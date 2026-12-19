@@ -641,3 +641,84 @@ def get_verification_logs(admin: dict = Depends(require_admin), db: Session = De
         }
         for r in rows
     ]
+
+
+@router.get("/community-submissions")
+def admin_list_community_submissions(admin: dict = Depends(require_admin)):
+    p = DATA_DIR / "utsav" / "community_submissions.json"
+    if not p.exists():
+        return []
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+@router.patch("/community-submissions/{sub_id}")
+def admin_moderate_community_submission(
+    sub_id: str,
+    payload: dict,
+    admin: dict = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    p = DATA_DIR / "utsav" / "community_submissions.json"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="No submissions found")
+    items = json.loads(p.read_text(encoding="utf-8"))
+    target = next((x for x in items if x.get("id") == sub_id), None)
+    if not target:
+        raise HTTPException(status_code=404, detail="Submission not found")
+    new_status = str(payload.get("moderation_status") or "pending_verification")
+    if new_status not in {"approved", "rejected", "pending_verification"}:
+        raise HTTPException(status_code=400, detail="Invalid moderation status")
+    target["moderation_status"] = new_status
+    target["reviewed_by"] = admin["sub"]
+    target["reviewed_at"] = datetime.now(timezone.utc).isoformat()
+    p.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    db.add(
+        VerificationRecord(
+            entity_type="community_archive",
+            entity_id=1,
+            status=new_status,
+            notes=f"Submission {sub_id} set to {new_status}",
+            verified_by=admin["sub"],
+        )
+    )
+    db.commit()
+    return target
+
+
+@router.patch("/people/{slug}")
+def admin_update_person_profile(
+    slug: str,
+    payload: dict,
+    admin: dict = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    p = DATA_DIR / "people" / "people_directory.json"
+    data = json.loads(p.read_text(encoding="utf-8"))
+    prof = next((x for x in data.get("profiles", []) if x["slug"] == slug), None)
+    if not prof:
+        raise HTTPException(status_code=404, detail="Profile not found")
+    for field in (
+        "name_bn",
+        "name_en",
+        "designation_bn",
+        "designation_en",
+        "verification_status",
+        "portrait_url",
+        "contact",
+        "source_url",
+    ):
+        if field in payload and payload[field] is not None:
+            prof[field] = payload[field]
+    prof["last_verified"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    db.add(
+        VerificationRecord(
+            entity_type="people_profile",
+            entity_id=1,
+            status=prof.get("verification_status", "officially_verified"),
+            notes=f"Updated {slug}",
+            verified_by=admin["sub"],
+        )
+    )
+    db.commit()
+    return prof

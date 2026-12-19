@@ -23,10 +23,11 @@ const NAV_ITEMS = [
   { href: "/map", bn: "লাইভ ম্যাপ", en: "Live Map" },
   { href: "/food", bn: "খাবার ও ক্যাফে", en: "Food & Cafes" },
   { href: "/tourist-places", bn: "দর্শনীয় স্থান", en: "Heritage" },
+  { href: "/utsav", bn: "উৎসব ও মেলা", en: "Utsav" },
+  { href: "/people", bn: "মানুষ ও প্রশাসন", en: "People" },
   { href: "/schedule", bn: "সময়সূচি", en: "Schedule" },
   { href: "/gallery", bn: "গ্যালারি", en: "Gallery" },
   { href: "/history", bn: "ইতিহাস", en: "History" },
-  { href: "/travel-guide", bn: "যোগাযোগ", en: "Guide" },
 ];
 
 export function Navbar({ onToggleAudioDrawer }: { onToggleAudioDrawer?: () => void }) {

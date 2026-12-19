@@ -1075,3 +1075,161 @@ def ask_puja_companion(payload: dict, db: Session = Depends(get_db)):
             {"title_bn": "A–Z ইতিহাস পড়ুন", "title_en": "Read A–Z History", "url": "/history"},
         ],
     }
+
+
+def _community_archive_path():
+    p = DATA_DIR / "utsav" / "community_submissions.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+@router.get("/utsav")
+def list_utsav_and_melas():
+    bundle = json.loads((DATA_DIR / "utsav" / "utsav_melas.json").read_text(encoding="utf-8"))
+    for ev in bundle.get("events", []):
+        ev["distance_from_station_km"] = round(
+            haversine_km(STATION_ORIGIN["latitude"], STATION_ORIGIN["longitude"], ev["latitude"], ev["longitude"]) * 1.25,
+            2,
+        )
+    sub_path = _community_archive_path()
+    approved_community = []
+    if sub_path.exists():
+        items = json.loads(sub_path.read_text(encoding="utf-8"))
+        approved_community = [x for x in items if x.get("moderation_status") == "approved"]
+    return {**bundle, "community_approved": approved_community}
+
+
+@router.get("/utsav/{slug}")
+def get_utsav_detail(slug: str, db: Session = Depends(get_db)):
+    bundle = json.loads((DATA_DIR / "utsav" / "utsav_melas.json").read_text(encoding="utf-8"))
+    ev = next((e for e in bundle.get("events", []) if e["slug"] == slug), None)
+    if not ev:
+        raise HTTPException(status_code=404, detail="Utsav or Mela not found")
+
+    ev_copy = {
+        **ev,
+        "distance_from_station_km": round(
+            haversine_km(STATION_ORIGIN["latitude"], STATION_ORIGIN["longitude"], ev["latitude"], ev["longitude"]) * 1.25,
+            2,
+        ),
+    }
+    rests = (
+        db.scalars(
+            select(Restaurant).options(
+                joinedload(Restaurant.category),
+                joinedload(Restaurant.locality),
+                joinedload(Restaurant.coordinate),
+                joinedload(Restaurant.images),
+            )
+        )
+        .unique()
+        .all()
+    )
+    nearby_foods = [
+        serialize_restaurant(r).model_dump()
+        for r in sorted(
+            rests,
+            key=lambda x: haversine_km(ev["latitude"], ev["longitude"], x.coordinate.latitude, x.coordinate.longitude),
+        )[:4]
+    ]
+    return {"event": ev_copy, "nearby_restaurants": nearby_foods}
+
+
+@router.get("/community-archive")
+def list_approved_community_archive():
+    sub_path = _community_archive_path()
+    if not sub_path.exists():
+        return []
+    items = json.loads(sub_path.read_text(encoding="utf-8"))
+    return [x for x in items if x.get("moderation_status") == "approved"]
+
+
+@router.post("/community-archive", status_code=201)
+def submit_community_archive(payload: dict):
+    import uuid
+    from datetime import datetime, timezone
+
+    if not payload.get("consent_copyright"):
+        raise HTTPException(
+            status_code=400,
+            detail="কপিরাইট ও অনুমতির সম্মতি (Copyright consent) আবশ্যক।",
+        )
+    title = str(payload.get("title") or "").strip()
+    story = str(payload.get("story") or "").strip()
+    contributor = str(payload.get("contributor_name") or "").strip()
+    if len(title) < 3 or len(story) < 10 or not contributor:
+        raise HTTPException(status_code=400, detail="শিরোনাম, বিবরণ এবং প্রেরকের নাম আবশ্যক।")
+
+    sub_path = _community_archive_path()
+    items = json.loads(sub_path.read_text(encoding="utf-8")) if sub_path.exists() else []
+    entry = {
+        "id": uuid.uuid4().hex[:10],
+        "title": title,
+        "story": story,
+        "event_or_place": str(payload.get("event_or_place") or "Bardhaman Heritage"),
+        "year": str(payload.get("year") or ""),
+        "contributor_name": contributor,
+        "attribution": str(payload.get("attribution") or contributor),
+        "photo_url": str(payload.get("photo_url") or "") or None,
+        "consent_copyright": True,
+        "moderation_status": "pending_verification",
+        "submitted_at": datetime.now(timezone.utc).isoformat(),
+    }
+    items.insert(0, entry)
+    sub_path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {
+        "status": "queued_for_verification",
+        "id": entry["id"],
+        "message_bn": "আপনার স্মৃতি/তথ্য যাচাইকরণের সারিতে (Moderation Queue) জমা হয়েছে; যাচাইয়ের পর প্রকাশিত হবে।",
+        "message_en": "Submitted to moderation queue; it will appear publicly only after administrator verification.",
+    }
+
+
+@router.get("/people")
+def list_people_directory(
+    category: str | None = Query(default=None),
+    party: str | None = Query(default=None),
+    q: str | None = Query(default=None),
+):
+    data = json.loads((DATA_DIR / "people" / "people_directory.json").read_text(encoding="utf-8"))
+    profiles = data.get("profiles", [])
+    filtered = []
+    for p in profiles:
+        if category and category != "all" and p.get("category") != category:
+            continue
+        if party and party != "all" and (p.get("party") or "").lower() != party.lower():
+            continue
+        if q:
+            ql = q.strip().lower()
+            hay = " ".join([
+                p.get("name_bn", ""),
+                p.get("name_en", ""),
+                p.get("designation_bn", ""),
+                p.get("designation_en", ""),
+                p.get("jurisdiction_bn", ""),
+                p.get("jurisdiction_en", ""),
+                p.get("party", ""),
+            ]).lower()
+            if ql not in hay:
+                continue
+        filtered.append(p)
+    return {**data, "profiles": filtered, "total_count": len(profiles)}
+
+
+@router.get("/people/{slug}")
+def get_person_detail(slug: str):
+    data = json.loads((DATA_DIR / "people" / "people_directory.json").read_text(encoding="utf-8"))
+    profile = next((p for p in data.get("profiles", []) if p["slug"] == slug), None)
+    if not profile:
+        raise HTTPException(status_code=404, detail="Profile not found")
+    featured = (
+        data.get("featured_mla_development")
+        if data.get("featured_mla_development", {}).get("slug") == slug
+        else None
+    )
+    return {
+        "profile": profile,
+        "featured_detail": featured,
+        "disclaimer_bn": data.get("disclaimer_bn"),
+        "disclaimer_en": data.get("disclaimer_en"),
+    }

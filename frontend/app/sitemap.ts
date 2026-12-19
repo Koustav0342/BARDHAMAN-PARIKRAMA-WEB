@@ -13,6 +13,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/gallery",
     "/stories",
     "/history",
+    "/utsav",
+    "/people",
+    "/people/moumita-biswas-misra",
+    "/people/soumen-karfa",
     "/greeting-card",
     "/travel-guide",
   ];
