@@ -1,15 +1,17 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Search, Info, Filter, Sparkles, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { Search, Info, Filter, Sparkles, CheckCircle2, Map, List } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppState } from "@/lib/i18n";
 import { PandalCard } from "@/components/PandalCard";
+import { InteractiveMap } from "@/components/InteractiveMap";
 import { AlponaMandalaWatermark } from "@/components/Motifs";
 import type { PandalSummary } from "@/types";
 
 export default function PandalsPage() {
-  const { t, favouritePandalIds, visitedPandalIds } = useAppState();
+  const { t, lang, favouritePandalIds, visitedPandalIds } = useAppState();
   const [pandals, setPandals] = useState<PandalSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -17,6 +19,8 @@ export default function PandalsPage() {
   const [onlyNearStation, setOnlyNearStation] = useState(false);
   const [onlyFavs, setOnlyFavs] = useState(false);
   const [onlyUnvisited, setOnlyUnvisited] = useState(false);
+  const [sortBy, setSortBy] = useState<"default" | "distance" | "name">("default");
+  const [viewMode, setViewMode] = useState<"list" | "map">("list");
 
   useEffect(() => {
     apiFetch<PandalSummary[]>("/api/v1/pandals")
@@ -25,7 +29,7 @@ export default function PandalsPage() {
   }, []);
 
   const filtered = useMemo(() => {
-    return pandals.filter((p) => {
+    const res = pandals.filter((p) => {
       if (styleFilter !== "all" && p.puja_style !== styleFilter) return false;
       if (onlyNearStation) {
         if (p.estimated_distance_km !== null && p.estimated_distance_km > 2.5) return false;
@@ -51,7 +55,17 @@ export default function PandalsPage() {
       }
       return true;
     });
-  }, [pandals, styleFilter, onlyNearStation, onlyFavs, onlyUnvisited, favouritePandalIds, visitedPandalIds, query]);
+
+    if (sortBy === "distance") {
+      return [...res].sort((a, b) => (a.estimated_distance_km ?? 99) - (b.estimated_distance_km ?? 99));
+    }
+    if (sortBy === "name") {
+      return [...res].sort((a, b) =>
+        (lang === "en" ? a.name_en : a.name_bn).localeCompare(lang === "en" ? b.name_en : b.name_bn)
+      );
+    }
+    return res;
+  }, [pandals, styleFilter, onlyNearStation, onlyFavs, onlyUnvisited, favouritePandalIds, visitedPandalIds, query, sortBy, lang]);
 
   const visitedCount = visitedPandalIds.length;
   const totalCount = pandals.length || 30;
@@ -157,6 +171,40 @@ export default function PandalsPage() {
             >
               {t("এখনো দেখা হয়নি", "Not Visited Yet")}
             </button>
+
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as "default" | "distance" | "name")}
+              aria-label={t("ক্রম সাজান", "Sort pandals")}
+              className="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#D7A441]/50 text-[#781525]"
+            >
+              <option value="default">{t("ডিফল্ট ক্রম", "Default Order")}</option>
+              <option value="distance">{t("স্টেশন থেকে দূরত্ব", "Distance from Station")}</option>
+              <option value="name">{t("নাম অনুযায়ী", "Name (A–Z)")}</option>
+            </select>
+
+            <div className="inline-flex rounded-xl overflow-hidden border border-[#D7A441]/50 bg-white">
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                className={`px-3 py-2 text-xs font-semibold inline-flex items-center gap-1 ${
+                  viewMode === "list" ? "bg-[#781525] text-[#FFF7E8]" : "text-[#781525]"
+                }`}
+              >
+                <List className="w-3.5 h-3.5" />
+                <span>{t("তালিকা", "List")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("map")}
+                className={`px-3 py-2 text-xs font-semibold inline-flex items-center gap-1 ${
+                  viewMode === "map" ? "bg-[#781525] text-[#FFF7E8]" : "text-[#781525]"
+                }`}
+              >
+                <Map className="w-3.5 h-3.5" />
+                <span>{t("মানচিত্র", "Map")}</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -191,6 +239,18 @@ export default function PandalsPage() {
           <p className="text-base font-semibold text-[#781525]">
             {t("কোনো প্যান্ডেল পাওয়া যায়নি।", "No pandals match your filters.")}
           </p>
+        </div>
+      ) : viewMode === "map" ? (
+        <div className="alpana-card rounded-3xl p-4 sm:p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-bold text-[#781525]">
+              {t(`${filtered.length}টি নির্বাচিত প্যান্ডেলের অবস্থান`, `Showing ${filtered.length} filtered pandals on map`)}
+            </p>
+            <Link href="/map" className="text-xs font-bold text-[#C8102E] hover:underline">
+              {t("পূর্ণ-স্ক্রিন রুট ও GPS ম্যাপ খুলুন →", "Open Full GPS Map →")}
+            </Link>
+          </div>
+          <InteractiveMap pandals={filtered} heightClass="h-[520px]" />
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

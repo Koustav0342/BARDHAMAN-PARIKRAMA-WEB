@@ -27,29 +27,40 @@ export default function FoodPage() {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [categories, setCategories] = useState<FoodCat[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [searchFood, setSearchFood] = useState<string>("");
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    if (q) setSearchFood(q);
     apiFetch<Restaurant[]>("/api/v1/restaurants").then(setRestaurants).catch(() => {});
     apiFetch<FoodCat[]>("/api/v1/food-categories").then(setCategories).catch(() => {});
   }, []);
 
   const filtered = useMemo(() => {
-    if (activeCategory === "all") return restaurants;
-    return restaurants.filter((r) => r.category_slug === activeCategory);
-  }, [restaurants, activeCategory]);
+    return restaurants.filter((r) => {
+      if (activeCategory !== "all" && r.category_slug !== activeCategory) return false;
+      if (searchFood.trim()) {
+        const ql = searchFood.trim().toLowerCase();
+        const hay = `${r.slug} ${r.name_bn} ${r.name_en} ${r.cuisine_bn} ${r.cuisine_en} ${r.locality_bn} ${r.locality_en}`.toLowerCase();
+        if (!hay.includes(ql)) return false;
+      }
+      return true;
+    });
+  }, [restaurants, activeCategory, searchFood]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-2">
           <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
-            {t("ভোজন ও মিষ্টি ঐতিহ্য", "Culinary & Sweet Guide")}
+            {t("এক কামড়ে বর্ধমান • ভোজন ও মিষ্টি ঐতিহ্য", "One Bite of Bardhaman • Culinary Guide")}
           </span>
           <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#781525]">
-            {t("পুজোর পথে একটু খাওয়াদাওয়া!", "Eat & Refresh Along the Parikrama!")}
+            {t("পুজোর পথে, বর্ধমানের স্বাদ!", "Eat & Refresh Along the Parikrama!")}
           </h1>
           <p className="text-base text-[#30201C]/85">
-            {t("ঠাকুর দেখা হবে, সঙ্গে জমিয়ে খাওয়াদাওয়াও।", "Pandal hopping paired with Bardhaman's best dining and sweets.")}
+            {t("ঠাকুর দেখা হবে, সঙ্গে সীতাভোগ-মিহিদানা, বিরিয়ানি ও ক্যাফেও।", "Pandal hopping paired with Bardhaman's best sweets, biryani, and cafes.")}
           </p>
         </div>
 
@@ -93,8 +104,18 @@ export default function FoodPage() {
         </div>
       </section>
 
-      {/* Category Filter */}
-      <div className="flex flex-wrap gap-2">
+      {/* Search + Category Filter */}
+      <div className="space-y-4">
+        <div className="relative max-w-md">
+          <input
+            type="text"
+            value={searchFood}
+            onChange={(e) => setSearchFood(e.target.value)}
+            placeholder={t("মিষ্টি, বিরিয়ানি, ক্যাফে বা এলাকা দিয়ে খুঁজুন...", "Search sweets, biryani, cafe or locality...")}
+            className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#C9983A]/50 text-sm focus:outline-none focus:border-[#781525]"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => setActiveCategory("all")}
@@ -120,6 +141,7 @@ export default function FoodPage() {
             {t(cat.name_bn, cat.name_en)}
           </button>
         ))}
+        </div>
       </div>
 
       {/* Restaurant Cards */}

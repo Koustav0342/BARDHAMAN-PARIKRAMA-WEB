@@ -1,14 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --bg-ivory: #FBF2DF;
-  --bg-cream: #F6E5C5;
+  --bg-ivory: #FBF3E4;
+  --bg-cream: #F5E6CA;
   --maroon: #781525;
-  --festival-red: #C8102E;
-  --burgundy: #3A0711;
-  --gold: #D7A441;
+  --festival-red: #B81D24;
+  --sindoor-red: #C8102E;
+  --burgundy: #220309;
+  --midnight-indigo: #161B33;
+  --terracotta: #B45A3E;
+  --gold: #C9983A;
   --soft-gold: #E9C878;
-  --ink: #2B1814;
+  --ink: #2B1B17;
 }
 
 @layer base {
@@ -19,13 +22,23 @@
   body {
     background-color: var(--bg-ivory);
     color: var(--ink);
-    font-family: var(--font-hind-siliguri), var(--font-noto-bengali), var(--font-dm-sans), sans-serif;
+    font-family: var(--font-hind-siliguri), var(--font-noto-bengali), var(--font-inter), var(--font-dm-sans), sans-serif;
+    line-height: 1.65;
     background-image:
-      radial-gradient(ellipse at 12% 0%, rgba(200, 16, 46, 0.12) 0%, transparent 46%),
-      radial-gradient(ellipse at 90% 8%, rgba(215, 164, 65, 0.24) 0%, transparent 44%),
-      radial-gradient(ellipse at 50% 96%, rgba(120, 21, 37, 0.10) 0%, transparent 55%),
-      url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%239B5B20' stroke-opacity='0.095' stroke-width='0.9'%3E%3Ccircle cx='48' cy='48' r='22'/%3E%3Ccircle cx='48' cy='48' r='6'/%3E%3Cpath d='M48 12 L52 26 L48 40 L44 26 Z'/%3E%3Cpath d='M48 56 L52 70 L48 84 L44 70 Z'/%3E%3Cpath d='M12 48 L26 44 L40 48 L26 52 Z'/%3E%3Cpath d='M56 48 L70 44 L84 48 L70 52 Z'/%3E%3Cpath d='M22 22 L33 28 L28 38 L18 32 Z'/%3E%3Cpath d='M74 22 L78 32 L68 38 L63 28 Z'/%3E%3C/g%3E%3C/svg%3E");
+      radial-gradient(ellipse at 12% 0%, rgba(184, 29, 36, 0.08) 0%, transparent 45%),
+      radial-gradient(ellipse at 90% 8%, rgba(201, 152, 58, 0.16) 0%, transparent 42%),
+      url("data:image/svg+xml,%3Csvg width='112' height='112' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%239B5B20' stroke-opacity='0.065' stroke-width='0.85'%3E%3Ccircle cx='48' cy='48' r='22'/%3E%3Ccircle cx='48' cy='48' r='6'/%3E%3Cpath d='M48 12 L52 26 L48 40 L44 26 Z'/%3E%3Cpath d='M48 56 L52 70 L48 84 L44 70 Z'/%3E%3Cpath d='M12 48 L26 44 L40 48 L26 52 Z'/%3E%3Cpath d='M56 48 L70 44 L84 48 L70 52 Z'/%3E%3C/g%3E%3C/svg%3E");
     background-attachment: fixed;
+    transition: background-color 0.4s ease;
+  }
+
+  html.festival-mode body {
+    background-color: #FFF4DC;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, rgba(200, 16, 46, 0.15) 0%, transparent 48%),
+      radial-gradient(ellipse at 88% 8%, rgba(215, 164, 65, 0.28) 0%, transparent 44%),
+      radial-gradient(ellipse at 50% 96%, rgba(120, 21, 37, 0.12) 0%, transparent 55%),
+      url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23B88635' stroke-opacity='0.11' stroke-width='0.9'%3E%3Ccircle cx='48' cy='48' r='22'/%3E%3Ccircle cx='48' cy='48' r='6'/%3E%3Cpath d='M48 12 L52 26 L48 40 L44 26 Z'/%3E%3Cpath d='M48 56 L52 70 L48 84 L44 70 Z'/%3E%3Cpath d='M12 48 L26 44 L40 48 L26 52 Z'/%3E%3Cpath d='M56 48 L70 44 L84 48 L70 52 Z'/%3E%3C/g%3E%3C/svg%3E");
   }
 
   ::-webkit-scrollbar {
@@ -33,7 +46,7 @@
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #F6E5C5;
+    background: #F5E6CA;
   }
   ::-webkit-scrollbar-thumb {
     background: #B88635;
@@ -42,29 +55,28 @@
 }
 
 .font-editorial {
-  font-family: var(--font-noto-serif-bengali), var(--font-playfair), serif;
+  font-family: var(--font-noto-serif-bengali), var(--font-cormorant), var(--font-playfair), serif;
 }
 
-/* Traditional Bengali Tant Saree Par (Red & Gold border trim) */
 .bengali-par-border {
   background-image: repeating-linear-gradient(
     90deg,
-    #C8102E 0px,
-    #C8102E 10px,
-    #FBF2DF 10px,
-    #FBF2DF 14px,
-    #D7A441 14px,
-    #D7A441 20px,
-    #FBF2DF 20px,
-    #FBF2DF 24px
+    #B81D24 0px,
+    #B81D24 10px,
+    #FBF3E4 10px,
+    #FBF3E4 14px,
+    #C9983A 14px,
+    #C9983A 20px,
+    #FBF3E4 20px,
+    #FBF3E4 24px
   );
 }
 
 .alpana-card {
-  background: linear-gradient(160deg, rgba(255, 253, 249, 0.96) 0%, rgba(250, 236, 206, 0.92) 100%);
-  border: 1px solid rgba(196, 138, 43, 0.48);
+  background: linear-gradient(160deg, rgba(255, 253, 249, 0.97) 0%, rgba(250, 237, 210, 0.92) 100%);
+  border: 1px solid rgba(196, 138, 43, 0.42);
   box-shadow:
-    0 18px 44px -20px rgba(58, 7, 17, 0.30),
+    0 14px 36px -20px rgba(34, 3, 9, 0.24),
     0 0 0 1px rgba(255, 255, 255, 0.5) inset;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
 }
@@ -72,39 +84,39 @@
 .alpana-card:hover {
   border-color: rgba(200, 16, 46, 0.45);
   box-shadow:
-    0 24px 52px -20px rgba(58, 7, 17, 0.38),
+    0 20px 46px -20px rgba(34, 3, 9, 0.32),
     0 0 0 1px rgba(233, 200, 120, 0.55) inset;
 }
 
 .kpi-tile {
   background: linear-gradient(180deg, #FFFDF9 0%, #FFF4DD 100%);
-  border: 1px solid rgba(215, 164, 65, 0.55);
-  border-top: 3px solid #C8102E;
-  box-shadow: 0 10px 26px -16px rgba(66, 10, 21, 0.35);
+  border: 1px solid rgba(201, 152, 58, 0.5);
+  border-top: 3px solid #B81D24;
+  box-shadow: 0 10px 24px -16px rgba(34, 3, 9, 0.28);
 }
 
 .burgundy-modal-surface {
-  background: radial-gradient(circle at top right, #7A1429 0%, #440815 52%, #24040B 100%);
+  background: radial-gradient(circle at top right, #781525 0%, #3E0713 54%, #1F0308 100%);
   border: 1.5px solid rgba(233, 200, 120, 0.72);
   box-shadow:
-    0 26px 54px -20px rgba(36, 4, 11, 0.72),
+    0 24px 52px -20px rgba(31, 3, 8, 0.72),
     inset 0 1px 0 rgba(233, 200, 120, 0.28);
 }
 
 .hero-velvet {
   background:
-    radial-gradient(circle at 82% 20%, rgba(215, 164, 65, 0.22) 0%, transparent 45%),
-    radial-gradient(circle at 20% 80%, rgba(200, 16, 46, 0.25) 0%, transparent 50%),
-    radial-gradient(circle at 75% 25%, #6B1123 0%, #440814 52%, #220309 100%);
+    radial-gradient(circle at 82% 20%, rgba(201, 152, 58, 0.20) 0%, transparent 45%),
+    radial-gradient(circle at 20% 80%, rgba(184, 29, 36, 0.22) 0%, transparent 50%),
+    radial-gradient(circle at 75% 25%, #650F20 0%, #3E0713 54%, #1E0308 100%);
 }
 
 .royal-plaque {
   background: linear-gradient(155deg, #FFFDF8 0%, #FBF0D6 60%, #F6E4BE 100%);
-  border: 1.5px solid rgba(215, 164, 65, 0.7);
+  border: 1.5px solid rgba(201, 152, 58, 0.65);
   box-shadow:
-    0 24px 56px -22px rgba(42, 6, 13, 0.34),
+    0 20px 48px -22px rgba(34, 3, 9, 0.28),
     0 0 0 4px rgba(255, 247, 232, 0.7) inset,
-    0 0 0 5px rgba(215, 164, 65, 0.25) inset;
+    0 0 0 5px rgba(201, 152, 58, 0.22) inset;
 }
 
 @keyframes slow-mandala-spin {
@@ -121,7 +133,7 @@
 }
 
 .gold-shimmer-text {
-  background: linear-gradient(120deg, #F4D88C 0%, #D7A441 45%, #FFF2C6 75%, #D7A441 100%);
+  background: linear-gradient(120deg, #F4D88C 0%, #C9983A 45%, #FFF2C6 75%, #C9983A 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

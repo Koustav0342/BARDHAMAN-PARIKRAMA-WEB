@@ -943,3 +943,135 @@ async def search_google_places(query: str = Query(..., min_length=2)):
         return {"configured": True, "status": data.get("status"), "results": data.get("results", [])[:5]}
     except Exception as exc:
         return {"configured": True, "status": "error", "error": str(exc), "results": []}
+
+
+@router.post("/companion")
+def ask_puja_companion(payload: dict, db: Session = Depends(get_db)):
+    """Data-grounded Bardhaman Puja Companion ('আমার পুজো সঙ্গী') backed strictly by verified records."""
+    query = str(payload.get("query") or "").strip()
+    lang = str(payload.get("lang") or "bn")
+    ql = query.lower()
+
+    pandals = (
+        db.scalars(
+            select(Pandal)
+            .options(joinedload(Pandal.locality), joinedload(Pandal.themes))
+            .order_by(Pandal.id)
+        )
+        .unique()
+        .all()
+    )
+    rests = (
+        db.scalars(select(Restaurant).options(joinedload(Restaurant.category), joinedload(Restaurant.locality)))
+        .unique()
+        .all()
+    )
+    tp_path = DATA_DIR / "tourist_places" / "places.json"
+    places = json.loads(tp_path.read_text(encoding="utf-8")) if tp_path.exists() else []
+    sched_days = db.scalars(select(PujaSchedule).order_by(PujaSchedule.id)).all()
+
+    links: list[dict] = []
+
+    if any(k in ql for k in ["স্টেশন", "station", "near", "কাছে", "হাঁটা", "walk", "toto", "টোটো"]):
+        near = sorted(
+            [p for p in pandals if p.estimated_distance_km is not None],
+            key=lambda x: x.estimated_distance_km or 99.0,
+        )[:5]
+        for p in near:
+            links.append({
+                "title_bn": f"{p.name_bn} ({p.estimated_distance_km} কিমি)",
+                "title_en": f"{p.name_en} ({p.estimated_distance_km} km)",
+                "url": f"/pandals/{p.slug}",
+            })
+        links.append({"title_bn": "স্মার্ট রুট প্ল্যানার খুলুন", "title_en": "Open Route Planner", "url": "/routes"})
+        return {
+            "reply_bn": "বর্ধমান জংশন স্টেশন থেকে কাছাকাছি যাচাইকৃত প্যান্ডেলগুলির মধ্যে রয়েছে: "
+            + ", ".join(f"{p.name_bn} ({p.estimated_distance_km} কিমি)" for p in near)
+            + "। স্টেশন চত্বর থেকে হাঁটাপথ বা টোটো রুটে সহজেই এগুলো পরিক্রমা করতে পারেন।",
+            "reply_en": "Closest curated pandals from Burdwan Railway Station include: "
+            + ", ".join(f"{p.name_en} ({p.estimated_distance_km} km)" for p in near)
+            + ". You can optimize walking or car/toto routes directly in the Route Planner.",
+            "suggestions": links,
+        }
+
+    if any(k in ql for k in ["খাবার", "মিষ্টি", "সীতাভোগ", "মিহিদানা", "বিরিয়ানি", "ক্যাফে", "food", "sweet", "sitabhog", "mihidana", "cafe", "biryani"]):
+        matched_food = [
+            r
+            for r in rests
+            if any(
+                w in (r.name_bn + " " + r.name_en + " " + r.cuisine_bn + " " + r.category.slug).lower()
+                for w in ["sitabhog", "sweets", "biryani", "cafe", "khosbagan", "street"]
+                if w in ql or len(ql) < 12
+            )
+        ][:5] or rests[:5]
+        for r in matched_food:
+            links.append({
+                "title_bn": f"{r.name_bn} • {r.locality.name_bn}",
+                "title_en": f"{r.name_en} • {r.locality_en}",
+                "url": f"/food?q={r.slug}",
+            })
+        return {
+            "reply_bn": "বর্ধমানের ১৯০৪ সালের ঐতিহ্যবাহী সীতাভোগ-মিহিদানা সহ ২৪টি নির্বাচিত ভোজন ঠিকানা তালিকায় আছে: "
+            + ", ".join(f"{r.name_bn} ({r.locality.name_bn})" for r in matched_food)
+            + "। চাইলে রুট প্ল্যানারে সরাসরি খাবার স্টপ হিসেবে যোগ করুন।",
+            "reply_en": "Verified culinary landmarks including 1904 Sitabhog–Mihidana and cafes: "
+            + ", ".join(f"{r.name_en} ({r.locality_en})" for r in matched_food)
+            + ". You can add them directly as breaks inside your route.",
+            "suggestions": links,
+        }
+
+    if any(k in ql for k in ["সময়", "পঞ্জিকা", "ষষ্ঠী", "সপ্তমী", "অষ্টমী", "নবমী", "দশমী", "সন্ধি", "schedule", "time", "date", "ashtami", "sandhi"]):
+        summary_bn = " • ".join(f"{d.name_bn}: {d.date_bn}" for d in sched_days)
+        summary_en = " • ".join(f"{d.name_en}: {d.date_en}" for d in sched_days)
+        return {
+            "reply_bn": f"২০২৬ শারদীয়া (১৪৩৩ বঙ্গাব্দ) বিশুদ্ধ সিদ্ধান্ত পঞ্জিকা অনুযায়ী মূল দিনগুলি— {summary_bn}। সন্ধিপূজা ও পুষ্পাঞ্জলির বিস্তারিত সময়সূচি পুজোর ক্যালেন্ডারে দেখুন।",
+            "reply_en": f"Key 2026 (1433 BS) dates: {summary_en}. View full Pushpanjali & Sandhi Puja details on the Schedule page.",
+            "suggestions": [{"title_bn": "সম্পূর্ণ পুজোর সময়সূচি ও পঞ্জিকা", "title_en": "View 2026 Puja Schedule", "url": "/schedule"}],
+        }
+
+    if any(k in ql for k in ["ইতিহাস", "রাজবাড়ি", "সর্বমঙ্গলা", "১০৮", "কার্জন", "শের আফগান", "history", "rajbari", "sarbamangala", "curzon", "temple", "মন্দির"]):
+        top_places = places[:4]
+        for pl in top_places:
+            links.append({
+                "title_bn": f"{pl['name_bn']} ({pl['established_bn']})",
+                "title_en": f"{pl['name_en']} ({pl['established_en']})",
+                "url": "/history",
+            })
+        return {
+            "reply_bn": "বর্ধমানের ২৫০০+ বছরের প্রামাণিক ইতিহাস রয়েছে—জৈন কল্পসূত্রের অস্তিকগ্রাম থেকে ১৭০২-এর সর্বমঙ্গলা মন্দির, ১৭৮৮-এর ১০৮ শিব মন্দির, রাজবাড়ির ৩৫০ বছরের পটেশ্বরী পুজো ও ১৯০৩-এর বিজয় তোরণ পর্যন্ত সবকিছু A–Z বিশ্বকোষে পড়তে পারেন।",
+            "reply_en": "Explore 2,500+ years of verified Bardhaman heritage—from ancient Astikagrama to 1702 Sarbamangala Temple, 1788's 108 Shiva Shrines, Rajbari Pateshwari worship, and 1903 Curzon Gate.",
+            "suggestions": [
+                {"title_bn": "বর্ধমান A–Z ইতিহাস প্রদর্শনী", "title_en": "Open A–Z History Chronicle", "url": "/history"},
+                {"title_bn": "সব মন্দির ও ভ্রমণ স্থান", "title_en": "Explore Temples & Travel", "url": "/tourist-places"},
+            ],
+        }
+
+    # General pandal/place keyword match
+    matches = [
+        p
+        for p in pandals
+        if ql
+        and ql
+        in (
+            p.name_bn + " " + p.name_en + " " + p.locality.name_bn + " " + p.locality.name_en + " " + p.description_bn
+        ).lower()
+    ][:4]
+    if matches:
+        return {
+            "reply_bn": "আপনার খোঁজ অনুযায়ী নির্বাচিত তথ্য: " + ", ".join(f"{m.name_bn} ({m.locality.name_bn})" for m in matches) + "।",
+            "reply_en": "Matching Bardhaman listings: " + ", ".join(f"{m.name_en} ({m.locality_en})" for m in matches) + ".",
+            "suggestions": [
+                {"title_bn": f"{m.name_bn}", "title_en": f"{m.name_en}", "url": f"/pandals/{m.slug}"}
+                for m in matches
+            ],
+        }
+
+    return {
+        "reply_bn": "নমস্কার! আমি আপনার বর্ধমান পুজো সঙ্গী। আমাকে জিজ্ঞাসা করুন—স্টেশনের কাছের প্যান্ডেল, ২–৩ ঘণ্টার শর্ট রুট, সীতাভোগ-মিহিদানা বা ক্যাফে, ২০২৬ পুজোর তারিখ, অথবা বর্ধমানের A–Z ইতিহাস সম্পর্কে।",
+        "reply_en": "Hello! Ask me about pandals near Burdwan Station, route plans, Sitabhog–Mihidana & cafes, 2026 Puja dates, or Bardhaman's 2,500-year heritage.",
+        "suggestions": [
+            {"title_bn": "৩০টি প্যান্ডেল দেখুন", "title_en": "Explore 30 Pandals", "url": "/pandals"},
+            {"title_bn": "স্মার্ট রুট বানান", "title_en": "Build Smart Route", "url": "/routes"},
+            {"title_bn": "A–Z ইতিহাস পড়ুন", "title_en": "Read A–Z History", "url": "/history"},
+        ],
+    }

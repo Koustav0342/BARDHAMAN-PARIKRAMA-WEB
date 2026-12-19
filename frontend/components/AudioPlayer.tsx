@@ -185,26 +185,10 @@ export function FloatingAudioPlayer({
 
     const handleExternalStart = () => {
       startedOnceRef.current = true;
+      setWaitingUnlock(false);
       playTrack(0, tracks);
     };
     window.addEventListener("bdp:start-dhak", handleExternalStart);
-
-    if (!startedOnceRef.current && localStorage.getItem("bdp_dhak_user_paused") !== "1") {
-      setWaitingUnlock(true);
-      const onFirstGesture = () => {
-        if (startedOnceRef.current) return;
-        if (localStorage.getItem("bdp_dhak_user_paused") === "1") return;
-        startedOnceRef.current = true;
-        playTrack(0, tracks);
-      };
-      window.addEventListener("pointerdown", onFirstGesture, { once: true });
-      window.addEventListener("keydown", onFirstGesture, { once: true });
-      return () => {
-        window.removeEventListener("bdp:start-dhak", handleExternalStart);
-        window.removeEventListener("pointerdown", onFirstGesture);
-        window.removeEventListener("keydown", onFirstGesture);
-      };
-    }
 
     return () => {
       window.removeEventListener("bdp:start-dhak", handleExternalStart);

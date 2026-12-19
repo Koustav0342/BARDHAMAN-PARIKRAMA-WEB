@@ -37,7 +37,7 @@ interface StatsResponse {
 }
 
 export default function HomePage() {
-  const { t } = useAppState();
+  const { t, visitedPandalIds, favouritePandalIds, setFavDrawerOpen, setCompanionOpen } = useAppState();
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [pandals, setPandals] = useState<PandalSummary[]>([]);
   const [circuits, setCircuits] = useState<CuratedRoute[]>([]);
@@ -94,41 +94,49 @@ export default function HomePage() {
             </div>
 
             <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-[#FFF7E8] tracking-tight">
-              {t("এই শরতে ঘুরে দেখুন", "This Autumn, Explore")}
+              {t("এই শরতে, আবিষ্কার করুন", "This Autumn, Discover")}
               <span className="block gold-shimmer-text mt-1 pb-1">
-                {t("আমাদের প্রিয় বর্ধমান।", "Our Beloved Bardhaman.")}
+                {t("বর্ধমানের উৎসব।", "Bardhaman's Festival.")}
               </span>
             </h1>
 
             <p className="text-base sm:text-lg text-[#FFF1D9]/90 leading-relaxed max-w-2xl">
               {t(
-                "৩০টি নির্বাচিত দুর্গাপুজো, সহজ যাতায়াত, শহরের সেরা খাবার আর পুজোর প্রতিটি মুহূর্ত—সবকিছু এক জায়গায়।",
-                "30 curated Durga Puja pandals, smart road routes from Burdwan Railway Station, iconic local food, and 2026 schedules—all in one cultural guide."
+                "৩০টি নির্বাচিত পুজো। অসংখ্য গল্প। এক শহরের অগণিত আবেগ — বর্ধমান স্টেশন থেকে স্মার্ট রুট, লাইভ ম্যাপ, সীতাভোগ-মিহিদানা ও ২৫০০ বছরের ইতিহাস এক ঠিকানায়।",
+                "30 curated Durga Pujas. Countless stories. One city's living emotion — road routes from Burdwan Junction, live GIS map, local food, and 2,500-year heritage."
               )}
             </p>
 
-            <div className="flex flex-wrap gap-3.5 pt-2">
+            <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/routes"
-                className="px-6 py-3.5 rounded-2xl bg-[#C8102E] hover:bg-[#e11435] text-white font-bold text-sm sm:text-base shadow-xl inline-flex items-center gap-2 transition-all hover:scale-[1.02]"
+                className="px-6 py-3.5 rounded-2xl bg-[#B81D24] hover:bg-[#d12029] text-white font-bold text-sm sm:text-base shadow-xl inline-flex items-center gap-2 transition-all hover:scale-[1.02]"
               >
                 <Compass className="w-4 h-4" />
-                <span>{t("পুজো পরিক্রমা শুরু করুন", "Start Puja Parikrama")}</span>
+                <span>{t("পরিক্রমা শুরু করুন", "Start Parikrama")}</span>
               </Link>
               <Link
                 href="/pandals"
-                className="px-6 py-3.5 rounded-2xl bg-[#FFF7E8]/10 hover:bg-[#FFF7E8]/20 text-[#E9C878] border border-[#D7A441] font-semibold text-sm sm:text-base inline-flex items-center gap-2 transition-colors"
+                className="px-6 py-3.5 rounded-2xl bg-[#FFF7E8]/10 hover:bg-[#FFF7E8]/20 text-[#E9C878] border border-[#C9983A] font-semibold text-sm sm:text-base inline-flex items-center gap-2 transition-colors"
               >
-                <span>{t("৩০টি প্যান্ডেল দেখুন", "Explore 30 Pandals")}</span>
+                <span>{t("৩০টি প্যান্ডেল আবিষ্কার করুন", "Discover 30 Pandals")}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <button
                 type="button"
-                onClick={() => window.dispatchEvent(new Event("bdp:start-dhak"))}
-                className="px-5 py-3.5 rounded-2xl bg-[#D7A441]/18 hover:bg-[#D7A441]/30 text-[#FFF7E8] border border-[#E9C878]/60 font-semibold text-sm inline-flex items-center gap-2 transition-colors"
+                onClick={() => setCompanionOpen(true)}
+                className="px-5 py-3.5 rounded-2xl bg-[#C9983A]/20 hover:bg-[#C9983A]/35 text-[#FFF7E8] border border-[#E9C878]/60 font-semibold text-sm inline-flex items-center gap-2 transition-colors"
               >
-                <Volume2 className="w-4 h-4 text-[#E9C878]" />
-                <span>{t("ঢাকের বাদ্য চালু করুন", "Play Dhak Ambience")}</span>
+                <Sparkles className="w-4 h-4 text-[#E9C878]" />
+                <span>{t("আমার পুজো সঙ্গী", "Puja Companion")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event("bdp:start-dhak"))}
+                className="px-4 py-3.5 rounded-2xl bg-black/25 hover:bg-black/40 text-[#E9C878] border border-[#C9983A]/45 font-semibold text-sm inline-flex items-center gap-2 transition-colors"
+              >
+                <Volume2 className="w-4 h-4" />
+                <span className="hidden sm:inline">{t("ঢাকের বাদ্য", "Dhak Sound")}</span>
               </button>
             </div>
 
@@ -476,6 +484,129 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* MY PARIKRAMA DISCOVERY TRACKER STRIP */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 -mt-8">
+        <div className="royal-plaque rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="space-y-1 text-center md:text-left">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#B81D24]">
+              {t("ব্যক্তিগত পরিক্রমা ড্যাশবোর্ড", "Personal Discovery Dashboard")}
+            </span>
+            <h3 className="font-editorial text-xl sm:text-2xl font-bold text-[#781525]">
+              {t(
+                `তোমার বর্ধমান পরিক্রমা: ${visitedPandalIds.length} / ${stats ? stats.pandals_count : 30} প্যান্ডেল আবিষ্কৃত`,
+                `Your Bardhaman Parikrama: ${visitedPandalIds.length} / ${stats ? stats.pandals_count : 30} Pandals Discovered`
+              )}
+            </h3>
+            <p className="text-xs text-[#2B1B17]/75">
+              {t(
+                `সংরক্ষিত পছন্দ: ${favouritePandalIds.length}টি প্যান্ডেল • যেকোনো কার্ডে টিক চিহ্ন ও হার্ট চাপুন।`,
+                `Saved favourites: ${favouritePandalIds.length} pandals • Mark visited & save favourites without signing up.`
+              )}
+            </p>
+          </div>
+          <div className="w-full md:w-72 space-y-2">
+            <div className="h-2.5 rounded-full bg-[#F5E6CA] border border-[#C9983A]/50 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-[#C9983A] to-[#B81D24] transition-all duration-500"
+                style={{
+                  width: `${Math.min(100, Math.round((visitedPandalIds.length / (stats?.pandals_count || 30)) * 100))}%`,
+                }}
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setFavDrawerOpen(true)}
+                className="px-3.5 py-1.5 rounded-xl bg-[#781525] text-[#FFF7E8] text-xs font-semibold hover:bg-[#220309] transition-colors"
+              >
+                {t("আমার পরিক্রমা খুলুন", "Open Dashboard")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCompanionOpen(true)}
+                className="px-3.5 py-1.5 rounded-xl border border-[#781525]/35 text-[#781525] text-xs font-semibold hover:bg-[#FFF1D9] transition-colors"
+              >
+                {t("পুজো সঙ্গী", "Ask Companion")}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* EDITORIAL PHOTO STORYTELLING SHOWCASE */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest text-[#B81D24]">
+              {t("ফটো স্টোরি ও প্রামাণ্য গ্যালারি", "Editorial Photo Experience")}
+            </span>
+            <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#781525] mt-1">
+              {t("শহরের উৎসব, আলো ও ঐতিহ্যের চারটি অধ্যায়", "Four Visual Stories of Bardhaman Puja")}
+            </h2>
+          </div>
+          <Link href="/gallery" className="text-xs sm:text-sm font-bold text-[#B81D24] hover:underline">
+            {t("সম্পূর্ণ গ্যালারি খুলুন →", "Open Full Photo Gallery →")}
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              title_bn: "বর্ধমানের ঐতিহ্যবাহী পুজো",
+              title_en: "Heritage Pujas of Bardhaman",
+              sub_bn: "১৭০২-এর সর্বমঙ্গলা ও রাজবাড়ির পটেশ্বরী",
+              sub_en: "1702 Sarbamangala & Rajbari Pateshwari",
+              img: "/images/places/sarbamangala-temple-heritage.jpg",
+              href: "/pandals/sarbamangala-mata-bari",
+            },
+            {
+              title_bn: "শিল্পের আলোয় মণ্ডপ",
+              title_en: "Pandals in Artistic Light",
+              sub_bn: "খোসবাগান থেকে ইছলাবাদের ৩০টি ঠিকানা",
+              sub_en: "30 curated spots from Khosbagan to Ichlabad",
+              img: "https://upload.wikimedia.org/wikipedia/commons/7/71/Haridevpur_41_Pally_Durga_Puja_2019.jpg",
+              href: "/pandals",
+            },
+            {
+              title_bn: "শহরের রাত, পুজোর আলো",
+              title_en: "City Nights, Festival Lights",
+              sub_bn: "বিজয় তোরণ থেকে ১০৮ শিব মন্দির পরিক্রমা",
+              sub_en: "Bijoy Toran to 108 Shiva Temples circuit",
+              img: "/images/places/curzon-gate-bijoy-toran.jpg",
+              href: "/tourist-places",
+            },
+            {
+              title_bn: "মায়ের আগমনের গল্প",
+              title_en: "Stories of Agomani & Heritage",
+              sub_bn: "২৫০০ বছরের অস্তিকগ্রাম থেকে ২০২৬",
+              sub_en: "2,500 years from Astikagrama to 2026",
+              img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Dhak_at_Dhakeshwari_Temple.jpg/1280px-Dhak_at_Dhakeshwari_Temple.jpg",
+              href: "/history",
+            },
+          ].map((story) => (
+            <Link
+              key={story.title_en}
+              href={story.href}
+              className="group relative h-64 rounded-3xl overflow-hidden border border-[#C9983A]/50 shadow-lg"
+            >
+              <img
+                src={story.img}
+                alt={t(story.title_bn, story.title_en)}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#220309]/95 via-[#220309]/30 to-transparent" />
+              <div className="absolute bottom-4 left-4 right-4 space-y-1">
+                <h3 className="font-editorial text-lg font-bold text-[#FFF7E8] leading-snug">
+                  {t(story.title_bn, story.title_en)}
+                </h3>
+                <p className="text-[11px] text-[#E9C878]">{t(story.sub_bn, story.sub_en)}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* TOP FEATURED PANDALS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -651,10 +782,10 @@ export default function HomePage() {
           </div>
           <div className="lg:col-span-7 space-y-4">
             <span className="text-xs font-bold uppercase tracking-widest text-[#C8102E]">
-              {t("বর্ধমানের স্বাদ • GI ট্যাগ ঐতিহ্য", "Taste of Bardhaman • GI Heritage")}
+              {t("এক কামড়ে বর্ধমান • পুজোর পথে, বর্ধমানের স্বাদ", "One Bite of Bardhaman • Taste of the Trail")}
             </span>
             <h2 className="font-editorial text-3xl font-bold text-[#781525]">
-              {t("পুজোর পথে সীতাভোগ, মিহিদানা ও সেরা ভোজন", "Sitabhog, Mihidana & Festival Dining")}
+              {t("পুজোর পথে, বর্ধমানের স্বাদ: সীতাভোগ ও মিহিদানা", "Sitabhog, Mihidana & Festival Dining")}
             </h2>
             <p className="text-sm sm:text-base text-[#30201C]/90 leading-relaxed">
               {t(
@@ -676,6 +807,48 @@ export default function HomePage() {
       {/* QUOTE CAROUSEL */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6">
         <QuoteCarousel />
+      </section>
+
+      {/* SIGNATURE PANORAMIC CLOSING SECTION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="relative rounded-[32px] overflow-hidden hero-velvet text-[#FFF7E8] border border-[#C9983A]/60 shadow-2xl">
+          <div
+            className="absolute inset-0 bg-cover bg-center opacity-30"
+            style={{ backgroundImage: "url('/images/places/sadarghat-damodar-riverfront.jpg')" }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#220309]/92 via-[#220309]/78 to-[#220309]/92" />
+          <div className="relative z-10 px-6 sm:px-12 py-12 sm:py-16 text-center max-w-3xl mx-auto space-y-4">
+            <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-[#E9C878]">
+              {t("বর্ধমান শারদোৎসব ২০২৬", "Bardhaman Sharodotsav 2026")}
+            </span>
+            <h2 className="font-editorial text-3xl sm:text-5xl font-bold leading-tight text-[#FFF7E8]">
+              {t("পুজো শেষ হয়, স্মৃতি থেকে যায়।", "The Festival Ends, Memories Remain.")}
+            </h2>
+            <p className="text-sm sm:text-base text-[#FFF1D9]/90 leading-relaxed">
+              {t(
+                "বর্ধমানের প্রতিটি আলো, প্রতিটি মণ্ডপ, প্রতিটি গল্পকে সঙ্গে নিয়ে চলুক তোমার পরিক্রমা।",
+                "May every light, pandal, and story of Bardhaman walk beside your journey."
+              )}
+            </p>
+            <p className="font-editorial text-lg sm:text-xl italic text-[#E9C878] pt-1">
+              {t("“আবার দেখা হবে, আগামী শরতে।”", "“Until we meet again, next autumn.”")}
+            </p>
+            <div className="pt-3 flex flex-wrap justify-center gap-3">
+              <Link
+                href="/greeting-card"
+                className="px-5 py-2.5 rounded-xl bg-[#C9983A] text-[#220309] font-bold text-xs sm:text-sm hover:bg-[#E9C878] transition-colors"
+              >
+                {t("স্মৃতি শেয়ার কার্ড তৈরি করুন", "Create Keepsake Card")}
+              </Link>
+              <Link
+                href="/history"
+                className="px-5 py-2.5 rounded-xl border border-[#C9983A]/70 text-[#FFF7E8] font-semibold text-xs sm:text-sm hover:bg-white/10 transition-colors"
+              >
+                {t("বর্ধমানের A–Z ইতিহাস", "Explore A–Z History")}
+              </Link>
+            </div>
+          </div>
+        </div>
       </section>
 
       <RouteDetailModal route={selectedModalRoute} onClose={() => setSelectedModalRoute(null)} />

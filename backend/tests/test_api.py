@@ -72,6 +72,9 @@ def test_search_and_schedule_and_food():
         assert hist["az_index"][0]["letter"] == "A"
         assert hist["az_index"][-1]["letter"] == "Z"
 
+        comp = client.post("/api/v1/companion", json={"query": "স্টেশনের কাছের প্যান্ডেল", "lang": "bn"}).json()
+        assert "reply_bn" in comp and len(comp["suggestions"]) >= 3
+
 
 def test_route_optimize_and_favourites_and_itinerary():
     with TestClient(app) as client:

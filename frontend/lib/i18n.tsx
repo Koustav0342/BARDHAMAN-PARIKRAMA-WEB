@@ -22,6 +22,10 @@ interface AppStateContextValue {
   setSearchOpen: (v: boolean) => void;
   isFavDrawerOpen: boolean;
   setFavDrawerOpen: (v: boolean) => void;
+  festivalMode: boolean;
+  toggleFestivalMode: () => void;
+  isCompanionOpen: boolean;
+  setCompanionOpen: (v: boolean) => void;
 }
 
 const AppStateContext = createContext<AppStateContextValue | null>(null);
@@ -45,6 +49,23 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [routeFoodSlugs, setRouteFoodSlugs] = useState<string[]>([]);
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [isFavDrawerOpen, setFavDrawerOpen] = useState(false);
+  const [festivalMode, setFestivalMode] = useState(false);
+  const [isCompanionOpen, setCompanionOpen] = useState(false);
+
+  useEffect(() => {
+    const savedFest = localStorage.getItem("bdp_festival_mode") === "1";
+    setFestivalMode(savedFest);
+    if (savedFest) document.documentElement.classList.add("festival-mode");
+  }, []);
+
+  const toggleFestivalMode = () => {
+    setFestivalMode((prev) => {
+      const next = !prev;
+      localStorage.setItem("bdp_festival_mode", next ? "1" : "0");
+      document.documentElement.classList.toggle("festival-mode", next);
+      return next;
+    });
+  };
 
   useEffect(() => {
     const savedLang = (localStorage.getItem("bdp_lang") as Lang | null) || "bn";
@@ -183,6 +204,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setSearchOpen,
         isFavDrawerOpen,
         setFavDrawerOpen,
+        festivalMode,
+        toggleFestivalMode,
+        isCompanionOpen,
+        setCompanionOpen,
       }}
     >
       {children}

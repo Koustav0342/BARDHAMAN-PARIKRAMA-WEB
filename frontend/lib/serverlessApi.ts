@@ -900,6 +900,106 @@ export async function handleServerlessApi(
     });
   }
 
+  if (endpoint === "companion" && method === "POST") {
+    const body = await readJson();
+    const ql = String(body.query || "").trim().toLowerCase();
+    const pandals = serializePandals();
+    const rests = serializeRestaurants();
+
+    if (/স্টেশন|station|near|কাছে|হাঁটা|walk|toto|টোটো/.test(ql)) {
+      const near = [...pandals].sort((a, b) => a.estimated_distance_km - b.estimated_distance_km).slice(0, 5);
+      return NextResponse.json({
+        reply_bn:
+          "বর্ধমান জংশন স্টেশন থেকে কাছাকাছি যাচাইকৃত প্যান্ডেলগুলির মধ্যে রয়েছে: " +
+          near.map((p) => `${p.name_bn} (${p.estimated_distance_km} কিমি)`).join(", ") +
+          "। স্টেশন চত্বর থেকে হাঁটাপথ বা টোটো রুটে সহজেই পরিক্রমা করতে পারেন।",
+        reply_en:
+          "Closest curated pandals from Burdwan Railway Station: " +
+          near.map((p) => `${p.name_en} (${p.estimated_distance_km} km)`).join(", ") +
+          ". Launch the Route Planner for road directions.",
+        suggestions: [
+          ...near.map((p) => ({
+            title_bn: `${p.name_bn} (${p.estimated_distance_km} কিমি)`,
+            title_en: `${p.name_en} (${p.estimated_distance_km} km)`,
+            url: `/pandals/${p.slug}`,
+          })),
+          { title_bn: "স্মার্ট রুট প্ল্যানার খুলুন", title_en: "Open Route Planner", url: "/routes" },
+        ],
+      });
+    }
+
+    if (/খাবার|মিষ্টি|সীতাভোগ|মিহিদানা|বিরিয়ানি|ক্যাফে|food|sweet|sitabhog|mihidana|cafe|biryani/.test(ql)) {
+      const picks = rests.slice(0, 5);
+      return NextResponse.json({
+        reply_bn:
+          "বর্ধমানের ১৯০৪ সালের ঐতিহ্যবাহী সীতাভোগ-মিহিদানা সহ ২৪টি নির্বাচিত ভোজন ঠিকানা তালিকায় আছে: " +
+          picks.map((r) => `${r.name_bn} (${r.locality_bn})`).join(", ") +
+          "।",
+        reply_en:
+          "Verified culinary destinations including 1904 Sitabhog–Mihidana & cafes: " +
+          picks.map((r) => `${r.name_en} (${r.locality_en})`).join(", ") +
+          ".",
+        suggestions: picks.map((r) => ({
+          title_bn: `${r.name_bn} • ${r.locality_bn}`,
+          title_en: `${r.name_en} • ${r.locality_en}`,
+          url: `/food?q=${r.slug}`,
+        })),
+      });
+    }
+
+    if (/সময়|পঞ্জিকা|ষষ্ঠী|সপ্তমী|অষ্টমী|নবমী|দশমী|সন্ধি|schedule|time|date|ashtami|sandhi/.test(ql)) {
+      const summaryBn = scheduleRaw.days.map((d) => `${d.name_bn}: ${d.date_bn}`).join(" • ");
+      const summaryEn = scheduleRaw.days.map((d) => `${d.name_en}: ${d.date_en}`).join(" • ");
+      return NextResponse.json({
+        reply_bn: `২০২৬ শারদীয়া (১৪৩৩ বঙ্গাব্দ) বিশুদ্ধ সিদ্ধান্ত পঞ্জিকা অনুযায়ী মূল দিনগুলি— ${summaryBn}।`,
+        reply_en: `Key 2026 (1433 BS) dates: ${summaryEn}.`,
+        suggestions: [{ title_bn: "সম্পূর্ণ পুজোর সময়সূচি", title_en: "Full 2026 Puja Schedule", url: "/schedule" }],
+      });
+    }
+
+    if (/ইতিহাস|রাজবাড়ি|সর্বমঙ্গলা|১০৮|কার্জন|history|rajbari|sarbamangala|curzon|temple|মন্দির/.test(ql)) {
+      return NextResponse.json({
+        reply_bn:
+          "বর্ধমানের ২৫০০+ বছরের প্রামাণিক ইতিহাস রয়েছে—অস্তিকগ্রাম থেকে ১৭০২-এর সর্বমঙ্গলা মন্দির, ১৭৮৮-এর ১০৮ শিব মন্দির, রাজবাড়ির ৩৫০ বছরের পটেশ্বরী পুজো ও ১৯০৩-এর বিজয় তোরণ পর্যন্ত সব A–Z বিশ্বকোষে পড়ুন।",
+        reply_en:
+          "Discover 2,500+ years of verified Bardhaman heritage—from ancient Astikagrama to 1702 Sarbamangala Temple, 1788's 108 Shiva Shrines, Rajbari Pateshwari, and 1903 Curzon Gate.",
+        suggestions: [
+          { title_bn: "বর্ধমান A–Z ইতিহাস প্রদর্শনী", title_en: "Open A–Z History Chronicle", url: "/history" },
+          { title_bn: "সব মন্দির ও দর্শনীয় স্থান", title_en: "Temples & Travel Places", url: "/tourist-places" },
+        ],
+      });
+    }
+
+    const matches = ql
+      ? pandals
+          .filter((p) => `${p.name_bn} ${p.name_en} ${p.locality_bn} ${p.locality_en}`.toLowerCase().includes(ql))
+          .slice(0, 4)
+      : [];
+    if (matches.length > 0) {
+      return NextResponse.json({
+        reply_bn: "আপনার খোঁজ অনুযায়ী প্যান্ডেল: " + matches.map((m) => `${m.name_bn} (${m.locality_bn})`).join(", ") + "।",
+        reply_en: "Matching Bardhaman pandals: " + matches.map((m) => `${m.name_en} (${m.locality_en})`).join(", ") + ".",
+        suggestions: matches.map((m) => ({
+          title_bn: m.name_bn,
+          title_en: m.name_en,
+          url: `/pandals/${m.slug}`,
+        })),
+      });
+    }
+
+    return NextResponse.json({
+      reply_bn:
+        "নমস্কার! আমি আপনার ‘আমার পুজো সঙ্গী’। আমাকে জিজ্ঞাসা করুন—স্টেশনের কাছের প্যান্ডেল, হাঁটা/টোটো রুট, সীতাভোগ-মিহিদানা ও ক্যাফে, ২০২৬ পুজোর সময়সূচি বা বর্ধমানের A–Z ইতিহাস সম্পর্কে।",
+      reply_en:
+        "Hello! Ask me about pandals near Burdwan Station, route ideas, Sitabhog–Mihidana & cafes, 2026 Puja timings, or Bardhaman's heritage.",
+      suggestions: [
+        { title_bn: "৩০টি প্যান্ডেল দেখুন", title_en: "Explore 30 Pandals", url: "/pandals" },
+        { title_bn: "স্মার্ট রুট প্ল্যানার", title_en: "Smart Route Planner", url: "/routes" },
+        { title_bn: "A–Z ইতিহাস পড়ুন", title_en: "Read A–Z History", url: "/history" },
+      ],
+    });
+  }
+
   if (endpoint === "admin") {
     if (sub === "me") {
       return NextResponse.json({ detail: "Not authenticated" }, { status: 401 });
